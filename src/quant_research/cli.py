@@ -14,7 +14,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from quant_research.data.build import PRICE_SOURCES, build
+from quant_research.data.build import build
 from quant_research.data.collectors import COLLECTORS
 from quant_research.data.http import FetchError
 from quant_research.data.quality import health_markdown, run_checks
@@ -78,11 +78,12 @@ def cmd_monitor(args, settings) -> int:
 
 
 def cmd_study(args, settings) -> int:
-    from quant_research.studies import pillar2, pillar5
+    from quant_research.studies import pillar2, pillar5, public_prices
 
-    if args.name in ("pillar2", "pillar4") and not PRICE_SOURCES:
+    if args.name in ("pillar2", "pillar4"):
         raise DataNotFoundError(
-            f"{args.name} needs daily prices, and no public price source is built yet (ADR-0015)"
+            f"{args.name} is being rebuilt on public price series (ADR-0017); it is not "
+            "runnable until that is done"
         )
 
     if args.name == "pillar4":
@@ -97,7 +98,9 @@ def cmd_study(args, settings) -> int:
             pillar4.run_development(settings, recompute=not args.reuse)
             pillar4_report.run(settings)
     else:
-        {"pillar2": pillar2.run, "pillar5": pillar5.run}[args.name](settings)
+        {"pillar2": pillar2.run, "pillar5": pillar5.run, "prices": public_prices.run}[args.name](
+            settings
+        )
     print(f"{args.name}: results written to README.md and reports/{args.name}/")
     return 0
 
@@ -123,7 +126,7 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("monitor").set_defaults(func=cmd_monitor)
     sub.add_parser("app", help="open the engine lab and study explorer").set_defaults(func=cmd_app)
     st = sub.add_parser("study")
-    st.add_argument("name", choices=["pillar2", "pillar4", "pillar5"])
+    st.add_argument("name", choices=["pillar2", "pillar4", "pillar5", "prices"])
     st.add_argument("--reuse", action="store_true", help="pillar4: reuse cached trial returns")
     st.add_argument(
         "--open-holdout", action="store_true", help="pillar4: open the sealed holdout (once only)"

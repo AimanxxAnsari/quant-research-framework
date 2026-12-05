@@ -48,6 +48,14 @@ currency (percent per annum), for FX carry and cash in the backtester.
 - **Use:** accrual uses the rate in force over each day. Signals built from rates must lag them
   (monthly averages are published weeks later).
 
+## Public price series (added 2026-12-05, ADR-0017)
+- Built in `build` from observations, not collected: `public_prices.build_public_prices`.
+- `par_bond`: index starting at 100; daily return $c\,\Delta t + P(y_t; c, M - \Delta t) - 1$ with
+  $c = y_{t-1}$, semi-annual coupons, $\Delta t$ = calendar days / 365, exact repricing.
+- `spot`: the published price; refuses a zero or negative price (why WTI is not used).
+- Each series starts after its last gap longer than 15 calendar days; open = close; high and
+  low missing; lineage `source_id` = `public:<source>` with the underlying snapshot's hash.
+
 ## Invariants
 - Clean tables are a pure function of the raw layer (idempotent build, tested).
 - Every clean row carries lineage to its raw snapshot.

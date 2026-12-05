@@ -49,6 +49,15 @@ treasury:
 # Short rate per currency, in percent per annum, spliced from the FRED series above (ADR-0008).
 # Segments run in order; `until` is the last day a segment applies (the final one is open-ended).
 # day_count is the money-market convention: interest = rate * calendar days / day_count.
+# Daily price series built from public data (ADR-0017): par-bond total-return indices from
+# constant-maturity Treasury yields, and Brent spot. One value per day (open = close).
+public_prices:
+  UST2Y_TR:  {series: DGS2,  kind: par_bond, maturity: 2,  name: "UST 2Y par-bond total return",  asset_class: bond}
+  UST5Y_TR:  {series: DGS5,  kind: par_bond, maturity: 5,  name: "UST 5Y par-bond total return",  asset_class: bond}
+  UST10Y_TR: {series: DGS10, kind: par_bond, maturity: 10, name: "UST 10Y par-bond total return", asset_class: bond}
+  UST30Y_TR: {series: DGS30, kind: par_bond, maturity: 30, name: "UST 30Y par-bond total return", asset_class: bond}
+  BRENT:     {series: DCOILBRENTEU, kind: spot, name: "Brent crude spot (EIA)", asset_class: commodity}
+
 short_rates:
   USD: {day_count: 360, segments: [{series: DFF}]}
   EUR:
