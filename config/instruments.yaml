@@ -1,0 +1,73 @@
+# Instrument master. Every series carries its unit, frequency and quote convention.
+fred:
+  # Rates (percent, daily, business days)
+  DGS3MO:  {name: "UST 3M constant maturity", asset_class: rates, unit: percent, frequency: daily}
+  DGS2:    {name: "UST 2Y constant maturity", asset_class: rates, unit: percent, frequency: daily}
+  DGS5:    {name: "UST 5Y constant maturity", asset_class: rates, unit: percent, frequency: daily}
+  DGS10:   {name: "UST 10Y constant maturity", asset_class: rates, unit: percent, frequency: daily}
+  DGS30:   {name: "UST 30Y constant maturity", asset_class: rates, unit: percent, frequency: daily}
+  T10Y2Y:  {name: "10Y minus 2Y spread", asset_class: rates, unit: percent, frequency: daily}
+  DFII10:  {name: "10Y TIPS real yield", asset_class: rates, unit: percent, frequency: daily}
+  T10YIE:  {name: "10Y breakeven inflation", asset_class: rates, unit: percent, frequency: daily}
+  DFF:     {name: "Effective federal funds rate", asset_class: rates, unit: percent, frequency: daily}
+  SOFR:    {name: "Secured overnight financing rate", asset_class: rates, unit: percent, frequency: daily}
+  # Short-term money-market rates for FX carry and cash (ADR-0008). Daily where FRED has an
+  # overnight rate; otherwise OECD monthly averages (call money, or 3-month interbank where the
+  # call-money series has been discontinued).
+  EONIARATE: {name: "Euro overnight index average (EONIA)", asset_class: rates, unit: percent, frequency: daily, discontinued: true}
+  ECBESTRVOLWGTTRMDMNRT: {name: "Euro short-term rate (ESTR)", asset_class: rates, unit: percent, frequency: daily}
+  IUDSOIA:  {name: "Sterling overnight index average (SONIA)", asset_class: rates, unit: percent, frequency: daily}
+  IRSTCI01JPM156N: {name: "Japan call money rate (OECD, monthly)", asset_class: rates, unit: percent, frequency: monthly}
+  IRSTCI01CHM156N: {name: "Switzerland call money rate (OECD, monthly)", asset_class: rates, unit: percent, frequency: monthly}
+  IRSTCI01AUM156N: {name: "Australia call money rate (OECD, monthly)", asset_class: rates, unit: percent, frequency: monthly}
+  IRSTCI01CAM156N: {name: "Canada call money rate (OECD, monthly)", asset_class: rates, unit: percent, frequency: monthly}
+  IRSTCI01NOM156N: {name: "Norway call money rate (OECD, monthly)", asset_class: rates, unit: percent, frequency: monthly}
+  IR3TIB01NZM156N: {name: "New Zealand 3-month interbank rate (OECD, monthly)", asset_class: rates, unit: percent, frequency: monthly}
+  IR3TIB01SEM156N: {name: "Sweden 3-month interbank rate (OECD, monthly)", asset_class: rates, unit: percent, frequency: monthly}
+  # FX: H.10 noon New York buying rates. Quote convention matters.
+  DEXUSEU: {name: "EUR/USD", asset_class: fx, unit: USD per EUR, frequency: daily, quote: USD_per_foreign, currency: EUR}
+  DEXUSUK: {name: "GBP/USD", asset_class: fx, unit: USD per GBP, frequency: daily, quote: USD_per_foreign, currency: GBP}
+  DEXUSAL: {name: "AUD/USD", asset_class: fx, unit: USD per AUD, frequency: daily, quote: USD_per_foreign, currency: AUD}
+  DEXUSNZ: {name: "NZD/USD", asset_class: fx, unit: USD per NZD, frequency: daily, quote: USD_per_foreign, currency: NZD}
+  DEXJPUS: {name: "USD/JPY", asset_class: fx, unit: JPY per USD, frequency: daily, quote: foreign_per_USD, currency: JPY}
+  DEXSZUS: {name: "USD/CHF", asset_class: fx, unit: CHF per USD, frequency: daily, quote: foreign_per_USD, currency: CHF}
+  DEXCAUS: {name: "USD/CAD", asset_class: fx, unit: CAD per USD, frequency: daily, quote: foreign_per_USD, currency: CAD}
+  DEXNOUS: {name: "USD/NOK", asset_class: fx, unit: NOK per USD, frequency: daily, quote: foreign_per_USD, currency: NOK}
+  DEXSDUS: {name: "USD/SEK", asset_class: fx, unit: SEK per USD, frequency: daily, quote: foreign_per_USD, currency: SEK}
+  # Commodity spot (EIA via FRED)
+  DCOILWTICO:   {name: "WTI crude spot", asset_class: commodity, unit: USD per barrel, frequency: daily}
+  DCOILBRENTEU: {name: "Brent crude spot", asset_class: commodity, unit: USD per barrel, frequency: daily}
+  # Macro (monthly)
+  CPIAUCSL: {name: "US CPI, all items, SA", asset_class: macro, unit: index, frequency: monthly}
+  UNRATE:   {name: "US unemployment rate", asset_class: macro, unit: percent, frequency: monthly}
+
+treasury:
+  nominal_from_year: 1990
+  real_from_year: 2003
+
+french:
+  datasets:
+    F-F_Research_Data_Factors_daily: [Mkt-RF, SMB, HML, RF]
+    F-F_Momentum_Factor_daily: [Mom]
+
+
+# Short rate per currency, in percent per annum, spliced from the FRED series above (ADR-0008).
+# Segments run in order; `until` is the last day a segment applies (the final one is open-ended).
+# day_count is the money-market convention: interest = rate * calendar days / day_count.
+short_rates:
+  USD: {day_count: 360, segments: [{series: DFF}]}
+  EUR:
+    day_count: 360
+    segments:
+      # EONIA until ESTR starts (1 Oct 2019). From then until its end in 2021 EONIA was defined
+      # as ESTR + 8.5 bp, so switching at the start of ESTR loses nothing.
+      - {series: EONIARATE, until: 2019-09-30}
+      - {series: ECBESTRVOLWGTTRMDMNRT}
+  GBP: {day_count: 365, segments: [{series: IUDSOIA}]}
+  JPY: {day_count: 365, segments: [{series: IRSTCI01JPM156N}]}
+  CHF: {day_count: 360, segments: [{series: IRSTCI01CHM156N}]}
+  AUD: {day_count: 365, segments: [{series: IRSTCI01AUM156N}]}
+  CAD: {day_count: 365, segments: [{series: IRSTCI01CAM156N}]}
+  NOK: {day_count: 365, segments: [{series: IRSTCI01NOM156N}]}  # NOWA convention (Norges Bank)
+  NZD: {day_count: 365, segments: [{series: IR3TIB01NZM156N}]}
+  SEK: {day_count: 360, segments: [{series: IR3TIB01SEM156N}]}

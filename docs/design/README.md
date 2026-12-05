@@ -1,0 +1,34 @@
+# Design index
+
+Design docs describe how each component works. Decision records (in
+[`../decisions/`](../decisions/)) record why, including the options that were rejected.
+
+## Design docs
+
+| Component | Doc | Pillar |
+|---|---|---|
+| Collectors, raw store, clean tables, quality checks | [data-foundation.md](data-foundation.md) | 0 |
+| Returns, volatility, distributions, dependence, random-walk tests | [stats-toolkit.md](stats-toolkit.md) | 2 |
+| Synthetic generators and known-answer tests; tools for judging many backtests | [validation.md](validation.md) | 5, 4 |
+| Backtester: two engines, look-ahead check, comparison | [backtester.md](backtester.md) | 4 |
+| Streamlit app: engine lab with the engine toggle, study explorer | [app.md](app.md) | 4 |
+
+## Key decisions and trade-offs
+
+| ADR | Decision | Main trade-off or rejected alternative |
+|---|---|---|
+| [0001](../decisions/ADR-0001-tooling-and-layout.md) | uv, src layout, DuckDB + Parquet, plain Python | dbt and Airflow deferred: more moving parts than one person needs now |
+| [0002](../decisions/ADR-0002-data-licensing.md) | Never commit data; publish derived results only | Results reproduce with the reader's own free keys rather than from frozen data |
+| [0003](../decisions/ADR-0003-immutable-raw-store.md) | Immutable, hashed raw snapshots with a manifest | More disk than overwriting, in exchange for lineage and revision history |
+| [0004](../decisions/ADR-0004-quality-checks.md) | Own PASS / WARN / FAIL checks, non-zero exit on FAIL | Pandera and dbt tests rejected for now; ranges are sanity bounds, not opinions |
+| [0005](../decisions/ADR-0005-statistics-conventions.md) | Log returns, adjusted prices, 252 days, robust tests, Holm correction | Simple returns and homoskedastic tests rejected for statistics |
+| [0006](../decisions/ADR-0006-validate-on-synthetic-data-first.md) | Every method is checked on synthetic data with a known answer | Validating on real data alone cannot tell skill from estimator bias |
+| [0007](../decisions/ADR-0007-engineering-standards.md) | Error family, strict typing on core maths, pre-commit, 3.12/3.13 CI | Strict typing everywhere rejected: pandas stubs make study scripts noisy |
+| [0008](../decisions/ADR-0008-short-rates-for-fx-carry.md) | Daily overnight rates for USD, EUR, GBP; monthly OECD rates for the other seven currencies | ECB policy-rate proxy for EUR rejected once EONIA was found on FRED; monthly carry is approximate |
+| [0009](../decisions/ADR-0009-backtest-conventions.md) | Target weights; fill at next open or next close; fixed bps costs; interest on cash and FX balances; adjusted ETF prices | Same-close fills rejected as look-ahead; spread estimators rejected for fixed, swept costs |
+| [0010](../decisions/ADR-0010-two-backtest-engines.md) | A fast weights engine and a bar-by-bar loop engine that must agree, plus a look-ahead check and a vectorbt cross-check | One shared accounting core rejected: a bug in it would pass the comparison |
+| [0011](../decisions/ADR-0011-overfitting-toolkit.md) | DSR with an effective trial count, PBO by CSCV, purged k-fold and CPCV, haircut Sharpe, SPA / StepM, full metrics and cost sweep | ONC clustering deferred; Harvey-Liu correlated adjustment not reproducible, Holm and BHY on logged trials instead |
+| [0012](../decisions/ADR-0012-popular-rules-study-design.md) | Popular-rules study: 14 families, 2,364 trials, buy-and-hold / cash benchmarks, pre-registered with a sealed holdout | Cash as the ETF benchmark rejected (rewards the equity premium); intraday rules dropped |
+| [0013](../decisions/ADR-0013-engine-lab-app.md) | Local Streamlit app with a synthetic demo market: engine lab (weights, loop or both) and a read-only study explorer | Public hosting rejected (vendor prices); an in-app validation page rejected (invites fishing) |
+| [0014](../decisions/ADR-0014-data-terms.md) | Follow each source's current terms: Tiingo switched off, Pillar 2 and 4 results withdrawn, FRED third-party series local only, attributions in the README | Paid Tiingo licence rejected (cost); publishing aggregated statistics on the free plan rejected (no persistence allowed) |
+| [0015](../decisions/ADR-0015-public-data-only.md) | Public data only: Tiingo collector and copyrighted FRED series (VIX, OVX, GVZ, ECB deposit rate) removed; pluggable price sources, none today | Keeping Tiingo switched off rejected |
