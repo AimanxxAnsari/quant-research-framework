@@ -4,8 +4,8 @@ Outputs (``data/clean/``), all sorted deterministically:
 
 * ``observations.parquet`` - long table: series_id, date, value, source_id, retrieved_at,
   raw_sha256 (FRED, Treasury).
-* ``prices.parquet`` - daily prices from ``PRICE_SOURCES`` (none today: only public data are
-  used, and a public price source is not built yet; ADR-0015).
+* ``prices.parquet`` - daily price series built from public observations
+  (``public_prices``, ADR-0017), plus any collector in ``PRICE_SOURCES`` (none today).
 * ``series.parquet`` - catalogue: series_id, source_id, name, asset_class, unit, frequency.
 * ``warehouse.duckdb`` - DuckDB views over the Parquet files for SQL access.
 
@@ -22,6 +22,7 @@ import duckdb
 import pandas as pd
 
 from quant_research.data.collectors import COLLECTORS
+from quant_research.data.public_prices import build_public_prices
 from quant_research.data.raw_store import RawStore
 from quant_research.data.settings import Settings
 from quant_research.errors import DataIntegrityError
@@ -58,12 +59,19 @@ def build_observations(store: RawStore) -> pd.DataFrame:
 PRICE_SOURCES: tuple[str, ...] = ()
 
 
-def build_prices(store: RawStore) -> pd.DataFrame:
+def build_prices(
+    store: RawStore, obs: pd.DataFrame | None = None, settings: Settings | None = None
+) -> pd.DataFrame:
+    """Collector prices plus the public series built from ``obs`` (when settings are given)."""
     frames = [
         _with_lineage(COLLECTORS[src].parse(store.read(s), s.dataset), src, s)
         for src in PRICE_SOURCES
         for s in store.latest_all(src)
     ]
+    if obs is not None and settings is not None:
+        specs = settings.instruments().get("public_prices", {})
+        if specs:
+            frames.append(build_public_prices(obs, specs))
     if not frames:
         return pd.DataFrame(columns=["ticker", "date", "close"])
     prices = pd.concat(frames, ignore_index=True)
@@ -107,7 +115,7 @@ def build_series(obs: pd.DataFrame, settings: Settings) -> pd.DataFrame:
 def build(settings: Settings) -> dict[str, int]:
     store = RawStore(settings.raw_dir)
     obs = build_observations(store)
-    prices = build_prices(store)
+    prices = build_prices(store, obs, settings)
     series = build_series(obs, settings)
     clean = settings.clean_dir
     _write_parquet(obs, clean / "observations.parquet")
