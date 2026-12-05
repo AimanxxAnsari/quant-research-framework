@@ -31,7 +31,6 @@ levels; adjusted prices for returns.
 |---|---|---|
 | FRED | one JSON per series, full history | "." means missing (holidays) and is dropped; FX quote conventions differ by series (USD per EUR vs JPY per USD) and are recorded in the instrument master |
 | Treasury | one CSV per curve per year | tenor headers vary ("1 Mo", "1.5 Month"); normalised to `UST_PAR_1M`, `UST_PAR_1.5M`... |
-| French | one ZIP per dataset | text preamble and footer around the daily block; values in percent |
 
 ## Short rates per currency (added 2026-11-26, ADR-0008)
 `quant_research.data.rates` turns the FRED short-rate series into one calendar-day rate per
