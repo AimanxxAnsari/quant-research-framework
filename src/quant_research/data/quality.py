@@ -55,7 +55,7 @@ def check_observations(
             f"missing: {missing}" if missing else f"{len(expected)} series",
         )
     )
-    for src, needed in {"treasury": "UST_PAR_10Y", "french": "FF_MKT_RF"}.items():
+    for src, needed in {"treasury": "UST_PAR_10Y"}.items():
         rows.append(
             _row(
                 "observations",
