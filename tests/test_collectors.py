@@ -1,7 +1,7 @@
 import pandas as pd
-from conftest import fred_payload, french_payload, treasury_payload
+from conftest import fred_payload, treasury_payload
 
-from quant_research.data.collectors import fred, french, treasury
+from quant_research.data.collectors import fred, treasury
 
 
 def test_fred_parse_drops_missing_dots():
@@ -35,12 +35,3 @@ def test_treasury_parse_long_format():
         .str.startswith("UST_REAL_")
         .all()
     )
-
-
-def test_french_parse_skips_preamble_and_footer():
-    df = french.parse(french_payload(), "F-F_Research_Data_Factors_daily")
-    assert set(df["series_id"]) == {"FF_MKT_RF", "FF_SMB", "FF_HML", "FF_RF"}
-    assert len(df) == 8
-    mkt = df[df["series_id"] == "FF_MKT_RF"]
-    assert mkt["value"].tolist() == [0.09, 0.45]
-    assert mkt["date"].iloc[0] == pd.Timestamp("1926-07-01")

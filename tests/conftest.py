@@ -1,8 +1,6 @@
 """Synthetic payloads in each source's real format (no vendor data is committed)."""
 
-import io
 import json
-import zipfile
 from pathlib import Path
 
 import pandas as pd
@@ -32,23 +30,6 @@ def treasury_payload(ten_year: str = "4.10") -> bytes:
         f"01/03/2024,5.55,5.54,5.50,{ten_year},4.20\n"
         "01/02/2024,5.55,,5.51,3.95,4.08\n"
     ).encode()
-
-
-def french_payload() -> bytes:
-    text = (
-        "This file was created by CMPT_ME_BEME_RETS_DAILY using the 202609 CRSP database.\n"
-        "The Tbill return is the simple daily rate.\n"
-        "\n"
-        ",Mkt-RF,SMB,HML,RF\n"
-        "19260701,    0.09,   -0.25,   -0.27,    0.01\n"
-        "19260702,    0.45,   -0.33,   -0.06,    0.01\n"
-        "\n"
-        "Copyright 2026 Kenneth R. French\n"
-    )
-    buf = io.BytesIO()
-    with zipfile.ZipFile(buf, "w") as z:
-        z.writestr("F-F_Research_Data_Factors_daily.CSV", text)
-    return buf.getvalue()
 
 
 def price_payload(closes=(100.0, 101.0)) -> bytes:

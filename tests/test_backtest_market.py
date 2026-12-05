@@ -110,7 +110,7 @@ def test_load_market_from_warehouse(settings, price_source):
         store.save("fred", sid, fred_payload(values), url="u", ext="json")
 
     fred("DFF", days)
-    fred("EONIARATE", {"2019-09-30": "-0.45"})
+    fred("IRSTCI01EZM156N", {"2019-09-01": "-0.45"})
     fred("ECBESTRVOLWGTTRMDMNRT", {k: "3.90" for k in days})
     fred("DEXUSEU", {"2024-01-02": "1.10", "2024-01-04": "1.12"})  # no fixing on 3 Jan
     store.save("testprices", "SPY", price_payload((100.0, 101.0, 102.0)), url="u", ext="json")

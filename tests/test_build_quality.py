@@ -1,7 +1,7 @@
 from datetime import date
 
 import pandas as pd
-from conftest import fred_payload, french_payload, price_payload, treasury_payload
+from conftest import fred_payload, price_payload, treasury_payload
 
 from quant_research.data.build import build
 from quant_research.data.quality import check_observations, check_prices
@@ -18,7 +18,6 @@ def _populate(settings, ten_year="4.10", closes=(100.0, 101.0)):
         ext="json",
     )
     store.save("treasury", "nominal_2024", treasury_payload(ten_year), url="u", ext="csv")
-    store.save("french", "F-F_Research_Data_Factors_daily", french_payload(), url="u", ext="zip")
     store.save("testprices", "SPY", price_payload(closes), url="u", ext="json")
     return store
 
@@ -44,7 +43,7 @@ def test_lineage_columns_present(settings, price_source):
     build(settings)
     obs, prices, series = _tables(settings)
     assert {"source_id", "retrieved_at", "raw_sha256"} <= set(obs.columns)
-    assert set(series["source_id"]) == {"fred", "treasury", "french"}
+    assert set(series["source_id"]) == {"fred", "treasury"}
 
 
 def test_planted_bad_value_fails_range_check(settings, price_source):

@@ -11,14 +11,16 @@ from quant_research.errors import DataNotFoundError
 
 # FRED series whose notes carry a third-party copyright (checked 2026-12-05)
 COPYRIGHTED = {"VIXCLS", "OVXCLS", "GVZCLS", "ECBDFR"}
+# not used: a private benchmark (EONIA) and a rate needing a notice we do not need (SOFR)
+AVOIDED = {"EONIARATE", "SOFR"}
 
 
 def test_only_public_collectors() -> None:
-    assert set(COLLECTORS) == {"fred", "treasury", "french"} == set(DEFAULT_SOURCES)
+    assert set(COLLECTORS) == {"fred", "treasury"} == set(DEFAULT_SOURCES)
 
 
 def test_no_copyrighted_fred_series_are_configured() -> None:
-    assert not COPYRIGHTED & set(load_settings().instruments()["fred"])
+    assert not (COPYRIGHTED | AVOIDED) & set(load_settings().instruments()["fred"])
 
 
 @pytest.mark.parametrize("name", ["pillar2", "pillar4"])

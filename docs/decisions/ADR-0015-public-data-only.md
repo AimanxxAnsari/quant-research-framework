@@ -1,7 +1,7 @@
 # ADR-0015: public data only (supersedes ADR-0014)
 
 - **Date:** 2026-12-05
-- **Status:** accepted
+- **Status:** accepted; amended by [ADR-0016](ADR-0016-attribution-and-eur-rate.md): the French collector, EONIA and SOFR were also removed
 
 ## Context
 ADR-0014 switched Tiingo off but kept its collector. The decision since: steer clear of any

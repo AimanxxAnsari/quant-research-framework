@@ -30,7 +30,7 @@ and regime models. Every number is meant to be traceable to raw data, code and a
 ## Pillar 0: data foundation
 
 ```
-collectors (FRED, Treasury, French)
+collectors (FRED, Treasury)
         |  HTTP with retries; secrets in .env, redacted from every log and manifest
         v
 data/raw/   immutable snapshots: <source>/<dataset>/<time>_<sha12>.<ext> + manifest.jsonl
@@ -45,9 +45,8 @@ quality checks: coverage, uniqueness, missing values, plausible ranges, OHLC con
 
 | Source | Content | Coverage at first build |
 |---|---|---|
-| FRED | 33 series: Treasury constant-maturity yields, fed funds, SOFR, real yield, breakeven, 9 H.10 FX rates, WTI and Brent spot, CPI, unemployment, and short rates for 10 currencies (daily for USD, EUR, GBP; monthly OECD averages for the rest) | from 1947 (series-dependent) to the latest release |
+| FRED | 32 series: Treasury constant-maturity yields, fed funds, real yield, breakeven, 9 H.10 FX rates, WTI and Brent spot, CPI, unemployment, and short rates for 10 currencies (daily for USD and GBP, and EUR from October 2019; monthly OECD averages otherwise) | from 1947 (series-dependent) to the latest release |
 | US Treasury | Daily par nominal (from 1990) and real (from 2003) yield curves, 19 tenors | 1990 to latest |
-| Kenneth French library | Daily Fama-French 3 factors and momentum | collector built; download currently blocked (HTTP 403), see devlog |
 
 Design: [`docs/design/data-foundation.md`](docs/design/data-foundation.md).
 Decisions: [`docs/decisions/`](docs/decisions/).
@@ -228,18 +227,27 @@ con.sql("SELECT date, value FROM observations WHERE series_id = 'DGS10' ORDER BY
 
 ## Data sources and terms
 
-Market data are never committed (ADR-0002); collectors download them into `data/`. What is
-published follows each source's terms:
+Only public data are used, and they are never committed (ADR-0002); collectors download them
+into `data/`. Every series is credited to its publisher:
 
-| Source | Terms, and how this repo follows them |
-|---|---|
-| FRED, Federal Reserve Bank of St. Louis | This product uses the FRED&reg; API but is not endorsed or certified by the Federal Reserve Bank of St. Louis. Series with a third-party copyright notice are not used (checked 2026-12-05, ADR-0015) |
-| U.S. Department of the Treasury yield curves | U.S. government work, public domain |
-| Kenneth R. French Data Library | Freely provided for research; cite Fama and French |
+| Publisher (via) | Series | Terms |
+|---|---|---|
+| Board of Governors of the Federal Reserve System (FRED) | Treasury yields (H.15), fed funds, H.10 exchange rates | U.S. government work, public domain |
+| Federal Reserve Bank of St. Louis (FRED) | 10Y-2Y spread, 10Y breakeven | Public, credited |
+| U.S. Energy Information Administration (FRED) | WTI and Brent spot prices | U.S. government work, public domain |
+| U.S. Bureau of Labor Statistics (FRED) | CPI, unemployment rate | U.S. government work, public domain |
+| European Central Bank (FRED) | Euro short-term rate (€STR) | Free reuse with the source quoted: Source: ECB statistics |
+| Bank of England (FRED) | SONIA | Open Government Licence v3.0 (statement below) |
+| OECD (FRED) | Short-term interest rates, Main Economic Indicators | CC BY 4.0: OECD (2026), Main Economic Indicators, https://www.oecd.org/en/publications/serials/main-economic-indicators_g1g11c1c.html |
+| U.S. Department of the Treasury | Daily par and real yield curves | U.S. government work, public domain |
 
-SONIA data (FRED series IUDSOIA) are licensed under the Open Government Licence v3.0 and
-copyright the Governor and Company of the Bank of England. The trade marks "Bank of England"
-and "SONIA" are registered trade marks of the Bank of England.
+This product uses the FRED&reg; API but is not endorsed or certified by the Federal Reserve Bank
+of St. Louis. Series with a third-party copyright notice on FRED are not used, nor EONIA (a
+private benchmark) or SOFR (ADR-0015, ADR-0016).
+
+SONIA data are licensed under the Open Government Licence v3.0 and copyright the Governor and
+Company of the Bank of England. The trade marks "Bank of England" and "SONIA" are registered
+trade marks of the Bank of England.
 
 ## Documentation
 

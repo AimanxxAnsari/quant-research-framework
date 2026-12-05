@@ -3,10 +3,10 @@
 sources:
   fred:
     provider: Federal Reserve Bank of St. Louis (FRED)
-    content: Interest rates, FX (H.10), implied-volatility indices, macro series
+    content: Interest rates, FX (H.10), oil spot prices, macro series; only series whose publishers allow reuse
     access: REST API, free key (FRED_API_KEY)
     terms_url: https://fred.stlouisfed.org/legal/
-    notes: Individual series can carry their own copyright notices; check before redistributing.
+    notes: Publishers are the Federal Reserve, U.S. agencies (EIA, BLS), the ECB, the Bank of England and the OECD; series with a third-party copyright notice are not used (ADR-0015, ADR-0016).
     redistribution: derived results and charts only
   treasury:
     provider: U.S. Department of the Treasury
@@ -15,10 +15,3 @@ sources:
     terms_url: https://home.treasury.gov/policy-issues/financing-the-government/interest-rate-statistics
     notes: Par yields are interpolated curve values, not traded yields.
     redistribution: public data
-  french:
-    provider: Kenneth R. French Data Library (Dartmouth)
-    content: Daily Fama-French 3 factors and momentum factor (US)
-    access: ZIP download, no key
-    terms_url: https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html
-    notes: Free for research use; cite the library.
-    redistribution: derived results and charts only

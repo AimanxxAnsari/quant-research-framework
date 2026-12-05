@@ -1,6 +1,6 @@
 """``qrf`` command line.
 
-qrf fetch   [--source fred treasury french]
+qrf fetch   [--source fred treasury]
 qrf build                       # raw snapshots -> clean Parquet + DuckDB
 qrf check                       # data-quality checks; exit 1 on any FAIL
 qrf refresh                     # fetch + build + check
