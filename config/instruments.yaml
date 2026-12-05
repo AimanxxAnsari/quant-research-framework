@@ -10,11 +10,10 @@ fred:
   DFII10:  {name: "10Y TIPS real yield", asset_class: rates, unit: percent, frequency: daily}
   T10YIE:  {name: "10Y breakeven inflation", asset_class: rates, unit: percent, frequency: daily}
   DFF:     {name: "Effective federal funds rate", asset_class: rates, unit: percent, frequency: daily}
-  SOFR:    {name: "Secured overnight financing rate", asset_class: rates, unit: percent, frequency: daily}
   # Short-term money-market rates for FX carry and cash (ADR-0008). Daily where FRED has an
   # overnight rate; otherwise OECD monthly averages (call money, or 3-month interbank where the
   # call-money series has been discontinued).
-  EONIARATE: {name: "Euro overnight index average (EONIA)", asset_class: rates, unit: percent, frequency: daily, discontinued: true}
+  IRSTCI01EZM156N: {name: "Euro area call money rate (OECD MEI)", asset_class: rates, unit: percent, frequency: monthly}
   ECBESTRVOLWGTTRMDMNRT: {name: "Euro short-term rate (ESTR)", asset_class: rates, unit: percent, frequency: daily}
   IUDSOIA:  {name: "Sterling overnight index average (SONIA)", asset_class: rates, unit: percent, frequency: daily}
   IRSTCI01JPM156N: {name: "Japan call money rate (OECD, monthly)", asset_class: rates, unit: percent, frequency: monthly}
@@ -45,10 +44,6 @@ treasury:
   nominal_from_year: 1990
   real_from_year: 2003
 
-french:
-  datasets:
-    F-F_Research_Data_Factors_daily: [Mkt-RF, SMB, HML, RF]
-    F-F_Momentum_Factor_daily: [Mom]
 
 
 # Short rate per currency, in percent per annum, spliced from the FRED series above (ADR-0008).
@@ -59,9 +54,9 @@ short_rates:
   EUR:
     day_count: 360
     segments:
-      # EONIA until ESTR starts (1 Oct 2019). From then until its end in 2021 EONIA was defined
-      # as ESTR + 8.5 bp, so switching at the start of ESTR loses nothing.
-      - {series: EONIARATE, until: 2019-09-30}
+      # The OECD's euro area call money rate (monthly, CC BY 4.0) until ESTR starts on
+      # 1 Oct 2019. EONIA is not used: its administrator was a private benchmark body.
+      - {series: IRSTCI01EZM156N, until: 2019-09-30}
       - {series: ECBESTRVOLWGTTRMDMNRT}
   GBP: {day_count: 365, segments: [{series: IUDSOIA}]}
   JPY: {day_count: 365, segments: [{series: IRSTCI01JPM156N}]}

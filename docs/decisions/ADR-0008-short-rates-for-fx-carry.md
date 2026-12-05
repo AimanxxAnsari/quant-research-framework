@@ -1,7 +1,7 @@
 # ADR-0008: Short rates for FX carry
 
 - **Date:** 2026-11-26
-- **Status:** accepted
+- **Status:** accepted; amended by [ADR-0016](ADR-0016-attribution-and-eur-rate.md): EUR now uses the OECD euro area call money rate until €STR, not EONIA; SOFR is not collected
 
 ## Context
 The Pillar 4 backtester will hold FX spot positions. A long position in a foreign currency

@@ -13,4 +13,4 @@ def test_missing_secret_error_is_clear(monkeypatch):
 def test_config_files_load(settings):
     inst = settings.instruments()
     assert "DGS10" in inst["fred"]
-    assert set(settings.sources()) >= {"fred", "treasury", "french"}
+    assert set(settings.sources()) >= {"fred", "treasury"}

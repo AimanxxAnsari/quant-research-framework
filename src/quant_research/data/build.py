@@ -3,7 +3,7 @@
 Outputs (``data/clean/``), all sorted deterministically:
 
 * ``observations.parquet`` - long table: series_id, date, value, source_id, retrieved_at,
-  raw_sha256 (FRED, Treasury, French).
+  raw_sha256 (FRED, Treasury).
 * ``prices.parquet`` - daily prices from ``PRICE_SOURCES`` (none today: only public data are
   used, and a public price source is not built yet; ADR-0015).
 * ``series.parquet`` - catalogue: series_id, source_id, name, asset_class, unit, frequency.
@@ -24,8 +24,9 @@ import pandas as pd
 from quant_research.data.collectors import COLLECTORS
 from quant_research.data.raw_store import RawStore
 from quant_research.data.settings import Settings
+from quant_research.errors import DataIntegrityError
 
-OBS_SOURCES = ("fred", "treasury", "french")
+OBS_SOURCES = ("fred", "treasury")
 
 
 def _write_parquet(df: pd.DataFrame, path: Path) -> None:
@@ -98,16 +99,7 @@ def build_series(obs: pd.DataFrame, settings: Settings) -> pd.DataFrame:
                 }
             )
         else:
-            rows.append(
-                {
-                    "series_id": sid,
-                    "source_id": src,
-                    "name": f"Fama-French {sid[3:]}",
-                    "asset_class": "factor",
-                    "unit": "percent per day",
-                    "frequency": "daily",
-                }
-            )
+            raise DataIntegrityError(f"no series metadata for source {src!r}")
     cols = ["series_id", "source_id", "name", "asset_class", "unit", "frequency"]
     return pd.DataFrame(rows, columns=cols).sort_values("series_id").reset_index(drop=True)
 

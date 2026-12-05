@@ -3,8 +3,8 @@
 ## Abstract
 Every later result in this framework depends on data that is complete, correctly timestamped and
 traceable. Pillar 0 builds a small but production-shaped data layer: collectors for FRED,
-US Treasury and the Kenneth French library (a Tiingo collector was removed on 2026-12-05,
-ADR-0015); an immutable, content-hashed raw archive;
+and the US Treasury (Tiingo and Kenneth French collectors were removed on 2026-12-05,
+ADR-0015 and ADR-0016); an immutable, content-hashed raw archive;
 deterministic clean tables in Parquet with a DuckDB warehouse; and data-quality checks that fail
 loudly. The first build produced about 408,000 observations across 45 series (1947 to date) and
 197,000 daily price rows for 33 ETFs (2000 to date), with checks catching one real data event
@@ -39,8 +39,8 @@ recorded in the instrument master.
   negative. It was a real market event, not an error, so the bound was widened with a comment:
   bounds must flag impossible values, not unusual ones. (That series was later removed:
   ADR-0015.)
-- **French library: HTTP 403.** The collector failed visibly, coverage check FAIL, other sources
-  unaffected. Open item.
+- **French library: HTTP 403.** The site blocks scripted downloads; the collector was later
+  removed (ADR-0016), not worked around.
 
 ## 5. Limitations
 - No ALFRED vintages yet (macro revisions); no release-time stamps.
