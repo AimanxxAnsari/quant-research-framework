@@ -47,6 +47,13 @@ quality checks: coverage, uniqueness, missing values, plausible ranges, OHLC con
 |---|---|---|
 | FRED | 32 series: Treasury constant-maturity yields, fed funds, real yield, breakeven, 9 H.10 FX rates, WTI and Brent spot, CPI, unemployment, and short rates for 10 currencies (daily for USD and GBP, and EUR from October 2019; monthly OECD averages otherwise) | from 1947 (series-dependent) to the latest release |
 | US Treasury | Daily par nominal (from 1990) and real (from 2003) yield curves, 19 tenors | 1990 to latest |
+| Built from the above | Treasury 2, 5, 10 and 30-year par-bond total-return indices, Brent spot (ADR-0017) | from 1962 (series-dependent) |
+
+### Public price series
+
+<!-- PUBLIC_PRICES:START -->
+[Removed from history: this included Brent, which is vendor data (ADR-0020).]
+<!-- PUBLIC_PRICES:END -->
 
 Design: [`docs/design/data-foundation.md`](docs/design/data-foundation.md).
 Decisions: [`docs/decisions/`](docs/decisions/).

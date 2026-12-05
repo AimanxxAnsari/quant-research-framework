@@ -212,8 +212,8 @@ def run_checks(settings: Settings, as_of: date | None = None) -> pd.DataFrame:
     series = pd.read_parquet(clean / "series.parquet")
     rows = check_observations(obs, series, settings, as_of)
     rows += check_short_rates(obs, settings)
-    # no tickers are required while no public price source exists (ADR-0015)
-    rows += check_prices(prices, sorted(set(prices["ticker"])) if len(prices) else [], as_of)
+    # every configured public price series must be present (ADR-0017)
+    rows += check_prices(prices, sorted(settings.instruments().get("public_prices", {})), as_of)
     return pd.DataFrame(rows)
 
 
