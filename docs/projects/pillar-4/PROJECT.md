@@ -19,18 +19,24 @@ whose timing and costs are trustworthy is the prerequisite.
 3. **Validation toolkit** (ADR-0011): PSR, Deflated Sharpe with effective trials, minimum track
    record, PBO by CSCV, walk-forward, purged k-fold, CPCV, Harvey-Liu haircuts, Holm, BHY, SPA
    and StepM. Each reproduces a published example or a known answer.
-4. **The study** (ADR-0012): 14 rule families, 2,364 trials on 33 ETFs and 9 currencies,
-   pre-registered and tagged before any result, with a sealed five-year holdout.
+4. **The study** (ADR-0012, ADR-0019): pre-registered and tagged before any result. Since the
+   2026-12-07 deviation it runs on public data only: the eight close-only rule families, 546
+   trials on four Treasury par-bond indices, Brent and nine currencies, with a development
+   period to 2023-11-30, holdout A from 2023-12-01 and a frozen forward holdout B.
 5. **Engine lab app** (ADR-0013): a local Streamlit page that runs any rule on the weights
    engine, the loop engine or both, with each engine's analysis side by side and a comparison,
    plus a read-only explorer of the study results. Runs from a clean clone on a synthetic market.
 
 ## Results
-Withdrawn on 2026-12-05. The ETF trials ran on Tiingo prices, and Tiingo's free-plan terms do
-not allow storing its data, publishing analysis of it, or sharing backtests built on it. The
-study returns on a source whose terms allow it; that change is a deviation from the
-pre-registration and will be recorded there. The holdout was opened once (tag
-`pillar4-holdout-opened`), so it cannot be treated as unseen in a rerun.
+Generated numbers: [README, Pillar 4](../../../README.md#pillar-4-do-popular-trading-rules-survive-overfitting-correction).
+At the rebuild (development to 2023-11-30; holdout A to 2026-12-03, currencies to 2026-10-01):
+- [Removed from history: this included Brent, which is vendor data (ADR-0020).]
+- [Removed from history: this included Brent, which is vendor data (ADR-0020).]
+- **Currencies (already seen, so a replication only).** The ten forwarded currency trials fall
+  from an average active Sharpe of 0.42 to -0.48; 3 of 10 stay positive.
+- **Holdout B** selections are frozen in `reports/pillar4/holdout/forward_frozen.json`; it opens
+  once, not before 2027-12-01.
+- The first results (2026-11-26, vendor ETF prices) were withdrawn on 2026-12-05.
 
 ## What went wrong and how I found it
 - A first planted look-ahead bug earned almost nothing, because the one-day fill lag moved the
@@ -44,18 +50,26 @@ pre-registration and will be recorded there. The holdout was opened once (tag
 - The loop engine took 31 s for the filter rule on NZD's full history in the app. Profiling
   showed why: it asks the rule for a decision on every bar's history, so time grows with the
   square of the length. The reference engine stays as it is; the app has a first-year setting.
+- The public-data rerun first crashed on a currency's start date: the lookup asked for short
+  rates up to today, and AUD's rate source lags the US one by a day. It now stops at the period
+  end. The holdout hit the same lag: seven currencies' rates are monthly (OECD) and end in
+  October, so each asset now runs to the last date it has both a price and its rates, and the
+  report lists those dates.
 - The first full run's manifest showed uncommitted code (the report module was being written at
   the same time). The study was re-run from a clean commit, and the manifest now lists any
   uncommitted files instead of a yes/no flag.
 
 ## Limitations
 - Fixed costs per asset class, swept from 0x to 3x, not measured spreads.
-- No borrow spread on negative cash, no ETF borrow fees (ETFs are long/flat anyway).
-- FX has one noon fixing a day, so FX rules use closes only and trade at a different time of day
-  from ETFs.
+- No borrow spread on negative cash.
+- Every series has one value a day, so only close-based rules run; FX fixes at noon New York,
+  Treasury yields at about 3:30 pm, Brent at the London close.
+- The bond indices are not traded bonds (no roll-down, no bid-ask); Brent spot cannot be held
+  without storage. The 2 bp cost for them is the ETF rate carried over, not a measured spread.
 - The effective number of trials (participation ratio) is generous to the best trial; the DSR
   with the raw trial count is reported alongside.
-- Survivorship: the ETFs are ones that still exist today.
+- The currency results are a replication: their earlier development results and holdout had
+  been seen before the rerun.
 
 ## Next steps
 - Pillar 6 and 7 strategies run through the same engines, trial log and tests.

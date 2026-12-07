@@ -460,7 +460,8 @@ ratio in the holdout; their average goes from {mean_dev:.2f} in development to {
 
 **Verdict (unseen assets only, deviation 2026-12-07 point 5):** {_unseen_line(summary)}
 Currency rows are shown but were already seen when the original holdout was opened, so they are
-not an independent test. Holdout B (data after {summary["holdout_end"]}) is frozen in
+not an independent test. Holdout B (for each asset, the data after its holdout A ends) is
+frozen in
 [`forward_frozen.json`](reports/pillar4/holdout/forward_frozen.json) and opens once, not before
 2027-12-01.
 

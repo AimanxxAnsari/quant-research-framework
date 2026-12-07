@@ -172,3 +172,10 @@ as listed. The commit with this section is tagged `pillar4-deviation-public-data
 7. **Pre-run checks.** Before this section was written, only the market loader was checked on
    the new assets (dates and row counts); it needed one change, high = low = close for
    one-value-a-day series, as FX fixings already had. No rule was run on them.
+
+### 2026-12-07: presentation and opener changes after holdout A was opened
+Holdout A was committed exactly as generated (tag `pillar4-holdout-a-opened`). Afterwards,
+without re-running anything: the text says that holdout B starts for each asset the day after
+its own holdout A ended (seven currencies' holdout A ends on 2026-10-01, when their monthly
+short rates stop), and `run_forward` reads those dates so no day falls between the two
+holdouts. No frozen selection changed.

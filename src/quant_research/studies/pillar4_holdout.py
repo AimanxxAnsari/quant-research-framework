@@ -214,18 +214,22 @@ def run_forward(settings: Settings, today: pd.Timestamp | None = None) -> dict[s
     """Open holdout B: the frozen trials on data after the freeze, reported unchanged."""
     frozen = forward_guard(settings, today or pd.Timestamp.today())
     full = run_all(ASSETS, end=None, variants=(HEADLINE,))
-    start = pd.Timestamp(frozen["frozen_through"]) + pd.Timedelta(days=1)
+    # each asset's holdout B starts the day after its own holdout A ended, so no day is lost
+    a_summary = json.loads((report_dir(settings, "holdout") / "summary.json").read_text())
+    last_a = a_summary["last_date_per_asset"]
     wanted = sorted(set(frozen["forwarded_trials"]) | set(frozen["best_per_asset"].values()))
     rows = []
     for tid in wanted:
+        asset = tid.split("|")[0]
+        start = pd.Timestamp(last_a[asset]) + pd.Timedelta(days=1)
         series = next(r.active[tid] for r in full if tid in r.active.columns).loc[start:]
-        rows.append({"trial": tid, "forward Sharpe": annual_sharpe(series.to_numpy()),
-                     "days": len(series)})  # fmt: skip
+        rows.append({"trial": tid, "start": str(start.date()), "days": len(series),
+                     "forward Sharpe": annual_sharpe(series.to_numpy())})  # fmt: skip
     table = pd.DataFrame(rows).set_index("trial")
     out = report_dir(settings, "forward")
     out.mkdir(parents=True)
     table.to_csv(out / "forward_trials.csv")
-    summary = {"start": str(start.date()), "trials": len(table),
+    summary = {"trials": len(table),
                "positive": int((table["forward Sharpe"] > 0).sum())}  # fmt: skip
     (out / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
     return summary
