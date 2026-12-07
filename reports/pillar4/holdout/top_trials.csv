@@ -1,0 +1,11 @@
+trial,status,development Sharpe,holdout Sharpe,holdout days
+JPY|time-series momentum|lookback=252,"already seen, not independent",0.5285153928284021,-0.075815317191452,710
+NZD|filter rule|x=0.05,"already seen, not independent",0.440247922637881,-1.6465349043588775,710
+"JPY|MA crossover|fast=10,slow=50","already seen, not independent",0.4371434735983787,0.15595775318657012,710
+AUD|filter rule|x=0.02,"already seen, not independent",0.4248186952578128,0.25929612017806924,710
+"SEK|MA crossover|fast=50,slow=200","already seen, not independent",0.4224930013989415,-0.6919422322362584,710
+"SEK|MA crossover|fast=20,slow=200","already seen, not independent",0.4155100644631692,-0.744358626640688,710
+JPY|channel breakout|n=200,"already seen, not independent",0.40782537777358974,-0.41120606139778115,710
+SEK|filter rule|x=0.1,"already seen, not independent",0.40278856892246245,-0.4522796582019367,710
+"JPY|MA crossover|fast=10,slow=100","already seen, not independent",0.3890189903177678,0.16813157680617952,710
+"NZD|MA crossover|fast=50,slow=200","already seen, not independent",0.37893980373281266,-1.3426992211656577,710

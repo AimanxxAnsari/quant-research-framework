@@ -199,7 +199,7 @@ withdrawn (ADR-0015); the plan and every deviation are in the
 ### Holdout A
 
 <!-- PILLAR4_HOLDOUT:START -->
-Sealed until the development results are committed.
+[Removed from history: this included Brent, which is vendor data (ADR-0020).]
 <!-- PILLAR4_HOLDOUT:END -->
 
 ### Engine lab and study explorer
