@@ -1,4 +1,10 @@
-"""Open the Pillar 4 holdout once (PREREGISTRATION.md section 6, "Holdout").
+"""Open the Pillar 4 holdouts once each (PREREGISTRATION.md section 6, "Holdout", and the
+2026-12-07 deviation).
+
+Holdout A (from HOLDOUT_START) is opened by ``run_holdout``; at the same time it freezes the
+selections for holdout B, the data after holdout A's last date, which ``run_forward`` opens once,
+not before FORWARD_NOT_BEFORE. Currencies' holdout A was already seen (deviation point 5), so the
+verdict counts the bond and oil trials only and currency rows are labelled.
 
 1. Refuse unless the development results are committed and unchanged, and the holdout has
    never been opened (no ``reports/pillar4/holdout`` and no ``pillar4-holdout-opened`` tag).
@@ -28,7 +34,7 @@ from quant_research.data.settings import Settings
 from quant_research.errors import ConfigError, DataIntegrityError
 from quant_research.reporting import cell
 from quant_research.studies.pillar4 import ASSETS, cache_dir, report_dir
-from quant_research.studies.pillar4_grid import HOLDOUT_START
+from quant_research.studies.pillar4_grid import CURRENCIES, FORWARD_NOT_BEFORE, HOLDOUT_START
 from quant_research.studies.pillar4_trials import (
     HEADLINE,
     AssetTrials,
@@ -40,7 +46,10 @@ from quant_research.studies.pillar4_trials import (
 from quant_research.validation.selection import select_out_of_sample
 from quant_research.validation.splits import Split
 
-TAG = "pillar4-holdout-opened"
+TAG = "pillar4-holdout-a-opened"
+FORWARD_TAG = "pillar4-holdout-b-opened"
+FROZEN = "forward_frozen.json"
+SEEN = "already seen, not independent"
 N_TOP = 10
 STEP = 252
 CONSISTENCY_TOL = 1e-12
@@ -109,6 +118,7 @@ def top_trials(full: list[AssetTrials], ids: list[str], dev_trials: pd.DataFrame
         rows.append(
             {
                 "trial": tid,
+                "status": SEEN if tid.split("|")[0] in CURRENCIES else "unseen",
                 "development Sharpe": cell(dev_trials, tid, HEADLINE),
                 "holdout Sharpe": annual_sharpe(hold.to_numpy()),
                 "holdout days": len(hold),
@@ -139,6 +149,7 @@ def walk_forward_holdout(full: list[AssetTrials]) -> pd.DataFrame:
 def run_holdout(settings: Settings) -> dict[str, Any]:
     guard(settings)
     manifest = run_manifest(settings, {"stage": "holdout", "holdout_start": HOLDOUT_START})
+    # each asset runs to the last date it has both a price and its short rates
     full = run_all(ASSETS, end=None, variants=(HEADLINE,))
     save(full, cache_dir(settings, "full"))
     gap = check_consistency(full, load(ASSETS, cache_dir(settings)))
@@ -147,13 +158,18 @@ def run_holdout(settings: Settings) -> dict[str, Any]:
     top = top_trials(full, ids, dev_trials)
     wf = walk_forward_holdout(full)
     end = max(r.active.index[-1] for r in full)
+    unseen = top[top["status"] == "unseen"]
     summary = {
         "holdout_start": HOLDOUT_START,
         "holdout_end": str(end.date()),
+        "last_date_per_asset": {r.asset: str(r.active.index[-1].date()) for r in full},
         "selection": rule,
         "consistency_max_gap": gap,
         "top_trials_positive": int((top["holdout Sharpe"] > 0).sum()),
         "top_trials": len(top),
+        # the verdict counts only trials on assets never seen in any holdout (deviation point 5)
+        "unseen_top_trials_positive": int((unseen["holdout Sharpe"] > 0).sum()),
+        "unseen_top_trials": len(unseen),
         "walk_forward_positive": {
             c: float((g["holdout Sharpe"] > 0).mean()) for c, g in wf.groupby("class")
         },
@@ -167,4 +183,49 @@ def run_holdout(settings: Settings) -> dict[str, Any]:
     wf.to_csv(out / "walk_forward.csv")
     (out / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
     (out / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
+    frozen = freeze_forward(full, ids, str(end.date()))
+    (out / FROZEN).write_text(json.dumps(frozen, indent=2) + "\n")
+    return summary
+
+
+def freeze_forward(full: list[AssetTrials], forwarded: list[str], last: str) -> dict[str, Any]:
+    """Holdout B selections (deviation point 6): the trials forwarded to holdout A, and per
+    asset the trial with the best active Sharpe ratio on all data up to ``last``."""
+    best = {r.asset: str(r.active.apply(lambda c: annual_sharpe(c.dropna().to_numpy())).idxmax())
+            for r in full}  # fmt: skip
+    return {"frozen_through": last, "not_before": FORWARD_NOT_BEFORE,
+            "forwarded_trials": forwarded, "best_per_asset": best}  # fmt: skip
+
+
+def forward_guard(settings: Settings, today: pd.Timestamp) -> dict[str, Any]:
+    """Fail unless holdout B is frozen, due, and has never been opened."""
+    frozen_file = report_dir(settings, "holdout") / FROZEN
+    if not _git(settings.root, "ls-files", str(frozen_file)):
+        raise ConfigError("holdout B has not been frozen and committed yet")
+    frozen: dict[str, Any] = json.loads(frozen_file.read_text())
+    if today < pd.Timestamp(frozen["not_before"]):
+        raise ConfigError(f"holdout B may not be opened before {frozen['not_before']}")
+    if report_dir(settings, "forward").exists() or _git(settings.root, "tag", "-l", FORWARD_TAG):
+        raise ConfigError("holdout B has already been opened; it is opened only once")
+    return frozen
+
+
+def run_forward(settings: Settings, today: pd.Timestamp | None = None) -> dict[str, Any]:
+    """Open holdout B: the frozen trials on data after the freeze, reported unchanged."""
+    frozen = forward_guard(settings, today or pd.Timestamp.today())
+    full = run_all(ASSETS, end=None, variants=(HEADLINE,))
+    start = pd.Timestamp(frozen["frozen_through"]) + pd.Timedelta(days=1)
+    wanted = sorted(set(frozen["forwarded_trials"]) | set(frozen["best_per_asset"].values()))
+    rows = []
+    for tid in wanted:
+        series = next(r.active[tid] for r in full if tid in r.active.columns).loc[start:]
+        rows.append({"trial": tid, "forward Sharpe": annual_sharpe(series.to_numpy()),
+                     "days": len(series)})  # fmt: skip
+    table = pd.DataFrame(rows).set_index("trial")
+    out = report_dir(settings, "forward")
+    out.mkdir(parents=True)
+    table.to_csv(out / "forward_trials.csv")
+    summary = {"start": str(start.date()), "trials": len(table),
+               "positive": int((table["forward Sharpe"] > 0).sum())}  # fmt: skip
+    (out / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
     return summary

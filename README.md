@@ -17,7 +17,7 @@ and regime models. Every number is meant to be traceable to raw data, code and a
 | 0 | Data foundation: collectors, immutable raw store, clean tables, quality checks | Built |
 | 2 | Returns, volatility estimators, distributions, correlation and non-synchronous data, variance ratio, Hurst | Built, on public data (Treasury indices, Brent, FX) |
 | 3 | Energy futures: contract mapping, roll engine, curves, convenience yield, Schwartz-Smith | Planned |
-| 4 | Backtesting engine, costs, walk-forward, purged CV, Deflated Sharpe, PBO | Built: two engines, validation toolkit, pre-registered study, engine lab app ([design](docs/design/backtester.md)); study results withdrawn (data terms) |
+| 4 | Backtesting engine, costs, walk-forward, purged CV, Deflated Sharpe, PBO | Built: two engines, validation toolkit, pre-registered study on public data (bonds, Brent, FX), engine lab app ([design](docs/design/backtester.md)) |
 | 5 | Synthetic data and known-answer tests: how often methods fool you | Built |
 | 6 | Pairs, cointegration, Kalman hedge ratios, PCA statistical arbitrage | Planned |
 | 7 | Trend, carry, cross-sectional momentum, FX forward-premium regression | Planned |
@@ -182,15 +182,25 @@ Pillar 4 uses this benchmark in the Deflated Sharpe Ratio.
 
 ## Pillar 4: do popular trading rules survive overfitting correction?
 
-2,364 pre-registered trials: 14 rule families (seven popular indicator strategies and the
-classic academic rules) on 33 ETFs and 9 currencies, judged against buy-and-hold (ETFs) or cash
-(currencies) with realistic timing and costs, then corrected for the search with SPA, StepM,
-BHY haircuts, the Deflated Sharpe Ratio, PBO, walk-forward and CPCV.
+546 trials, pre-registered and then moved to public data as a recorded deviation: the eight
+close-only rule families (39 trials per asset) on four Treasury par-bond total-return indices and
+Brent (long/flat against buy-and-hold) and nine currencies (long/short against cash), with
+realistic timing and costs, then corrected for the search with SPA, StepM, BHY haircuts, the
+Deflated Sharpe Ratio, PBO, walk-forward and CPCV. The first run used vendor ETF prices and was
+withdrawn (ADR-0015); the plan and every deviation are in the
+[pre-registration](docs/projects/pillar-4/PREREGISTRATION.md).
 
-The results are withdrawn: the ETF trials ran on prices from a vendor whose terms do not allow
-publishing results or sharing backtests, and that vendor has been removed (ADR-0015). The
-engines, the validation toolkit and the pre-registration stay; the study returns on a source
-whose terms allow it, with the change recorded as a deviation from the pre-registration.
+### Development results
+
+<!-- PILLAR4:START -->
+[Removed from history: this included Brent, which is vendor data (ADR-0020).]
+<!-- PILLAR4:END -->
+
+### Holdout A
+
+<!-- PILLAR4_HOLDOUT:START -->
+[Removed from history: this included Brent, which is vendor data (ADR-0020).]
+<!-- PILLAR4_HOLDOUT:END -->
 
 ### Engine lab and study explorer
 

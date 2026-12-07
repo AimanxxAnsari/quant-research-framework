@@ -2,12 +2,9 @@
 
 from __future__ import annotations
 
-import pytest
-
-from quant_research.cli import DEFAULT_SOURCES, main
+from quant_research.cli import DEFAULT_SOURCES
 from quant_research.data.collectors import COLLECTORS
 from quant_research.data.settings import load_settings
-from quant_research.errors import DataNotFoundError
 
 # FRED series whose notes carry a third-party copyright (checked 2026-12-05)
 COPYRIGHTED = {"VIXCLS", "OVXCLS", "GVZCLS", "ECBDFR"}
@@ -21,8 +18,3 @@ def test_only_public_collectors() -> None:
 
 def test_no_copyrighted_fred_series_are_configured() -> None:
     assert not (COPYRIGHTED | AVOIDED) & set(load_settings().instruments()["fred"])
-
-
-def test_pillar4_waits_for_its_rebuild() -> None:
-    with pytest.raises(DataNotFoundError):
-        main(["study", "pillar4"])

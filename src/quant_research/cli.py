@@ -20,7 +20,6 @@ from quant_research.data.http import FetchError
 from quant_research.data.quality import health_markdown, run_checks
 from quant_research.data.raw_store import RawStore
 from quant_research.data.settings import load_settings
-from quant_research.errors import DataNotFoundError
 
 DEFAULT_SOURCES = list(COLLECTORS)
 
@@ -79,12 +78,6 @@ def cmd_monitor(args, settings) -> int:
 
 def cmd_study(args, settings) -> int:
     from quant_research.studies import pillar2, pillar5, public_prices
-
-    if args.name == "pillar4":
-        raise DataNotFoundError(
-            "pillar4 is being rebuilt on public price series (ADR-0017); it is not runnable "
-            "until that is done"
-        )
 
     if args.name == "pillar4":
         from quant_research.studies import pillar4, pillar4_report

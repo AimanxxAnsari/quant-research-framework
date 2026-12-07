@@ -21,14 +21,14 @@ from quant_research.app import charts, lab  # noqa: E402
 from quant_research.app.study import filter_trials, load_study  # noqa: E402
 from quant_research.backtest.config import BacktestConfig  # noqa: E402
 from quant_research.errors import ConfigError, InvalidParameterError  # noqa: E402
-from quant_research.studies.pillar4_grid import CURRENCIES, ETFS, rules_for  # noqa: E402
+from quant_research.studies.pillar4_grid import CURRENCIES, PUBLIC, rules_for  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 APP = str(ROOT / "src" / "quant_research" / "app" / "main.py")
 
 
 def test_every_study_rule_can_be_rebuilt_from_its_family_and_parameters() -> None:
-    for asset in (ETFS[0], CURRENCIES[0]):
+    for asset in (PUBLIC[0], CURRENCIES[0]):
         for rule in rules_for(asset):
             rebuilt = lab.build_rule(rule.family, rule.asset, rule.allow_short, rule.params)
             assert rebuilt == rule
@@ -145,8 +145,8 @@ def test_currency_rules_offer_shorts_and_close_only_families() -> None:
     assert at.checkbox(key="short_fx").value
 
 
-def test_study_page_explains_the_withdrawn_results() -> None:
+def test_study_page_shows_the_committed_results() -> None:
     at = _app()
     at.radio(key="page").set_value("Study explorer").run()
     assert not at.exception and not at.error
-    assert any("withdrawn" in i.value for i in at.info)
+    assert any("bonds and oil" in m.label for m in at.metric)

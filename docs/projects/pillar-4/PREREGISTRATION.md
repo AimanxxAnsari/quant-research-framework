@@ -134,3 +134,41 @@ The holdout results were committed exactly as generated (tag `pillar4-holdout-op
 Afterwards, regenerated from the same saved files without re-running anything: the holdout
 chart's legend was moved off a data point, "to within 0e+00" now reads "exactly", and the
 text states how many assets the forwarded trials are on (all ten are on UNG).
+
+### 2026-12-07: rebuild on public data (written before any rule was run on the new assets)
+The ETF results were withdrawn on 2026-12-05: the vendor's terms do not allow storing or
+publishing anything derived from its prices (ADR-0014, ADR-0015). The study is rerun on public
+data only. Rules, grids, execution, measures and tests (sections 3 to 6) are unchanged except
+as listed. The commit with this section is tagged `pillar4-deviation-public-data`.
+
+1. **Universe.** The 33 ETFs are replaced by five public series (ADR-0017): Treasury par-bond
+   total-return indices at 2, 5, 10 and 30 years (UST2Y_TR, UST5Y_TR, UST10Y_TR, UST30Y_TR) and
+   Brent spot (BRENT). They are treated as the ETFs were: long/flat, benchmark buy-and-hold,
+   2 bp one way. The 9 currencies stay exactly as registered.
+2. **Rules on the new assets.** The series have one value a day, so only the eight close-only
+   families run on them (39 trials each), as for currencies; open, high and low equal the
+   close. For these assets the `next_open` and `next_close` fills are therefore the same.
+   Trials: 5 x 39 = 195 plus 9 x 39 = 351, **546 in total**.
+3. **Pools.** "ETFs pooled" becomes "bonds and oil pooled". Common dates follow the 2026-11-26
+   clarification: bonds and oil from the end of Brent's warm-up (1988), currencies from the end
+   of EUR's (2000), all assets from 2000.
+4. **Periods.** Development ends **2023-11-30**. **Holdout A** runs from 2023-12-01 to the last
+   date in the warehouse when it is opened, and is opened once, tagged
+   `pillar4-holdout-a-opened`.
+5. **What has already been seen.** For the currencies this is a replication, not a fresh test:
+   their development results to 2021-11-30 were published, and on 2026-11-26 the original
+   holdout (from 2021-12-01, which contains all of holdout A) was opened, including the
+   walk-forward selections on every currency. Currency holdout A results are reported but
+   labelled "already seen, not independent". **The holdout decision (section 6) is made on the
+   five new assets only.** For the new assets no rule has been run on any period; their
+   descriptive statistics to 2026-12-03 (return, volatility, correlations; Pillar 2 and the
+   price-series study) have been seen.
+6. **Holdout B (forward, added because of point 5).** When holdout A is opened, the following
+   are frozen in a committed file: the trials forwarded to holdout A (section 6 rule) and, for
+   every asset, the trial with the best headline active Sharpe ratio on all data up to the last
+   date of holdout A. Holdout B is the data after that date. It is opened once, **not before
+   2027-12-01**, tagged `pillar4-holdout-b-opened`, and reported unchanged whatever it shows.
+   Nothing on any of the 546 trials is selected or changed after the freeze.
+7. **Pre-run checks.** Before this section was written, only the market loader was checked on
+   the new assets (dates and row counts); it needed one change, high = low = close for
+   one-value-a-day series, as FX fixings already had. No rule was run on them.

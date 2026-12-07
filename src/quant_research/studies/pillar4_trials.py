@@ -54,11 +54,19 @@ class AssetTrials:
 
 
 def asset_market(settings: Settings, asset: str, end: str | None) -> Market:
-    """One-asset market from the first date with both prices and short rates."""
+    """One-asset market over the dates with both prices and short rates.
+
+    Without ``end``, a currency stops where the slower of its two rates stops: each rate alone
+    runs to its own latest observation, and monthly sources end weeks before daily ones.
+    """
     if asset in CURRENCIES:
-        first_rate = rates.short_rates(settings, ["USD", asset]).apply(
-            lambda c: c.first_valid_index()
-        )
+        if end is None:
+            last = min(rates.short_rates(settings, [c]).iloc[:, 0].dropna().index[-1]
+                       for c in ("USD", asset))  # fmt: skip
+            end = f"{last:%Y-%m-%d}"
+        first_rate = rates.short_rates(
+            settings, ["USD", asset], end=pd.Timestamp(end).date()
+        ).apply(lambda c: c.first_valid_index())
         start = f"{max(first_rate):%Y-%m-%d}"
         return load_market(settings, fx=[asset], start=start, end=end)
     return load_market(settings, etfs=[asset], end=end)
@@ -111,7 +119,7 @@ def run_asset(
             sharpe.loc[tid, variant] = annual_sharpe(series.to_numpy())
             if variant == HEADLINE:
                 active[tid] = series
-    return AssetTrials(asset, "fx" if is_fx else "etf", pd.DataFrame(active), sharpe)
+    return AssetTrials(asset, "fx" if is_fx else "bond_oil", pd.DataFrame(active), sharpe)
 
 
 def run_all(
@@ -141,5 +149,5 @@ def load(assets: tuple[str, ...], folder: os.PathLike[str] | str) -> list[AssetT
     for a in assets:
         active = pd.read_parquet(os.path.join(path, f"{a}_active.parquet"))
         sharpe = pd.read_parquet(os.path.join(path, f"{a}_sharpe.parquet"))
-        out.append(AssetTrials(a, "fx" if a in CURRENCIES else "etf", active, sharpe))
+        out.append(AssetTrials(a, "fx" if a in CURRENCIES else "bond_oil", active, sharpe))
     return out
