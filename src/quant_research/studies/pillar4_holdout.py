@@ -149,6 +149,7 @@ def walk_forward_holdout(full: list[AssetTrials]) -> pd.DataFrame:
 def run_holdout(settings: Settings) -> dict[str, Any]:
     guard(settings)
     manifest = run_manifest(settings, {"stage": "holdout", "holdout_start": HOLDOUT_START})
+    # each asset runs to the last date it has both a price and its short rates
     full = run_all(ASSETS, end=None, variants=(HEADLINE,))
     save(full, cache_dir(settings, "full"))
     gap = check_consistency(full, load(ASSETS, cache_dir(settings)))
@@ -161,6 +162,7 @@ def run_holdout(settings: Settings) -> dict[str, Any]:
     summary = {
         "holdout_start": HOLDOUT_START,
         "holdout_end": str(end.date()),
+        "last_date_per_asset": {r.asset: str(r.active.index[-1].date()) for r in full},
         "selection": rule,
         "consistency_max_gap": gap,
         "top_trials_positive": int((top["holdout Sharpe"] > 0).sum()),
