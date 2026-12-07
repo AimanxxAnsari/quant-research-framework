@@ -56,7 +56,10 @@ class AssetTrials:
 def asset_market(settings: Settings, asset: str, end: str | None) -> Market:
     """One-asset market from the first date with both prices and short rates."""
     if asset in CURRENCIES:
-        first_rate = rates.short_rates(settings, ["USD", asset]).apply(
+        # only the first dates matter here; stop at ``end`` so a source that lags the others
+        # near today cannot fail a run that never looks that far
+        stop = pd.Timestamp(end).date() if end else None
+        first_rate = rates.short_rates(settings, ["USD", asset], end=stop).apply(
             lambda c: c.first_valid_index()
         )
         start = f"{max(first_rate):%Y-%m-%d}"

@@ -155,3 +155,33 @@ def test_guard_refuses_on_uncommitted_changes(settings, tmp_path, monkeypatch):
     monkeypatch.setattr(H, "_git", lambda root, *a: "" if a[0] == "ls-files" else "")
     with pytest.raises(ConfigError, match="committed"):
         H.guard(settings)
+
+
+def test_holdout_b_freezes_the_best_trial_per_asset_and_refuses_to_open_early(
+    tmp_path, monkeypatch
+):
+    import json
+
+    import pytest
+
+    from quant_research.data.settings import Settings
+    from quant_research.errors import ConfigError
+    from quant_research.studies import pillar4_holdout as H
+    from quant_research.studies.pillar4_holdout import forward_guard, freeze_forward
+
+    settings = Settings(root=tmp_path, data_dir=tmp_path / "data", config_dir=tmp_path)
+
+    a, c = _fake("A", "bond_oil", 2, 1), _fake("C", "fx", None, 3)
+    frozen = freeze_forward([a, c], ["A|rule|p=2"], "2026-12-03")
+    assert frozen["best_per_asset"]["A"] == "A|rule|p=2"  # the planted skilled trial
+    assert set(frozen["best_per_asset"]) == {"A", "C"}
+    assert frozen["not_before"] == "2027-12-01" and frozen["frozen_through"] == "2026-12-03"
+    with pytest.raises(ConfigError):  # nothing frozen and committed in a fresh data folder
+        forward_guard(settings, pd.Timestamp("2028-01-01"))
+    folder = tmp_path / "reports" / "pillar4" / "holdout"
+    folder.mkdir(parents=True)
+    (folder / H.FROZEN).write_text(json.dumps(frozen))
+    monkeypatch.setattr(H, "_git", lambda root, *args: "tracked" if args[0] == "ls-files" else "")
+    with pytest.raises(ConfigError, match="before 2027-12-01"):
+        forward_guard(settings, pd.Timestamp("2027-11-30"))
+    assert forward_guard(settings, pd.Timestamp("2027-12-01")) == frozen
