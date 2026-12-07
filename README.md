@@ -15,7 +15,7 @@ and regime models. Every number is meant to be traceable to raw data, code and a
 | Pillar | Topic | Progress |
 |---|---|---|
 | 0 | Data foundation: collectors, immutable raw store, clean tables, quality checks | Built |
-| 2 | Returns, volatility estimators, distributions, correlation and non-synchronous data, variance ratio, Hurst | Built; results on market data withdrawn (data terms) |
+| 2 | Returns, volatility estimators, distributions, correlation and non-synchronous data, variance ratio, Hurst | Built, on public data (Treasury indices, Brent, FX) |
 | 3 | Energy futures: contract mapping, roll engine, curves, convenience yield, Schwartz-Smith | Planned |
 | 4 | Backtesting engine, costs, walk-forward, purged CV, Deflated Sharpe, PBO | Built: two engines, validation toolkit, pre-registered study, engine lab app ([design](docs/design/backtester.md)); study results withdrawn (data terms) |
 | 5 | Synthetic data and known-answer tests: how often methods fool you | Built |
@@ -71,13 +71,11 @@ non-synchronous correction), `random_walk` (Lo-MacKinlay variance ratio with rob
 with shuffled baseline, Lo's modified R/S). Every function has a known-answer test on simulated
 data. Cross-asset monitor: `uv run qrf monitor`.
 
-## Pillar 2 results (withdrawn)
+## Pillar 2 results
 
-The Pillar 2 results (fat tails, volatility estimators, non-synchronous data, random-walk and
-long-memory tests, cross-asset correlation) were computed on ETF prices from a vendor whose
-terms do not allow publishing results, so they were withdrawn and the vendor removed (ADR-0015).
-They return when the study runs on a public price source. Every estimator is still
-tested on simulated data with known answers.
+<!-- PILLAR2:START -->
+[Removed from history: this included Brent, which is vendor data (ADR-0020).]
+<!-- PILLAR2:END -->
 
 ## Pillar 5: synthetic data and known-answer tests
 

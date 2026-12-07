@@ -80,10 +80,10 @@ def cmd_monitor(args, settings) -> int:
 def cmd_study(args, settings) -> int:
     from quant_research.studies import pillar2, pillar5, public_prices
 
-    if args.name in ("pillar2", "pillar4"):
+    if args.name == "pillar4":
         raise DataNotFoundError(
-            f"{args.name} is being rebuilt on public price series (ADR-0017); it is not "
-            "runnable until that is done"
+            "pillar4 is being rebuilt on public price series (ADR-0017); it is not runnable "
+            "until that is done"
         )
 
     if args.name == "pillar4":

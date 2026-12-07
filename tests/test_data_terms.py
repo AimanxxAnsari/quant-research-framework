@@ -23,7 +23,6 @@ def test_no_copyrighted_fred_series_are_configured() -> None:
     assert not (COPYRIGHTED | AVOIDED) & set(load_settings().instruments()["fred"])
 
 
-@pytest.mark.parametrize("name", ["pillar2", "pillar4"])
-def test_studies_that_need_prices_refuse_without_a_price_source(name: str) -> None:
+def test_pillar4_waits_for_its_rebuild() -> None:
     with pytest.raises(DataNotFoundError):
-        main(["study", name])
+        main(["study", "pillar4"])
