@@ -19,7 +19,7 @@ WARMUP_DAYS = 252
 SEED = 2026
 
 # Public series (ADR-0017): one value a day, long/flat against buy-and-hold, close-only rules.
-PUBLIC = ("UST2Y_TR", "UST5Y_TR", "UST10Y_TR", "UST30Y_TR", "BRENT")
+PUBLIC = ("UST2Y_TR", "UST5Y_TR", "UST10Y_TR", "UST30Y_TR")  # Brent removed, deviation 2026-12-07 b
 CURRENCIES = ("EUR", "GBP", "AUD", "NZD", "JPY", "CHF", "CAD", "NOK", "SEK")
 
 

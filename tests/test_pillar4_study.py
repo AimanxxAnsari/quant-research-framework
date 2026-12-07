@@ -40,12 +40,12 @@ PREREGISTERED_PER_ASSET = {  # PREREGISTRATION.md, section 3
 def test_grid_matches_the_preregistration_and_its_deviation():
     # the full 14-family grid as registered; since 2026-12-07 only families 1-8 run on any asset
     assert len(PREREGISTERED_PER_ASSET) == 14 and sum(PREREGISTERED_PER_ASSET.values()) == 61
-    assert len(PUBLIC) == 5 and len(CURRENCIES) == 9
+    assert len(PUBLIC) == 4 and len(CURRENCIES) == 9
     close_based = {k: PREREGISTERED_PER_ASSET[k] for k in list(PREREGISTERED_PER_ASSET)[:8]}
     for asset in (*PUBLIC, *CURRENCIES):
         assert Counter(r.family for r in rules_for(asset)) == close_based
     all_ids = [trial_id(r) for a in PUBLIC + CURRENCIES for r in rules_for(a)]
-    assert len(all_ids) == len(set(all_ids)) == 546
+    assert len(all_ids) == len(set(all_ids)) == 507
     assert all(not r.allow_short for a in PUBLIC for r in rules_for(a))
     assert all(r.allow_short for r in rules_for("JPY"))
     assert DEV_END == "2023-11-30" and HOLDOUT_START == "2023-12-01"
@@ -67,21 +67,21 @@ def _fake(asset: str, cls: str, skill: int | None, seed: int) -> AssetTrials:
 
 def test_six_tests_run_and_find_a_planted_skilled_trial():
     results = [
-        _fake("A", "bond_oil", 2, 1),
-        _fake("B", "bond_oil", None, 2),
+        _fake("A", "bond", 2, 1),
+        _fake("B", "bond", None, 2),
         _fake("C", "fx", None, 3),
     ]
     table = T.trial_table(results)
     h12 = T.h1_h2(results, table)
-    assert h12["bond_oil"]["spa_p"] < 0.01 and "A|rule|p=2" in h12["bond_oil"]["stepm_survivors"]
+    assert h12["bond"]["spa_p"] < 0.01 and "A|rule|p=2" in h12["bond"]["stepm_survivors"]
     assert "A|rule|p=2" in h12["bhy_survivors"]
     h3 = T.h3(results, table)
-    assert h3["bond_oil"]["best"] == "A|rule|p=2" and h3["bond_oil"]["passes"]
+    assert h3["bond"]["best"] == "A|rule|p=2" and h3["bond"]["passes"]
     assert not h3["fx"]["passes"]
     per_asset = T.h4_h5(results)
     assert per_asset.loc["A", "PBO"] < 0.1
     assert per_asset.loc["A", "walk-forward OOS Sharpe"] > 2
-    assert set(T.h6(table).index) == {"bond_oil", "fx"}
+    assert set(T.h6(table).index) == {"bond", "fx"}
 
 
 def test_manifest_records_code_and_data(settings):
@@ -113,16 +113,16 @@ def test_consistency_check_catches_a_leak():
     from quant_research.errors import DataIntegrityError
     from quant_research.studies.pillar4_holdout import check_consistency
 
-    dev = _fake("A", "bond_oil", None, 1)
+    dev = _fake("A", "bond", None, 1)
     longer = pd.concat(
         [dev.active, dev.active.iloc[-5:].set_axis(pd.bdate_range("2012-01-02", periods=5))]
     )
-    full = AssetTrials("A", "bond_oil", longer, dev.sharpe)
+    full = AssetTrials("A", "bond", longer, dev.sharpe)
     assert check_consistency([full], [dev]) == 0.0
     leaked = longer.copy()
     leaked.iloc[10, 0] += 1e-6  # a development-period return that changed
     with pytest.raises(DataIntegrityError):
-        check_consistency([AssetTrials("A", "bond_oil", leaked, dev.sharpe)], [dev])
+        check_consistency([AssetTrials("A", "bond", leaked, dev.sharpe)], [dev])
 
 
 def test_walk_forward_holdout_keeps_a_skilled_rule():
@@ -171,7 +171,7 @@ def test_holdout_b_freezes_the_best_trial_per_asset_and_refuses_to_open_early(
 
     settings = Settings(root=tmp_path, data_dir=tmp_path / "data", config_dir=tmp_path)
 
-    a, c = _fake("A", "bond_oil", 2, 1), _fake("C", "fx", None, 3)
+    a, c = _fake("A", "bond", 2, 1), _fake("C", "fx", None, 3)
     frozen = freeze_forward([a, c], ["A|rule|p=2"], "2026-12-03")
     assert frozen["best_per_asset"]["A"] == "A|rule|p=2"  # the planted skilled trial
     assert set(frozen["best_per_asset"]) == {"A", "C"}

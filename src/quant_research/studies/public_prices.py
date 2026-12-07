@@ -4,7 +4,7 @@
 
 Reads the price table built from public observations, writes a chart of the total-return
 indices and a summary table, and fills the README's PUBLIC_PRICES block. The data are live
-(FRED and EIA), so the block states its data-through date.
+(FRED), so the block states its data-through date.
 """
 
 from __future__ import annotations
@@ -87,9 +87,8 @@ as new data arrive, and reproduce with your own free FRED key.
 
 Each Treasury index buys a par bond at yesterday's constant-maturity yield and reprices it
 exactly at today's yield, $R_t = c\\,\\Delta t + P(y_t; c, M - \\Delta t) - 1$ with $c = y_{{t-1}}$,
-so a day with no yield change earns only the carry. Brent is the EIA spot price as published.
-These are indices, not traded instruments: no bid-ask spread, no roll-down, and spot oil cannot
-be held without storage.
+so a day with no yield change earns only the carry. These are indices, not traded instruments:
+no bid-ask spread and no roll-down.
 
 {picture_md("reports/prices/figures/public_prices.png", "Treasury total-return indices")}
 

@@ -179,3 +179,23 @@ without re-running anything: the text says that holdout B starts for each asset 
 its own holdout A ended (seven currencies' holdout A ends on 2026-10-01, when their monthly
 short rates stop), and `run_forward` reads those dates so no day falls between the two
 holdouts. No frozen selection changed.
+
+### 2026-12-07 (b): Brent removed for data terms (written before any rerun)
+After holdout A was opened, EIA's daily spot price table was found to say "Source: Refinitiv":
+the Brent series is vendor data that EIA republishes, which EIA's reuse policy says may be
+protected (ADR-0020). It is removed from the study, as the vendor ETF prices were.
+
+1. **Universe.** The four Treasury par-bond indices and the nine currencies; **507 trials**.
+   "Bonds and oil pooled" becomes "bonds pooled"; bond common dates start where the shortest
+   bond index's warm-up ends (1978).
+2. **Development.** Re-run on the 507 trials, so the pooled statistics (SPA, StepM, BHY, the
+   effective number of trials) no longer include Brent. Per-trial and per-asset results for the
+   remaining assets do not depend on Brent and are unchanged.
+3. **Holdout A is not reopened.** It is rebuilt from the saved full-history returns of the
+   remaining assets (`rebuild_holdout`), which re-run nothing on new data. The rebuild refuses
+   to finish if any frozen holdout B selection changes other than Brent's own being dropped, or
+   if the forwarded trials change.
+4. **Verdict.** The unseen evidence in holdout A is now the walk-forward picks on the four bond
+   indices.
+
+The commit with this section is tagged `pillar4-deviation-no-brent`.

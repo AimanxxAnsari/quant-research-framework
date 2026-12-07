@@ -13,8 +13,9 @@ collected from public sources:
   freq * T periods (fractional periods allowed). At y_t = c the bond stays at par and R_t is
   the carry c * dt. Roll-down along the curve is ignored: the yield of the held bond is taken
   to be today's constant-maturity yield.
-* ``spot``: a published price used as it is (Brent crude spot, EIA, public domain). WTI spot
-  is not used: it settled below zero on 20 April 2020, so it is not a price series.
+* ``spot``: a published price used as it is. None is configured: EIA's oil spot prices are
+  vendor data (ADR-0020). The kind refuses zero or negative prices (WTI settled below zero on
+  20 April 2020).
 
 Each series starts after its last gap longer than ``MAX_GAP_DAYS`` calendar days, a guard
 against a series that stops and restarts (none of the configured ones does today). One value per

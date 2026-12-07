@@ -1,0 +1,79 @@
+{
+  "period_end": "2023-11-30",
+  "trials": 507,
+  "h1_h2": {
+    "bond": {
+      "start": "1978-02-23",
+      "end": "2023-11-30",
+      "trials": 156,
+      "spa_p": 0.753,
+      "reality_check_p": 0.769,
+      "stepm_survivors": []
+    },
+    "fx": {
+      "start": "2000-01-04",
+      "end": "2023-11-30",
+      "trials": 351,
+      "spa_p": 0.198,
+      "reality_check_p": 0.198,
+      "stepm_survivors": []
+    },
+    "all": {
+      "start": "2000-01-04",
+      "end": "2023-11-30",
+      "trials": 507,
+      "spa_p": 0.212,
+      "reality_check_p": 0.215,
+      "stepm_survivors": []
+    },
+    "bhy_survivors": []
+  },
+  "h3": {
+    "bond": {
+      "best": "UST2Y_TR|filter rule|x=0.1",
+      "annual_sharpe": 0.24455104965890825,
+      "trials": 156,
+      "effective_trials": 3.83809526377226,
+      "threshold_annual": 0.16855014046119987,
+      "dsr": 0.7251114694032287,
+      "passes": false,
+      "dsr_all_trials": 0.060782927894768156
+    },
+    "fx": {
+      "best": "JPY|time-series momentum|lookback=252",
+      "annual_sharpe": 0.5285153928284021,
+      "trials": 351,
+      "effective_trials": 14.559359254704187,
+      "threshold_annual": 0.3230508102952473,
+      "dsr": 0.8943845345391157,
+      "passes": false,
+      "dsr_all_trials": 0.4686231897631439
+    }
+  },
+  "h6": {
+    "next_open x0": {
+      "bond": 0.5512820512820513,
+      "fx": 0.698005698005698
+    },
+    "next_open x1": {
+      "bond": 0.46153846153846156,
+      "fx": 0.6552706552706553
+    },
+    "next_open x2": {
+      "bond": 0.3525641025641026,
+      "fx": 0.6182336182336182
+    },
+    "next_open x3": {
+      "bond": 0.2948717948717949,
+      "fx": 0.5754985754985755
+    },
+    "next_close x1": {
+      "bond": 0.46153846153846156,
+      "fx": 0.6552706552706553
+    }
+  },
+  "engine_check": {
+    "trials": 25,
+    "max_gap": 2.398081733190338e-14
+  }
+}

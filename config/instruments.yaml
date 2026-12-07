@@ -33,9 +33,7 @@ fred:
   DEXCAUS: {name: "USD/CAD", asset_class: fx, unit: CAD per USD, frequency: daily, quote: foreign_per_USD, currency: CAD}
   DEXNOUS: {name: "USD/NOK", asset_class: fx, unit: NOK per USD, frequency: daily, quote: foreign_per_USD, currency: NOK}
   DEXSDUS: {name: "USD/SEK", asset_class: fx, unit: SEK per USD, frequency: daily, quote: foreign_per_USD, currency: SEK}
-  # Commodity spot (EIA via FRED)
-  DCOILWTICO:   {name: "WTI crude spot", asset_class: commodity, unit: USD per barrel, frequency: daily}
-  DCOILBRENTEU: {name: "Brent crude spot", asset_class: commodity, unit: USD per barrel, frequency: daily}
+  # No oil prices: EIA's daily spot prices are sourced from a vendor (Refinitiv), ADR-0020
   # Macro (monthly)
   CPIAUCSL: {name: "US CPI, all items, SA", asset_class: macro, unit: index, frequency: monthly}
   UNRATE:   {name: "US unemployment rate", asset_class: macro, unit: percent, frequency: monthly}
@@ -56,7 +54,6 @@ public_prices:
   UST5Y_TR:  {series: DGS5,  kind: par_bond, maturity: 5,  name: "UST 5Y par-bond total return",  asset_class: bond}
   UST10Y_TR: {series: DGS10, kind: par_bond, maturity: 10, name: "UST 10Y par-bond total return", asset_class: bond}
   UST30Y_TR: {series: DGS30, kind: par_bond, maturity: 30, name: "UST 30Y par-bond total return", asset_class: bond}
-  BRENT:     {series: DCOILBRENTEU, kind: spot, name: "Brent crude spot (EIA)", asset_class: commodity}
 
 short_rates:
   USD: {day_count: 360, segments: [{series: DFF}]}

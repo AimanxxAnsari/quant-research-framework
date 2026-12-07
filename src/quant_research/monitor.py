@@ -22,7 +22,6 @@ RATES = {
     "DFII10": "10Y real",
     "T10YIE": "10Y breakeven",
 }
-LEVELS = {"DCOILWTICO": "WTI", "DCOILBRENTEU": "Brent"}
 FX = {"DEXUSEU": "EUR/USD", "DEXUSUK": "GBP/USD", "DEXJPUS": "USD/JPY"}
 HORIZONS = {"1W": 5, "1M": 21, "3M": 63}
 
@@ -42,12 +41,10 @@ def _changes(s: pd.Series, bp: bool) -> dict[str, object]:
 
 def snapshot(settings: Settings) -> str:
     rates = access.series(settings, list(RATES))
-    levels = access.series(settings, list(LEVELS))
     fx = access.series(settings, list(FX))
     rate_tbl = pd.DataFrame({RATES[str(c)]: _changes(rates[c], bp=True) for c in rates}).T
     lvl_tbl = pd.DataFrame(
         {
-            **{LEVELS[str(c)]: _changes(levels[c], False) for c in levels},
             **{FX[str(c)]: _changes(fx[c], False) for c in fx},
         }
     ).T

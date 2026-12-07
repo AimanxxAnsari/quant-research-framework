@@ -1,0 +1,14 @@
+asset,class,holdout Sharpe,steps,picks
+UST2Y_TR,bond,-0.25578210864401063,3,filter rule|x=0.1 ; filter rule|x=0.1 ; filter rule|x=0.1
+UST5Y_TR,bond,0.35321388679846444,3,channel breakout|n=20 ; channel breakout|n=20 ; channel breakout|n=20
+UST10Y_TR,bond,-0.3929462326910792,3,"price vs MA|n=50 ; price vs MA|n=50 ; MA crossover|fast=5,slow=100"
+UST30Y_TR,bond,-0.41763129239523583,3,"MA crossover|fast=50,slow=100 ; MA crossover|fast=10,slow=50 ; MA crossover|fast=10,slow=50"
+EUR,fx,-0.050666632573525494,3,"MA crossover|fast=50,slow=100 ; MA crossover|fast=50,slow=100 ; MA crossover|fast=50,slow=100"
+GBP,fx,0.2571164357342934,3,"RSI|period=14,lower=20,upper=80 ; RSI|period=14,lower=20,upper=80 ; RSI|period=14,lower=20,upper=80"
+AUD,fx,0.25929612017806924,3,filter rule|x=0.02 ; filter rule|x=0.02 ; filter rule|x=0.02
+NZD,fx,-1.6465349043588775,3,filter rule|x=0.05 ; filter rule|x=0.05 ; filter rule|x=0.05
+JPY,fx,-0.075815317191452,3,time-series momentum|lookback=252 ; time-series momentum|lookback=252 ; time-series momentum|lookback=252
+CHF,fx,0.6678942976987431,3,channel breakout|n=50 ; channel breakout|n=50 ; channel breakout|n=50
+CAD,fx,0.5441813080765803,3,filter rule|x=0.1 ; filter rule|x=0.1 ; filter rule|x=0.1
+NOK,fx,-0.656832940532506,3,"MA crossover|fast=10,slow=200 ; MA crossover|fast=50,slow=200 ; MA crossover|fast=50,slow=200"
+SEK,fx,-0.9939287156939483,3,"MA crossover|fast=50,slow=200 ; filter rule|x=0.1 ; filter rule|x=0.1"

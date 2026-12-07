@@ -92,7 +92,7 @@ def _sidebar_inputs() -> dict[str, object]:
         "Allow shorts",
         value=True,
         key="short_fx",
-        help="As in the study: currencies long/short, bonds and oil long/flat.",
+        help="As in the study: currencies long/short, bonds long/flat.",
     )
     start = None
     if source == REAL:
@@ -194,7 +194,7 @@ def study_explorer(t: charts.Theme) -> None:
     h = res.summary["h1_h2"]
     c = st.columns(4)
     c[0].metric("Trials", f"{res.summary['trials']:,}")
-    c[1].metric("SPA p-value, bonds and oil", f"{h['bond_oil']['spa_p']:.3f}")
+    c[1].metric("SPA p-value, bonds", f"{h['bond']['spa_p']:.3f}")
     c[2].metric("SPA p-value, FX", f"{h['fx']['spa_p']:.3f}")
     survivors = len(h["bhy_survivors"]) + len(h["all"]["stepm_survivors"])
     c[3].metric("Survivors (BHY, StepM)", survivors)

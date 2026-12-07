@@ -52,7 +52,8 @@ currency (percent per annum), for FX carry and cash in the backtester.
 - Built in `build` from observations, not collected: `public_prices.build_public_prices`.
 - `par_bond`: index starting at 100; daily return $c\,\Delta t + P(y_t; c, M - \Delta t) - 1$ with
   $c = y_{t-1}$, semi-annual coupons, $\Delta t$ = calendar days / 365, exact repricing.
-- `spot`: the published price; refuses a zero or negative price (why WTI is not used).
+- `spot`: a published price; refuses a zero or negative price. None configured: EIA's oil spot
+  prices are vendor data (ADR-0020).
 - Each series starts after its last gap longer than 15 calendar days; open = close; high and
   low missing; lineage `source_id` = `public:<source>` with the underlying snapshot's hash.
 

@@ -20,8 +20,8 @@ whose timing and costs are trustworthy is the prerequisite.
    record, PBO by CSCV, walk-forward, purged k-fold, CPCV, Harvey-Liu haircuts, Holm, BHY, SPA
    and StepM. Each reproduces a published example or a known answer.
 4. **The study** (ADR-0012, ADR-0019): pre-registered and tagged before any result. Since the
-   2026-12-07 deviation it runs on public data only: the eight close-only rule families, 546
-   trials on four Treasury par-bond indices, Brent and nine currencies, with a development
+   2026-12-07 deviations it runs on public data only: the eight close-only rule families, 507
+   trials on four Treasury par-bond indices and nine currencies, with a development
    period to 2023-11-30, holdout A from 2023-12-01 and a frozen forward holdout B.
 5. **Engine lab app** (ADR-0013): a local Streamlit page that runs any rule on the weights
    engine, the loop engine or both, with each engine's analysis side by side and a comparison,
@@ -30,8 +30,15 @@ whose timing and costs are trustworthy is the prerequisite.
 ## Results
 Generated numbers: [README, Pillar 4](../../../README.md#pillar-4-do-popular-trading-rules-survive-overfitting-correction).
 At the rebuild (development to 2023-11-30; holdout A to 2026-12-03, currencies to 2026-10-01):
-- [Removed from history: this included Brent, which is vendor data (ADR-0020).]
-- [Removed from history: this included Brent, which is vendor data (ADR-0020).]
+- **Development: a clear null.** No trial survives SPA (p = 0.75 bonds, 0.20
+  currencies), StepM or BHY; the best trials' Deflated Sharpe ratios are 0.73 and 0.89, below
+  0.95.
+- **Holdout A, unseen assets.** No forwarded trial is on a bond index: with no
+  survivors the registered rule forwarded the ten best development trials, all currencies. The
+  unseen test is the walk-forward picks on the four bond indices: positive for 1 of 4,
+  median active Sharpe -0.32.
+- **Brent removed after holdout A was opened** (data terms, ADR-0020): development re-run on
+  507 trials, holdout A rebuilt from saved returns; no frozen selection changed.
 - **Currencies (already seen, so a replication only).** The ten forwarded currency trials fall
   from an average active Sharpe of 0.42 to -0.48; 3 of 10 stay positive.
 - **Holdout B** selections are frozen in `reports/pillar4/holdout/forward_frozen.json`; it opens
@@ -63,9 +70,9 @@ At the rebuild (development to 2023-11-30; holdout A to 2026-12-03, currencies t
 - Fixed costs per asset class, swept from 0x to 3x, not measured spreads.
 - No borrow spread on negative cash.
 - Every series has one value a day, so only close-based rules run; FX fixes at noon New York,
-  Treasury yields at about 3:30 pm, Brent at the London close.
-- The bond indices are not traded bonds (no roll-down, no bid-ask); Brent spot cannot be held
-  without storage. The 2 bp cost for them is the ETF rate carried over, not a measured spread.
+  Treasury yields at about 3:30 pm.
+- The bond indices are not traded bonds (no roll-down, no bid-ask). The 2 bp cost for them is
+  the ETF rate carried over, not a measured spread.
 - The effective number of trials (participation ratio) is generous to the best trial; the DSR
   with the raw trial count is reported alongside.
 - The currency results are a replication: their earlier development results and holdout had

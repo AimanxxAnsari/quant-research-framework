@@ -1,0 +1,33 @@
+{
+  "holdout_start": "2023-12-01",
+  "holdout_end": "2026-12-03",
+  "last_date_per_asset": {
+    "UST2Y_TR": "2026-12-03",
+    "UST5Y_TR": "2026-12-03",
+    "UST10Y_TR": "2026-12-03",
+    "UST30Y_TR": "2026-12-03",
+    "EUR": "2026-11-23",
+    "GBP": "2026-11-23",
+    "AUD": "2026-10-01",
+    "NZD": "2026-10-01",
+    "JPY": "2026-10-01",
+    "CHF": "2026-10-01",
+    "CAD": "2026-10-01",
+    "NOK": "2026-10-01",
+    "SEK": "2026-10-01"
+  },
+  "selection": "no H2 survivors, so the 10 best development trials",
+  "consistency_max_gap": 0.0,
+  "top_trials_positive": 3,
+  "top_trials": 10,
+  "unseen_top_trials_positive": 0,
+  "unseen_top_trials": 0,
+  "walk_forward_positive": {
+    "bond": 0.25,
+    "fx": 0.4444444444444444
+  },
+  "walk_forward_median": {
+    "bond": -0.3243641706675449,
+    "fx": -0.050666632573525494
+  }
+}

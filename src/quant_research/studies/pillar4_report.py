@@ -47,18 +47,12 @@ def _load(folder: Path) -> tuple[pd.DataFrame, pd.DataFrame, dict[str, Any], dic
 def family_figure(trials: pd.DataFrame, path: Path) -> None:
     stats = trials.groupby(["family", "class"])[HEADLINE].describe(percentiles=[0.1, 0.5, 0.9])
     order = (
-        trials[trials["class"] == "bond_oil"]
-        .groupby("family")[HEADLINE]
-        .median()
-        .sort_values()
-        .index
+        trials[trials["class"] == "bond"].groupby("family")[HEADLINE].median().sort_values().index
     )
 
     def draw(t: Theme) -> plt.Figure:
         fig, ax = plt.subplots(figsize=(9, 6.2))
-        for k, (cls, label) in enumerate(
-            (("bond_oil", "bonds and oil vs buy-and-hold"), ("fx", "FX vs cash"))
-        ):
+        for k, (cls, label) in enumerate((("bond", "bonds vs buy-and-hold"), ("fx", "FX vs cash"))):
             ys, mids, los, his = [], [], [], []
             for i, fam in enumerate(order):
                 if (fam, cls) in stats.index:
@@ -74,10 +68,10 @@ def family_figure(trials: pd.DataFrame, path: Path) -> None:
         ax.set_yticks(range(len(order)), list(order))
         ax.set_xlabel("annualised Sharpe ratio of active returns (median, 10th to 90th percentile)")
         legend_top(ax, 1, t, loc="upper left")
-        share = float((trials.loc[trials["class"] == "bond_oil", HEADLINE] > 0).mean())
+        share = float((trials.loc[trials["class"] == "bond", HEADLINE] > 0).mean())
         chart_title(
             ax,
-            f"{share:.0%} of bond and oil trials beat buy-and-hold after costs",
+            f"{share:.0%} of bond trials beat buy-and-hold after costs",
             "Active Sharpe of every trial by rule family, development period",
             t,
         )
@@ -118,9 +112,7 @@ def cost_figure(trials: pd.DataFrame, path: Path) -> None:
 
     def draw(t: Theme) -> plt.Figure:
         fig, ax = plt.subplots(figsize=(8, 3.8))
-        for k, (cls, label) in enumerate(
-            (("bond_oil", "bond and oil trials"), ("fx", "FX trials"))
-        ):
+        for k, (cls, label) in enumerate((("bond", "bond trials"), ("fx", "FX trials"))):
             vals = share.loc[cls].to_numpy()
             ax.plot(x, vals, "o-", color=t.series[k], mec=t.surface, mew=1.5, ms=7)
             end_label(ax, x[-1], vals[-1], f"{label} {vals[-1]:.0%}", t, dx=8)
@@ -129,11 +121,11 @@ def cost_figure(trials: pd.DataFrame, path: Path) -> None:
         ax.set_ylim(0, 1)
         ax.yaxis.set_major_formatter(PercentFormatter(1.0))
         ax.set_ylabel("share beating the benchmark")
-        etf_share = share.loc["bond_oil"].to_numpy(dtype=float)
+        etf_share = share.loc["bond"].to_numpy(dtype=float)
         drop = float(etf_share[0] - etf_share[-1])
         chart_title(
             ax,
-            f"From no costs to 3x costs, {drop:.0%} of bond and oil trials fall below buy-and-hold",
+            f"From no costs to 3x costs, {drop:.0%} of bond trials fall below buy-and-hold",
             "Share of trials with a positive active Sharpe ratio, development period",
             t,
         )
@@ -143,7 +135,7 @@ def cost_figure(trials: pd.DataFrame, path: Path) -> None:
 
 
 def buyhold_figure(per_asset: pd.DataFrame, path: Path) -> None:
-    etf = per_asset[per_asset["class"] == "bond_oil"]
+    etf = per_asset[per_asset["class"] == "bond"]
     worst = etf.index if len(etf) <= 8 else etf.nsmallest(4, "buy-and-hold CAGR").index
 
     def draw(t: Theme) -> plt.Figure:
@@ -186,7 +178,7 @@ def buyhold_figure(per_asset: pd.DataFrame, path: Path) -> None:
         chart_title(
             ax,
             f"Share of rules beating each asset vs its own return (correlation {corr:.2f})",
-            "Each dot is one bond index or Brent: share of its 39 trials beating buy-and-hold",
+            "Each dot is one bond index: share of its 39 trials beating buy-and-hold",
             t,
         )
         return fig
@@ -203,19 +195,19 @@ def _verdict(p: float) -> str:
 
 def tests_table(summary: dict[str, Any], per_asset: pd.DataFrame, trials: pd.DataFrame) -> str:
     h12, h3 = summary["h1_h2"], summary["h3"]
-    spa = {k: h12[k]["spa_p"] for k in ("bond_oil", "fx", "all")}
+    spa = {k: h12[k]["spa_p"] for k in ("bond", "fx", "all")}
     stepm = len(h12["all"]["stepm_survivors"])
     bhy_n = len(h12["bhy_survivors"])
     pbo = per_asset.groupby("class")["PBO"].median()
     pbo_high = int((per_asset["PBO"] > 0.5).sum())
     wf_pos = (per_asset["walk-forward OOS Sharpe"] > 0).groupby(per_asset["class"]).mean()
     share = (trials[HEADLINE] > 0).groupby(trials["class"]).mean()
-    any_pass = h3["bond_oil"]["passes"] or h3["fx"]["passes"]
+    any_pass = h3["bond"]["passes"] or h3["fx"]["passes"]
     rows = [
         (
             "H1",
             "Does any trial beat its benchmark, allowing for the search? (SPA p-value)",
-            f"bonds and oil {spa['bond_oil']:.2f}, FX {spa['fx']:.2f}, all {spa['all']:.2f}",
+            f"bonds {spa['bond']:.2f}, FX {spa['fx']:.2f}, all {spa['all']:.2f}",
             f"'no trial beats its benchmark' {_verdict(min(spa.values()))}",
         ),
         (
@@ -227,26 +219,25 @@ def tests_table(summary: dict[str, Any], per_asset: pd.DataFrame, trials: pd.Dat
         (
             "H3",
             "Is the best trial more than luck? (Deflated Sharpe)",
-            f"bonds and oil {h3['bond_oil']['dsr']:.2f}, FX {h3['fx']['dsr']:.2f}",
+            f"bonds {h3['bond']['dsr']:.2f}, FX {h3['fx']['dsr']:.2f}",
             "passes 0.95" if any_pass else "below 0.95 for both",
         ),
         (
             "H4",
             "Does the in-sample best stay above the median out of sample? (median PBO)",
-            f"bonds and oil {pbo.get('bond_oil', np.nan):.2f}, FX {pbo.get('fx', np.nan):.2f}",
+            f"bonds {pbo.get('bond', np.nan):.2f}, FX {pbo.get('fx', np.nan):.2f}",
             f"PBO above 0.5 for {pbo_high} of {len(per_asset)} assets",
         ),
         (
             "H5",
             "Does re-picking the best rule so far beat the benchmark out of sample?",
-            f"positive for {wf_pos.get('bond_oil', 0):.0%} of bonds and oil, "
-            f"{wf_pos.get('fx', 0):.0%} of FX",
+            f"positive for {wf_pos.get('bond', 0):.0%} of bonds, {wf_pos.get('fx', 0):.0%} of FX",
             "see per-asset chart",
         ),
         (
             "H6",
             "Share of trials beating the benchmark after costs (1x)",
-            f"bonds and oil {share.get('bond_oil', 0):.0%}, FX {share.get('fx', 0):.0%}",
+            f"bonds {share.get('bond', 0):.0%}, FX {share.get('fx', 0):.0%}",
             "see cost chart",
         ),
     ]
@@ -256,7 +247,7 @@ def tests_table(summary: dict[str, Any], per_asset: pd.DataFrame, trials: pd.Dat
 
 def commentary(summary: dict[str, Any], per_asset: pd.DataFrame, trials: pd.DataFrame) -> str:
     h3 = summary["h3"]
-    etf = per_asset[per_asset["class"] == "bond_oil"]
+    etf = per_asset[per_asset["class"] == "bond"]
     losers = etf[etf["buy-and-hold CAGR"] < 0]
     winners_share = losers["share of trials beating benchmark"].mean()
     others_share = etf.loc[
@@ -276,7 +267,7 @@ def commentary(summary: dict[str, Any], per_asset: pd.DataFrame, trials: pd.Data
     )
     loser_names = ", ".join(map(str, losers.index)) or "none"
     if losers.empty:
-        where = "None of the five lost money when held over its development period."
+        where = "None of the four lost money when held over its development period."
     elif winners_share > others_share:
         where = (
             f"Assets that lost money when held ({loser_names}) see more of their rules beat them: "
@@ -291,16 +282,16 @@ def commentary(summary: dict[str, Any], per_asset: pd.DataFrame, trials: pd.Data
     else:
         costs = "costs are not the main reason for its loss."
     return f"""
-**What the numbers say.** The best bond or oil trial, `{h3["bond_oil"]["best"]}`, has an active
-Sharpe ratio of {h3["bond_oil"]["annual_sharpe"]:.2f}, against a luck threshold of
-{h3["bond_oil"]["threshold_annual"]:.2f} for {h3["bond_oil"]["effective_trials"]:.0f} effective
-trials: DSR {h3["bond_oil"]["dsr"]:.2f} ({h3["bond_oil"]["dsr_all_trials"]:.2f} if all
-{h3["bond_oil"]["trials"]:,} trials count as independent). The best currency trial,
+**What the numbers say.** The best bond trial, `{h3["bond"]["best"]}`, has an active
+Sharpe ratio of {h3["bond"]["annual_sharpe"]:.2f}, against a luck threshold of
+{h3["bond"]["threshold_annual"]:.2f} for {h3["bond"]["effective_trials"]:.0f} effective
+trials: DSR {h3["bond"]["dsr"]:.2f} ({h3["bond"]["dsr_all_trials"]:.2f} if all
+{h3["bond"]["trials"]:,} trials count as independent). The best currency trial,
 `{h3["fx"]["best"]}`, reaches {h3["fx"]["annual_sharpe"]:.2f}: DSR {h3["fx"]["dsr"]:.2f}
 ({h3["fx"]["dsr_all_trials"]:.2f} with all {h3["fx"]["trials"]} trials).
 
-**Where "winning" comes from.** Across the five bond and oil series, the share of rules beating
-buy-and-hold has a correlation of {corr:.2f} with the asset's own buy-and-hold return (five
+**Where "winning" comes from.** Across the four bond indices, the share of rules beating
+buy-and-hold has a correlation of {corr:.2f} with the asset's own buy-and-hold return (four
 points, so only a rough guide). {where}
 
 **Currencies.** This is a replication: their earlier results and holdout were already seen
@@ -331,9 +322,9 @@ def run(settings: Settings, stage: str = "development") -> str:
 Development period only (each asset from its start to {summary["period_end"]}); the holdout is
 still sealed. Data through {manifest["data_through"]}; generated by commit
 `{manifest["git_commit"][:7]}` with `uv run qrf study pillar4`. Results use live public data
-(FRED, EIA), so they reproduce with your own free FRED key and shift slightly as data are revised.
-Assets: four Treasury par-bond indices and Brent (long/flat vs buy-and-hold) and nine currencies
-(long/short vs cash), 39 close-only trials each, 546 in all. Plan and
+(FRED), so they reproduce with your own free FRED key and shift slightly as data are revised.
+Assets: four Treasury par-bond indices (long/flat vs buy-and-hold) and nine currencies
+(long/short vs cash), 39 close-only trials each, 507 in all (Brent removed, ADR-0020). Plan and
 deviations: [pre-registration](docs/projects/pillar-4/PREREGISTRATION.md). Every trial:
 [`trials.csv`](reports/pillar4/{stage}/trials.csv).
 
@@ -383,7 +374,7 @@ def holdout_figure(top: pd.DataFrame, wf: pd.DataFrame, path: Path) -> None:
         )
         w = wf.sort_values("holdout Sharpe")
         yy = np.arange(len(w))
-        colors = [t.series[0] if c == "bond_oil" else t.series[1] for c in w["class"]]
+        colors = [t.series[0] if c == "bond" else t.series[1] for c in w["class"]]
         a2.hlines(yy, 0, w["holdout Sharpe"], color=colors, lw=2)
         a2.plot(w["holdout Sharpe"], yy, "o", color=t.ink2, ms=3)
         a2.axvline(0, color=t.baseline, lw=1.2)
@@ -393,13 +384,22 @@ def holdout_figure(top: pd.DataFrame, wf: pd.DataFrame, path: Path) -> None:
         chart_title(
             a2,
             f"Walk-forward picks: {share:.0%} of assets positive",
-            "Blue: bonds and oil vs buy-and-hold. Orange: FX vs cash (already seen)",
+            "Blue: bonds vs buy-and-hold. Orange: FX vs cash (already seen)",
             t,
         )
         fig.tight_layout(w_pad=3)
         return fig
 
     save_light_dark(draw, path)
+
+
+def _rebuilt(manifest: dict[str, Any]) -> str:
+    if manifest.get("stage") != "holdout rebuild":
+        return ""
+    return (
+        "\nRebuilt without Brent from the saved full-history returns, re-running nothing on "
+        "new data (pre-registration deviation 2026-12-07 b); no frozen selection changed."
+    )
 
 
 def _end_dates(summary: dict[str, Any]) -> str:
@@ -416,15 +416,15 @@ def _end_dates(summary: dict[str, Any]) -> str:
 
 def _unseen_line(summary: dict[str, Any]) -> str:
     k, n = summary["unseen_top_trials_positive"], summary["unseen_top_trials"]
-    wf = summary["walk_forward_positive"].get("bond_oil", 0.0)
-    med = summary["walk_forward_median"].get("bond_oil", 0.0)
-    walk = (f"the walk-forward picks on the five bond and oil series are positive for {wf:.0%} "
+    wf = summary["walk_forward_positive"].get("bond", 0.0)
+    med = summary["walk_forward_median"].get("bond", 0.0)
+    walk = (f"the walk-forward picks on the four bond indices are positive for {wf:.0%} "
             f"of them (median active Sharpe {med:.2f}).")  # fmt: skip
     if n == 0:
-        return ("none of the forwarded trials is on a bond index or Brent (the registered rule "
+        return ("none of the forwarded trials is on a bond index (the registered rule "
                 "took the best development trials, all currencies), so the unseen test is: "
                 f"{walk}")  # fmt: skip
-    return f"{k} of {n} forwarded bond and oil trials have a positive active Sharpe ratio; {walk}"
+    return f"{k} of {n} forwarded bond trials have a positive active Sharpe ratio; {walk}"
 
 
 def run_holdout_report(settings: Settings) -> str:
@@ -452,7 +452,7 @@ Holdout {summary["holdout_start"]} to {summary["holdout_end"]}, opened once and 
 unchanged (tag `pillar4-holdout-a-opened`). Generated by commit `{manifest["git_commit"][:7]}`;
 data through {manifest["data_through"]}. Re-running every trial on the full history reproduced
 the development returns {reproduced}, so no holdout data reached the development results.
-{_end_dates(summary)}
+{_end_dates(summary)}{_rebuilt(manifest)}
 
 **Trials taken forward:** {summary["selection"]}. {pos} of {n} have a positive active Sharpe
 ratio in the holdout; their average goes from {mean_dev:.2f} in development to {mean_hold:.2f}.
@@ -466,7 +466,7 @@ frozen in
 2027-12-01.
 
 **Walk-forward picks** (re-choosing the best rule so far each year): positive for
-{wf_pos.get("bond_oil", 0):.0%} of bonds and oil (median {wf_med.get("bond_oil", 0):.2f}) and
+{wf_pos.get("bond", 0):.0%} of bonds (median {wf_med.get("bond", 0):.2f}) and
 {wf_pos.get("fx", 0):.0%} of currencies (median {wf_med.get("fx", 0):.2f}).
 
 {picture_md("reports/pillar4/holdout/figures/holdout.png", "holdout results")}

@@ -1,7 +1,7 @@
 """Pillar 2 study: return distributions, volatility estimators, non-synchronous data,
 random-walk tests and cross-asset correlation, on public data only (ADR-0017).
 
-Assets: the Treasury par-bond total-return indices, Brent spot and the H.10 exchange rates.
+Assets: the Treasury par-bond total-return indices and the H.10 exchange rates.
 The range-based volatility estimators need daily highs and lows, which public data do not
 give, so they are compared on synthetic bars with a known volatility.
 
@@ -37,7 +37,6 @@ from quant_research.stats import returns as ret  # noqa: E402
 from quant_research.stats import volatility as vol  # noqa: E402
 
 BONDS = {"UST2Y_TR": "UST 2Y", "UST5Y_TR": "UST 5Y", "UST10Y_TR": "UST 10Y", "UST30Y_TR": "UST 30Y"}
-OIL = {"BRENT": "Brent"}
 FX = {"DEXUSEU": "EUR", "DEXJPUS": "JPY", "DEXUSUK": "GBP", "DEXUSAL": "AUD",
       "DEXCAUS": "CAD", "DEXSZUS": "CHF"}  # fmt: skip
 SEED = 20261207
@@ -45,7 +44,7 @@ SEED = 20261207
 
 def _prices(settings: Settings) -> pd.DataFrame:
     """Daily price levels, one column per asset, named by its short label."""
-    px = access.prices(settings, [*BONDS, *OIL]).rename(columns={**BONDS, **OIL})
+    px = access.prices(settings, list(BONDS)).rename(columns=BONDS)
     fx = access.fx_usd_per_foreign(settings, list(FX)).rename(columns=FX)
     return pd.concat([px, fx], axis=1)
 
@@ -143,7 +142,7 @@ def nonsynchronous(settings: Settings, out: Path) -> tuple[pd.DataFrame, str]:
     daily = ret.log_returns(px).dropna()
     weekly = ret.log_returns(ret.resample_prices(px)).dropna()
     rows = {}
-    for col in [CONTROL, *FX.values(), "Brent"]:
+    for col in [CONTROL, *FX.values()]:
         ll = dep.lead_lag_corr(daily[LEAD], daily[col], range(-1, 2))
         rows[col] = {
             "daily corr": ll[0],
@@ -211,7 +210,7 @@ def variance_ratios(settings: Settings) -> tuple[pd.DataFrame, int]:
 
 
 def hurst(settings: Settings) -> pd.DataFrame:
-    px = _prices(settings)[["UST 10Y", "UST 30Y", "Brent", "EUR", "JPY"]]
+    px = _prices(settings)[["UST 10Y", "UST 30Y", "EUR", "JPY", "AUD"]]
     rows = {}
     for name, p in px.items():
         r = ret.log_returns(p.dropna()).dropna()
@@ -231,7 +230,7 @@ def hurst(settings: Settings) -> pd.DataFrame:
 
 def correlation_figure(settings: Settings, out: Path) -> tuple[pd.DataFrame, pd.DataFrame]:
     px = _prices(settings)
-    tickers = ["UST 2Y", "UST 10Y", "UST 30Y", "Brent", "EUR", "GBP", "JPY", "CHF", "AUD", "CAD"]
+    tickers = ["UST 2Y", "UST 10Y", "UST 30Y", "EUR", "GBP", "JPY", "CHF", "AUD", "CAD"]
     w = ret.log_returns(ret.resample_prices(px[tickers])).dropna()
     full = w.corr()
     last = w.loc[w.index.max() - pd.DateOffset(years=1) :].corr()
@@ -346,13 +345,13 @@ def run(settings: Settings) -> str:
     sig_cells = [(i, c) for i in vr.index for c in vr.columns if "(sig.)" in vr.loc[i, c]]
     sig_assets = sorted({str(i) for i, _ in sig_cells})
     lo_rejects = [str(i) for i in hu.index if hu.loc[i, "Lo rejects no long memory"] == "yes"]
-    oil_cad = (cell(corr_full, "Brent", "CAD"), cell(corr_last, "Brent", "CAD"))
+    eur_chf = (cell(corr_full, "EUR", "CHF"), cell(corr_last, "EUR", "CHF"))
     bond_aud = (cell(corr_full, "UST 10Y", "AUD"), cell(corr_last, "UST 10Y", "AUD"))
     ctrl = nonsync.loc[CONTROL]
     block = f"""
 Data through {obs:%Y-%m-%d}. Regenerate with `uv run qrf study pillar2`; the numbers change as new
 data arrive, and reproduce with your own free FRED key. Assets: the Treasury par-bond
-total-return indices, Brent spot and six H.10 exchange rates (all public, ADR-0017).
+total-return indices and six H.10 exchange rates (all public, ADR-0017, ADR-0020).
 
 ### Fat tails everywhere
 
@@ -395,7 +394,7 @@ gap back ({yz["bias vs true"]:+.1%}) and has an error of {yz["RMSE of log ratio"
 {picture_md(f"{fig}/bond_fx_lead_lag.png", "lead-lag")}
 
 FRED's H.10 exchange rates are fixed at noon New York; Treasury constant-maturity yields come
-from prices at about 3:30 pm, and Brent's spot assessment from the London close. A bond move
+from prices at about 3:30 pm. A bond move
 after noon can only reach the next day's FX fixing. The {CONTROL} index, read at the same time
 as the {LEAD}, is the control (next-day {ctrl[f"corr({LEAD}_t, X_t+1)"]:.2f}).
 
@@ -426,8 +425,8 @@ least one false rejection is {1 - 0.95 ** len(hu):.0%}.
 
 {picture_md(f"{fig}/correlation_matrix.png", "correlation")}
 
-Weekly correlations, full sample against the last 12 months: Brent and CAD {oil_cad[0]:.2f} and
-{oil_cad[1]:.2f}; the 10-year bond and AUD {bond_aud[0]:.2f} and {
+Weekly correlations, full sample against the last 12 months: EUR and CHF {eur_chf[0]:.2f} and
+{eur_chf[1]:.2f}; the 10-year bond and AUD {bond_aud[0]:.2f} and {
         bond_aud[1]:.2f}. Correlations move
 over time, which is why later pillars estimate them on rolling windows and stress them.
 """

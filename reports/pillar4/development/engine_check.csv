@@ -1,0 +1,26 @@
+,max relative NAV gap
+"CAD|Bollinger bands|n=50,k=2.5",2.220446049250313e-14
+"CAD|MA crossover|fast=5,slow=50",2.375877272697835e-14
+CAD|filter rule|x=0.02,1.9095836023552692e-14
+CAD|filter rule|x=0.1,1.1102230246251565e-14
+"CHF|MA crossover|fast=20,slow=100",8.104628079763643e-15
+CHF|channel breakout|n=100,1.3877787807814457e-14
+EUR|filter rule|x=0.01,1.6209256159527285e-14
+EUR|filter rule|x=0.1,1.3322676295501878e-14
+EUR|time-series momentum|lookback=252,6.8833827526759706e-15
+"GBP|Bollinger bands|n=20,k=1.5",1.6653345369377348e-14
+"JPY|Bollinger bands|n=50,k=1.5",1.687538997430238e-14
+"JPY|MA crossover|fast=10,slow=50",1.9761969838327786e-14
+JPY|channel breakout|n=20,2.398081733190338e-14
+"NOK|Bollinger bands|n=50,k=1.5",1.2656542480726785e-14
+NOK|filter rule|x=0.02,1.176836406102666e-14
+"NZD|Bollinger bands|n=50,k=2",1.1324274851176597e-14
+SEK|filter rule|x=0.02,2.1538326677728037e-14
+"UST10Y_TR|MA crossover|fast=10,slow=200",1.1324274851176597e-14
+"UST10Y_TR|MA crossover|fast=20,slow=200",8.548717289613705e-15
+"UST10Y_TR|MA crossover|fast=50,slow=200",6.772360450213455e-15
+UST2Y_TR|price vs MA|n=100,1.709743457922741e-14
+"UST30Y_TR|MACD|fast=12,slow=26,signal_span=9",1.9317880628477724e-14
+"UST30Y_TR|RSI|period=14,lower=20,upper=80",1.3766765505351941e-14
+"UST5Y_TR|MA crossover|fast=5,slow=50",1.1102230246251565e-14
+"UST5Y_TR|MA crossover|fast=50,slow=200",1.3100631690576847e-14

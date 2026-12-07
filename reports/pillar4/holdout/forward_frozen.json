@@ -1,0 +1,31 @@
+{
+  "frozen_through": "2026-12-03",
+  "not_before": "2027-12-01",
+  "forwarded_trials": [
+    "JPY|time-series momentum|lookback=252",
+    "NZD|filter rule|x=0.05",
+    "JPY|MA crossover|fast=10,slow=50",
+    "AUD|filter rule|x=0.02",
+    "SEK|MA crossover|fast=50,slow=200",
+    "SEK|MA crossover|fast=20,slow=200",
+    "JPY|channel breakout|n=200",
+    "SEK|filter rule|x=0.1",
+    "JPY|MA crossover|fast=10,slow=100",
+    "NZD|MA crossover|fast=50,slow=200"
+  ],
+  "best_per_asset": {
+    "UST2Y_TR": "UST2Y_TR|filter rule|x=0.1",
+    "UST5Y_TR": "UST5Y_TR|channel breakout|n=20",
+    "UST10Y_TR": "UST10Y_TR|MA crossover|fast=5,slow=100",
+    "UST30Y_TR": "UST30Y_TR|MA crossover|fast=50,slow=100",
+    "EUR": "EUR|MA crossover|fast=50,slow=100",
+    "GBP": "GBP|RSI|period=14,lower=20,upper=80",
+    "AUD": "AUD|filter rule|x=0.02",
+    "NZD": "NZD|filter rule|x=0.05",
+    "JPY": "JPY|time-series momentum|lookback=252",
+    "CHF": "CHF|channel breakout|n=50",
+    "CAD": "CAD|filter rule|x=0.1",
+    "NOK": "NOK|MA crossover|fast=50,slow=200",
+    "SEK": "SEK|MA crossover|fast=50,slow=200"
+  }
+}
