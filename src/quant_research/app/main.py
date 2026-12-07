@@ -87,12 +87,12 @@ def _sidebar_inputs() -> dict[str, object]:
     for name, default in lab.rule_parameters(family).items():
         step: int | float = 1 if isinstance(default, int) else 0.01
         params[name] = sb.number_input(name, value=default, step=step, key=f"p_{family}_{name}")
-    # one widget per class, so a currency's "short" setting never carries over to an ETF
+    # one widget per class, so a currency's "short" setting never carries over to a bond index
     allow_short = asset_class == "fx" and sb.checkbox(
         "Allow shorts",
         value=True,
         key="short_fx",
-        help="As in the study: currencies long/short, ETFs long/flat.",
+        help="As in the study: currencies long/short, bonds and oil long/flat.",
     )
     start = None
     if source == REAL:
@@ -160,7 +160,7 @@ def engine_lab(t: charts.Theme) -> None:
     except QuantResearchError as e:
         st.error(f"{type(e).__name__}: {e}")
         return
-    bench = "buy-and-hold of the same ETF" if run.asset_class == "etf" else "cash"
+    bench = "buy-and-hold of the same asset" if run.asset_class == "etf" else "cash"
     st.markdown(f"**{run.rule}**, benchmark: {bench}")
     if choice == "both":
         left, right = st.columns(2)
@@ -177,9 +177,8 @@ def study_explorer(t: charts.Theme) -> None:
     st.title("Pillar 4 study explorer")
     if not (load_settings().root / "reports" / "pillar4").exists():
         st.info(
-            "The Pillar 4 results are withdrawn: they were built on Tiingo prices, whose "
-            "free-plan terms do not allow storing them or publishing results from them. The "
-            "study returns on a source whose terms allow it."
+            "No Pillar 4 results yet: run `uv run qrf study pillar4` to build them from "
+            "public data."
         )
         return
     try:
@@ -195,7 +194,7 @@ def study_explorer(t: charts.Theme) -> None:
     h = res.summary["h1_h2"]
     c = st.columns(4)
     c[0].metric("Trials", f"{res.summary['trials']:,}")
-    c[1].metric("SPA p-value, ETFs", f"{h['etf']['spa_p']:.3f}")
+    c[1].metric("SPA p-value, bonds and oil", f"{h['bond_oil']['spa_p']:.3f}")
     c[2].metric("SPA p-value, FX", f"{h['fx']['spa_p']:.3f}")
     survivors = len(h["bhy_survivors"]) + len(h["all"]["stepm_survivors"])
     c[3].metric("Survivors (BHY, StepM)", survivors)

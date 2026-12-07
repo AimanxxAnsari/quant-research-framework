@@ -145,8 +145,8 @@ def test_currency_rules_offer_shorts_and_close_only_families() -> None:
     assert at.checkbox(key="short_fx").value
 
 
-def test_study_page_explains_the_withdrawn_results() -> None:
+def test_study_page_shows_the_committed_results() -> None:
     at = _app()
     at.radio(key="page").set_value("Study explorer").run()
     assert not at.exception and not at.error
-    assert any("withdrawn" in i.value for i in at.info)
+    assert any("bonds and oil" in m.label for m in at.metric)
