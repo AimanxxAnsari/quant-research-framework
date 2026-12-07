@@ -12,6 +12,7 @@ the user chose FX, bonds and oil from the public series already collected.
 |---|---|---|---|
 | Bonds | Par-bond total-return index from each constant-maturity yield, repriced exactly each day (chosen) | Public domain (H.15); exact at any yield move; carry when the yield is unchanged | Ignores roll-down and the gap between the constant-maturity yield and any real bond |
 | Bonds | Duration-convexity approximation | Simple | Less accurate on big moves; the exact price is just as cheap |
+| Oil | Brent spot, EIA (chosen; removed by ADR-0020, vendor-sourced) | Thought public domain | Spot is not investable (storage) |
 | Oil | WTI spot | Longer history | Settled below zero on 20 April 2020: not a price series |
 | FX | H.10 fixings, as before | Public domain | None |
 | Prices | One value per day as open and close, high and low missing (chosen) | Honest about the data; same as FX | Range-based volatility estimators cannot run on these series |
