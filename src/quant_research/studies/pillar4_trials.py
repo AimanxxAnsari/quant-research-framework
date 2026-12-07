@@ -111,7 +111,7 @@ def run_asset(
             sharpe.loc[tid, variant] = annual_sharpe(series.to_numpy())
             if variant == HEADLINE:
                 active[tid] = series
-    return AssetTrials(asset, "fx" if is_fx else "etf", pd.DataFrame(active), sharpe)
+    return AssetTrials(asset, "fx" if is_fx else "bond_oil", pd.DataFrame(active), sharpe)
 
 
 def run_all(
@@ -141,5 +141,5 @@ def load(assets: tuple[str, ...], folder: os.PathLike[str] | str) -> list[AssetT
     for a in assets:
         active = pd.read_parquet(os.path.join(path, f"{a}_active.parquet"))
         sharpe = pd.read_parquet(os.path.join(path, f"{a}_sharpe.parquet"))
-        out.append(AssetTrials(a, "fx" if a in CURRENCIES else "etf", active, sharpe))
+        out.append(AssetTrials(a, "fx" if a in CURRENCIES else "bond_oil", active, sharpe))
     return out

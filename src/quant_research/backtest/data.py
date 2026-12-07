@@ -51,6 +51,10 @@ def load_market(
     if etfs:
         for f in fields:
             frames[f].append(access.prices(settings, list(etfs), field=f))
+        # public series (ADR-0017) have one value a day, like FX fixings: high = low = close
+        single = [t for t in etfs if t in settings.instruments().get("public_prices", {})]
+        for f in ("adj_high", "adj_low"):
+            frames[f][0][single] = frames["adj_close"][0][single]
     calendar = frames["adj_close"][0].index if etfs else None
     if fx:
         spot = access.fx_usd_per_foreign(settings, [ids[c] for c in fx])

@@ -18,7 +18,7 @@ from quant_research.backtest.config import FILL_RULES, load_config
 from quant_research.backtest.market import Market
 from quant_research.data.settings import load_settings
 from quant_research.errors import QuantResearchError
-from quant_research.studies.pillar4_grid import CURRENCIES, ETFS
+from quant_research.studies.pillar4_grid import CURRENCIES, PUBLIC
 from quant_research.studies.pillar4_trials import HEADLINE, asset_market
 
 DEMO = "demo (synthetic)"
@@ -78,7 +78,7 @@ def _sidebar_inputs() -> dict[str, object]:
         market = lab.demo_market()
         assets, classes = market.assets, dict(market.asset_class)
     else:
-        assets = [*ETFS, *CURRENCIES]
+        assets = [*PUBLIC, *CURRENCIES]
         classes = {a: ("fx" if a in CURRENCIES else "etf") for a in assets}
     asset = sb.selectbox("Asset", assets, key="asset")
     asset_class = classes[asset]

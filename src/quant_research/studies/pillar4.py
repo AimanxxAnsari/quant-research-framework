@@ -26,11 +26,18 @@ from quant_research.backtest.strategy import FixedWeights
 from quant_research.backtest.trial_log import run_manifest
 from quant_research.data.settings import Settings, load_settings
 from quant_research.studies import pillar4_tests as T
-from quant_research.studies.pillar4_grid import CURRENCIES, DEV_END, ETFS, SEED, rules_for, trial_id
+from quant_research.studies.pillar4_grid import (
+    CURRENCIES,
+    DEV_END,
+    PUBLIC,
+    SEED,
+    rules_for,
+    trial_id,
+)
 from quant_research.studies.pillar4_trials import asset_market, load, run_all, save
 
 log = logging.getLogger(__name__)
-ASSETS = ETFS + CURRENCIES
+ASSETS = PUBLIC + CURRENCIES
 ENGINE_SAMPLE = 0.05
 
 

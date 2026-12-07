@@ -1,7 +1,8 @@
 """The pre-registered trial grid for the Pillar 4 study (PREREGISTRATION.md, sections 2 and 3).
 
 Changing anything here after the ``pillar4-preregistration`` tag is a deviation and must be
-recorded in the pre-registration's Deviations section.
+recorded in the pre-registration's Deviations section. The 2026-12-07 deviation (public data
+only) replaced the ETFs with PUBLIC and moved the development end to 2023-11-30.
 """
 
 from __future__ import annotations
@@ -11,16 +12,14 @@ from itertools import product
 
 from quant_research.backtest import rules as R
 
-DEV_END = "2021-11-30"
-HOLDOUT_START = "2021-12-01"
+DEV_END = "2023-11-30"
+HOLDOUT_START = "2023-12-01"
+FORWARD_NOT_BEFORE = "2027-12-01"  # holdout B, deviation 2026-12-07 point 6
 WARMUP_DAYS = 252
 SEED = 2026
 
-ETFS = (
-    "SPY", "QQQ", "IWM", "RSP", "EFA", "VGK", "EWJ", "EEM", "EWA", "EWC", "XLE", "XLF", "XLK",
-    "XLV", "XLU", "XLP", "XLI", "TLT", "IEF", "SHY", "TIP", "LQD", "HYG", "GLD", "SLV", "GDX",
-    "USO", "UNG", "DBC", "DBA", "CPER", "UUP", "FXE",
-)  # fmt: skip
+# Public series (ADR-0017): one value a day, long/flat against buy-and-hold, close-only rules.
+PUBLIC = ("UST2Y_TR", "UST5Y_TR", "UST10Y_TR", "UST30Y_TR", "BRENT")
 CURRENCIES = ("EUR", "GBP", "AUD", "NZD", "JPY", "CHF", "CAD", "NOK", "SEK")
 
 
@@ -60,11 +59,14 @@ def _ohlc_rules(asset: str) -> Iterator[R.Rule]:
 
 
 def rules_for(asset: str) -> list[R.Rule]:
-    """All pre-registered trials on one asset: ETFs long/flat, currencies long/short."""
+    """All registered trials on one asset: public series long/flat, currencies long/short.
+
+    The OHLC families (``_ohlc_rules``) stay defined but run on no asset since the 2026-12-07
+    deviation: no public series has daily highs and lows."""
     if asset in CURRENCIES:
         return list(_close_rules(asset, short=True))
-    if asset in ETFS:
-        return [*_close_rules(asset, short=False), *_ohlc_rules(asset)]
+    if asset in PUBLIC:
+        return list(_close_rules(asset, short=False))
     raise KeyError(f"{asset} is not in the pre-registered universe")
 
 
