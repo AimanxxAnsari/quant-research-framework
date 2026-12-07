@@ -10,6 +10,8 @@ from quant_research.data.settings import load_settings
 COPYRIGHTED = {"VIXCLS", "OVXCLS", "GVZCLS", "ECBDFR"}
 # not used: a private benchmark (EONIA) and a rate needing a notice we do not need (SOFR)
 AVOIDED = {"EONIARATE", "SOFR"}
+# EIA republishes these from a vendor ("Source: Refinitiv" on EIA's spot table), ADR-0020
+VENDOR_SOURCED = {"DCOILWTICO", "DCOILBRENTEU"}
 
 
 def test_only_public_collectors() -> None:
@@ -17,4 +19,6 @@ def test_only_public_collectors() -> None:
 
 
 def test_no_copyrighted_fred_series_are_configured() -> None:
-    assert not (COPYRIGHTED | AVOIDED) & set(load_settings().instruments()["fred"])
+    inst = load_settings().instruments()
+    assert not (COPYRIGHTED | AVOIDED | VENDOR_SOURCED) & set(inst["fred"])
+    assert not VENDOR_SOURCED & {s["series"] for s in inst.get("public_prices", {}).values()}

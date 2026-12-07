@@ -149,4 +149,4 @@ def test_study_page_shows_the_committed_results() -> None:
     at = _app()
     at.radio(key="page").set_value("Study explorer").run()
     assert not at.exception and not at.error
-    assert any("bonds and oil" in m.label for m in at.metric)
+    assert any("bonds" in m.label for m in at.metric)

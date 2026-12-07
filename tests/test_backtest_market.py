@@ -133,14 +133,13 @@ def test_public_series_load_with_one_value_a_day(settings):
     for sid, values in {
         "DFF": days,
         "DGS10": {"2024-01-02": "4.00", "2024-01-03": "4.10", "2024-01-04": "3.90"},
-        "DCOILBRENTEU": {"2024-01-02": "75.0", "2024-01-03": "78.0", "2024-01-04": "77.0"},
     }.items():
         store.save("fred", sid, fred_payload(values), url="u", ext="json")
     build(settings)
 
-    m = load_market(settings, etfs=["UST10Y_TR", "BRENT"])
-    assert m.close["BRENT"].tolist() == [75.0, 78.0, 77.0]
+    m = load_market(settings, etfs=["UST10Y_TR"])
     for f in (m.open, m.high, m.low):
         assert f.equals(m.close)  # one value a day: open = high = low = close
     assert m.close["UST10Y_TR"].iloc[0] == 100.0
     assert m.close["UST10Y_TR"].iloc[1] < 100.0  # the yield rose, so the bond fell
+    assert m.close["UST10Y_TR"].iloc[2] > m.close["UST10Y_TR"].iloc[1]  # then it fell back

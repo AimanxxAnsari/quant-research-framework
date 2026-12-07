@@ -4,7 +4,7 @@
 Holdout A (from HOLDOUT_START) is opened by ``run_holdout``; at the same time it freezes the
 selections for holdout B, the data after holdout A's last date, which ``run_forward`` opens once,
 not before FORWARD_NOT_BEFORE. Currencies' holdout A was already seen (deviation point 5), so the
-verdict counts the bond and oil trials only and currency rows are labelled.
+verdict counts the bond trials only and currency rows are labelled.
 
 1. Refuse unless the development results are committed and unchanged, and the holdout has
    never been opened (no ``reports/pillar4/holdout`` and no ``pillar4-holdout-opened`` tag).
@@ -152,6 +152,31 @@ def run_holdout(settings: Settings) -> dict[str, Any]:
     # each asset runs to the last date it has both a price and its short rates
     full = run_all(ASSETS, end=None, variants=(HEADLINE,))
     save(full, cache_dir(settings, "full"))
+    out = report_dir(settings, "holdout")
+    out.mkdir(parents=True)
+    return _evaluate(settings, full, manifest, out)
+
+
+def rebuild_holdout(settings: Settings) -> dict[str, Any]:
+    """Regenerate holdout A for a smaller asset list from the saved full-history returns
+    (deviation 2026-12-07 b: Brent removed for data terms). Nothing is re-run on new data, and
+    the frozen holdout B selections must equal the old ones minus the removed assets."""
+    out = report_dir(settings, "holdout")
+    if not out.exists() or not _git(settings.root, "tag", "-l", TAG):
+        raise ConfigError("holdout A has not been opened; use run_holdout")
+    old = json.loads((out / FROZEN).read_text())
+    manifest = run_manifest(settings, {"stage": "holdout rebuild", "holdout_start": HOLDOUT_START})
+    summary = _evaluate(settings, load(ASSETS, cache_dir(settings, "full")), manifest, out)
+    new = json.loads((out / FROZEN).read_text())
+    kept = {a: t for a, t in old["best_per_asset"].items() if a in ASSETS}
+    if new["best_per_asset"] != kept or new["forwarded_trials"] != old["forwarded_trials"]:
+        raise DataIntegrityError("the rebuild changed a frozen holdout B selection")
+    return summary
+
+
+def _evaluate(
+    settings: Settings, full: list[AssetTrials], manifest: dict[str, Any], out: Path
+) -> dict[str, Any]:
     gap = check_consistency(full, load(ASSETS, cache_dir(settings)))
     ids, rule = _selected_trials(settings)
     dev_trials = pd.read_csv(report_dir(settings) / "trials.csv", index_col=0)
@@ -177,8 +202,6 @@ def run_holdout(settings: Settings) -> dict[str, Any]:
             c: float(g["holdout Sharpe"].median()) for c, g in wf.groupby("class")
         },
     }
-    out = report_dir(settings, "holdout")
-    out.mkdir(parents=True)
     top.to_csv(out / "top_trials.csv")
     wf.to_csv(out / "walk_forward.csv")
     (out / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")

@@ -66,7 +66,7 @@ def pooled(results: Sequence[AssetTrials], classes: set[str]) -> pd.DataFrame:
 
 def h1_h2(results: Sequence[AssetTrials], table: pd.DataFrame) -> dict[str, Any]:
     out: dict[str, Any] = {}
-    for label, classes in (("bond_oil", {"bond_oil"}), ("fx", {"fx"}), ("all", {"bond_oil", "fx"})):
+    for label, classes in (("bond", {"bond"}), ("fx", {"fx"}), ("all", {"bond", "fx"})):
         m = pooled(results, classes)
         res = data_snooping(m.to_numpy(), size=ALPHA, reps=SPA_REPS, seed=SEED)
         out[label] = {
@@ -90,7 +90,7 @@ def h1_h2(results: Sequence[AssetTrials], table: pd.DataFrame) -> dict[str, Any]
 
 def h3(results: Sequence[AssetTrials], table: pd.DataFrame) -> dict[str, Any]:
     out: dict[str, Any] = {}
-    for cls in ("bond_oil", "fx"):
+    for cls in ("bond", "fx"):
         sub = table[table["class"] == cls]
         best = str(sub[HEADLINE].idxmax())
         series = next(r.active[best] for r in results if best in r.active.columns)

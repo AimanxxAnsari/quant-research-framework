@@ -80,7 +80,7 @@ def test_price_rows_from_observations() -> None:
     assert p["high"].isna().all() and set(p["source_id"]) == {"public:fred"}
     with pytest.raises(InvalidParameterError):
         pp.build_public_prices(
-            _obs("SPOT", [10.0, -37.6]), {"WTI": {"series": "SPOT", "kind": "spot"}}
+            _obs("SPOT", [10.0, -37.6]), {"OIL": {"series": "SPOT", "kind": "spot"}}
         )
     assert math.isclose(pp.BASE, 100.0)
 
@@ -89,7 +89,7 @@ def test_maturity_sentence_is_computed_from_the_table() -> None:
     from quant_research.studies.public_prices import _ladder
 
     def tab(ret: list[float], vol: list[float]) -> pd.DataFrame:
-        idx = ["UST2Y_TR", "UST5Y_TR", "UST10Y_TR", "BRENT"]
+        idx = ["UST2Y_TR", "UST5Y_TR", "UST10Y_TR", "OTHER"]
         return pd.DataFrame({"annual return": [*ret, 0.04], "annual volatility": [*vol, 0.4]},
                             index=idx)  # fmt: skip
 
