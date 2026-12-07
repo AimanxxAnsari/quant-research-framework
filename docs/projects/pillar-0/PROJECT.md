@@ -6,9 +6,10 @@ traceable. Pillar 0 builds a small but production-shaped data layer: collectors 
 and the US Treasury (Tiingo and Kenneth French collectors were removed on 2026-12-05,
 ADR-0015 and ADR-0016); an immutable, content-hashed raw archive;
 deterministic clean tables in Parquet with a DuckDB warehouse; and data-quality checks that fail
-loudly. The first build produced about 408,000 observations across 45 series (1947 to date) and
-197,000 daily price rows for 33 ETFs (2000 to date), with checks catching one real data event
-and one access failure.
+loudly. The first build produced about 408,000 observations across 45 series (1947 to date),
+with checks catching one real data event and one access failure. Since ADR-0017 the price table
+holds only series built from public data: four Treasury par-bond total-return indices and Brent
+spot.
 
 ## 1. Why this matters
 Most backtest errors are data errors: look-ahead from using data before it was published,

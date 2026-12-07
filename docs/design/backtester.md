@@ -8,7 +8,8 @@ interest, in two independent ways that must agree, so the overfitting tools of P
 every later strategy pillar) rest on accounting that has been checked.
 
 ## Scope / non-goals
-In scope: ETFs and FX spot, daily bars, next-open and next-close fills, fixed bps costs,
+In scope: priced assets (class `etf`: the public bond indices and Brent since ADR-0017) and FX
+spot, daily bars, next-open and next-close fills, fixed bps costs,
 interest on cash and FX balances, late-listed assets.
 Not yet: futures (Pillar 3 supplies contracts and rolls; the market container has room for a
 multiplier), no-trade bands, borrow fees, intraday data, live trading.
@@ -43,9 +44,9 @@ multiplier), no-trade bands, borrow fees, intraday data, live trading.
 
 ## Interfaces
 ```python
-market = load_market(settings, etfs=["SPY", "TLT"], fx=["EUR", "JPY"])
+market = load_market(settings, etfs=["UST10Y_TR", "BRENT"], fx=["EUR", "JPY"])
 config = load_config(settings)  # or BacktestConfig(...)
-result = run(MovingAverageCrossover("SPY", 50, 200), market, config, engine="weights")
+result = run(MovingAverageCrossover("UST10Y_TR", 50, 200), market, config, engine="weights")
 results = run_matrix(strategy, market, config)  # both engines x both fills
 side_by_side(results, market)
 engine_agreement(results)
@@ -83,5 +84,5 @@ history so far; it is a reference, not the workhorse.
 
 ## Open questions
 - No-trade band to cut drift trades (needs the same rule in both engines).
-- Borrow spread for negative cash and short ETF borrow fees.
+- Borrow spread for negative cash.
 - Futures with multipliers and rolls once Pillar 3 exists.

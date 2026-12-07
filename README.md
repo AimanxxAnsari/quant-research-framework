@@ -4,11 +4,25 @@
 
 **A cross-asset quant research framework built on a point-in-time, reproducible data foundation.**
 
-An independent quant research project covering rates, FX, equity, commodity and volatility data:
-statistics, energy-futures term structure, a backtesting engine with overfitting controls,
-synthetic-data validation, relative value and statistical arbitrage, systematic strategies, risk
-(VaR / ES / EVT / copulas), portfolio construction and yield-curve models, volatility forecasting
-and regime models. Every number is meant to be traceable to raw data, code and assumptions.
+An independent quant research project on rates, FX and commodity data, built only from public
+sources (Federal Reserve, U.S. Treasury, EIA, OECD and others; see
+[Data sources and terms](#data-sources-and-terms)): statistics, energy-futures term structure, a
+backtesting engine with overfitting controls, synthetic-data validation, relative value,
+systematic strategies, risk (VaR / ES / EVT / copulas), portfolio construction and yield-curve
+models, volatility forecasting and regime models. Every number is traceable to raw data, code
+and assumptions.
+
+**Findings so far** (numbers in each section, regenerated from the data):
+- Daily returns on bonds, oil and currencies all have far fatter tails than a normal
+  distribution, and the range-based volatility estimators are biased low when part of the
+  variance arrives overnight ([Pillar 2](#pillar-2-results)).
+- Sampling time matters: noon FX fixings miss part of the bond market's afternoon, so daily
+  correlations understate the weekly link ([Pillar 2](#pillar-2-results)).
+- Popular trading rules do not survive correction for the number of rules tried, and the best
+  in-sample picks fall back out of sample, in a pre-registered study with a sealed holdout
+  ([Pillar 4](#pillar-4-do-popular-trading-rules-survive-overfitting-correction)).
+- Standard tests fool you often on small samples: spurious cointegration, biased half-lives and
+  overfit backtests, measured on synthetic data with known answers ([Pillar 5](#pillar-5-results)).
 
 ## Roadmap
 
@@ -58,7 +72,7 @@ quality checks: coverage, uniqueness, missing values, plausible ranges, OHLC con
 Design: [`docs/design/data-foundation.md`](docs/design/data-foundation.md).
 Decisions: [`docs/decisions/`](docs/decisions/).
 
-**Data is never committed.** Raw vendor data and derived tables stay local
+**Data is never committed.** Raw downloaded data and derived tables stay local
 ([ADR-0002](docs/decisions/ADR-0002-data-licensing.md)); the repository holds code, configuration,
 tests on synthetic payloads, and documentation.
 
@@ -210,7 +224,7 @@ engine's analysis sits side by side (metrics against the benchmark, growth of 1,
 position), followed by the comparison: metrics and their difference, the NAV gap over time, run
 times and the look-ahead check. The **study explorer** shows the Pillar 4 results when they are
 present (headline tests, trial Sharpe ratios, a filterable trial table, per-asset statistics,
-the holdout); while they are withdrawn it says so.
+the holdout); without results it says how to build them.
 
 It works from a clean clone on a seeded synthetic market (no keys), or on your own data after
 `make refresh`. Anything tuned in the lab is in-sample exploration, not part of the study.
@@ -255,6 +269,9 @@ into `data/`. Every series is credited to its publisher:
 | Bank of England (FRED) | SONIA | Open Government Licence v3.0 (statement below) |
 | OECD (FRED) | Short-term interest rates, Main Economic Indicators | CC BY 4.0: OECD (2026), Main Economic Indicators, https://www.oecd.org/en/publications/serials/main-economic-indicators_g1g11c1c.html |
 | U.S. Department of the Treasury | Daily par and real yield curves | U.S. government work, public domain |
+
+The Treasury total-return indices are this repository's own calculation from the H.15 yields
+(ADR-0017), not a published index.
 
 This product uses the FRED&reg; API but is not endorsed or certified by the Federal Reserve Bank
 of St. Louis. Series with a third-party copyright notice on FRED are not used, nor EONIA (a
