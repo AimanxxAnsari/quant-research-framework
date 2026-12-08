@@ -30,7 +30,7 @@ and assumptions.
 |---|---|---|
 | 0 | Data foundation: collectors, immutable raw store, clean tables, quality checks | Built |
 | 2 | Returns, volatility estimators, distributions, correlation and non-synchronous data, variance ratio, Hurst | Built, on public data (Treasury indices, FX) |
-| 3 | Energy futures: contract mapping, roll engine, curves, convenience yield, Schwartz-Smith | In progress: contract calendar and simulated market built; roll engine next ([design](docs/design/futures-lab.md)) |
+| 3 | Energy futures: contract mapping, roll engine, curves, convenience yield, Schwartz-Smith | In progress: contract calendar, simulated market and roll engine built; curve analytics next ([design](docs/design/futures-lab.md)) |
 | 4 | Backtesting engine, costs, walk-forward, purged CV, Deflated Sharpe, PBO | Built: two engines, validation toolkit, pre-registered study on public data (bonds, FX), engine lab app ([design](docs/design/backtester.md)) |
 | 5 | Synthetic data and known-answer tests: how often methods fool you | Built |
 | 6 | Pairs, cointegration, Kalman hedge ratios, PCA statistical arbitrage | Planned |
@@ -355,6 +355,18 @@ Simulated, with fixed seeds, so these numbers reproduce exactly: regenerate with
   -1.00): a high short-term factor, a tight market, means backwardation.
 - Simulated inventories are low when the market is tight: correlation -0.94 between the
   short-term factor and log inventory, by construction (the storage link the lab will test).
+
+### Rolling and back-adjustment
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="reports/futures/figures/roll-dark.png"><img src="reports/futures/figures/roll.png" alt="continuous futures series" width="100%"></picture>
+
+- Holding the front month and rolling 5 business days before expiry takes
+  180 rolls. One contract held throughout earns +151.76 per unit; the unadjusted
+  price moves +70.26. The difference, -81.50, is the sum of the price gaps at
+  the rolls, so the unadjusted price understates what a holder earned by 81.50. The Panama series falls to -33.91, below zero, so its percentage changes mean nothing; returns come from the ratio series or the return index.
+- Reconciliation (the Pillar 3 check): the Panama series changes by the summed contract P&L
+  exactly, and the ratio-adjusted series matches the return index to within
+  3.7e-14.
 
 <!-- FUTURES:END -->
 
