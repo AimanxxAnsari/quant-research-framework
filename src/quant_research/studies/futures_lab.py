@@ -24,6 +24,7 @@ from quant_research.futures.curve import (  # noqa: E402
     short_factor,
     storage_regression,
 )
+from quant_research.futures.kalman import NAMES, add_noise, fit, panel  # noqa: E402
 from quant_research.futures.roll import Continuous, continuous, reconcile  # noqa: E402
 from quant_research.futures.simulate import (  # noqa: E402
     CRUDE,
@@ -34,11 +35,12 @@ from quant_research.futures.simulate import (  # noqa: E402
 )
 from quant_research.plotting import Theme, legend_top, picture_md, save_light_dark  # noqa: E402
 from quant_research.plotting import title as chart_title  # noqa: E402
-from quant_research.reporting import inject_file  # noqa: E402
+from quant_research.reporting import inject_file, md_table  # noqa: E402
 
 FIG = "reports/futures/figures/curves.png"
 ROLL_FIG = "reports/futures/figures/roll.png"
 CARRY_FIG = "reports/futures/figures/carry.png"
+SIGMA_E = 0.005  # measurement error added to simulated log prices before fitting
 RATE = 0.03  # flat continuously compounded rate for the convenience yield (simulation only)
 
 
@@ -114,6 +116,26 @@ def _carry_figure(cy: pd.Series, log_inv: pd.Series, gas_ry: pd.Series, t: Theme
     return fig
 
 
+def kalman_table(m: SimulatedMarket) -> pd.DataFrame:
+    """Fit Schwartz-Smith by maximum likelihood to the simulated curves (weekly, five positions,
+    measurement noise added) from a deliberately poor start; compare with the truth."""
+    from dataclasses import replace
+
+    data = add_noise(panel(m.futures), SIGMA_E, seed=7)
+    start = replace(CRUDE.params, kappa=1.0, sigma_chi=0.2, sigma_xi=0.2, rho=0.0,
+                    lambda_chi=0.0, mu_xi=0.0, mu_xi_star=0.0)  # fmt: skip
+    f = fit(data, start, 0.01)
+    rows = {}
+    for k in NAMES:
+        true = SIGMA_E if k == "sigma_e" else getattr(CRUDE.params, k)
+        est = f.sigma_e if k == "sigma_e" else getattr(f.params, k)
+        rows[k] = {"true": true, "estimate": est, "standard error": f.stderr[k],
+                   "z": (est - true) / f.stderr[k]}  # fmt: skip
+    out = pd.DataFrame(rows).T
+    out.index.name = "parameter"
+    return out
+
+
 def run(settings: Settings) -> str:
     crude = simulate_market(CRUDE)
     gas = simulate_market(MarketSpec("NG", GAS.params, GAS.season, start=date(2024, 6, 3),
@@ -142,6 +164,10 @@ def run(settings: Settings) -> str:
     within = float(((gas_ry - gas_ry.groupby(months).transform("mean")) ** 2).sum())
     season_share = 1.0 - within / float(((gas_ry - gas_ry.mean()) ** 2).sum())
     save_light_dark(lambda t: _carry_figure(cy, log_inv, gas_ry, t), settings.root / CARRY_FIG)
+    kt = kalman_table(crude)
+    within2 = [str(i) for i in kt.index if abs(kt.loc[i, "z"]) < 2]
+    rel = (kt["standard error"] / kt["true"].abs()).sort_values()
+    loosest = [str(i) for i in rel.index[-2:]]
     way = "understates" if roll_part < 0 else "overstates"
     panama_min = float(tab["panama"].min())
     neg = (f" The Panama series falls to {panama_min:.2f}, below zero, so its percentage changes "
@@ -191,6 +217,16 @@ Simulated, with fixed seeds, so these numbers reproduce exactly: regenerate with
 - On the gas-like market the median front roll yield runs from {gas_month.min():+.1%} (month
   {lo_m}) to {gas_month.max():+.1%} (month {hi_m}) a year, and the calendar month alone explains
   {season_share:.0%} of its variance.
+
+### Estimating the model back: Kalman filter and maximum likelihood
+
+{md_table(kt, "{:.4f}")}
+
+The filter sees only weekly log prices of contracts 1, 3, 6, 9 and 12 with measurement error
+({SIGMA_E} in logs) and starts from a deliberately poor guess. {len(within2)} of {len(kt)}
+parameters land within two standard errors of the truth. The least precise, relative to their
+size, are {loosest[0]} and {loosest[1]}: drifts and risk premia need far longer samples than
+volatilities and mean reversion, as Schwartz and Smith found on real crude oil.
 """
     inject_file(settings.root / "README.md", "FUTURES", block)
     return block
