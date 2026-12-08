@@ -12,7 +12,7 @@ the real-data side uses public positioning (CFTC) and inventories (EIA surveys).
 | `futures/calendar.py` | Exchange business days; CL and NG last trading days; contract list by curve position | Built (3.1) |
 | `futures/simulate.py` | Schwartz-Smith two-factor market with seasonality and a storage link; 12 monthly contracts | Built (3.2) |
 | `futures/roll.py` | Roll calendar (N days before expiry) and back-adjustment: Panama, ratio, return-based | Built (3.3) |
-| `futures/curve.py` | Contango/backwardation, roll yield, implied convenience yield | 3.4 |
+| `futures/curve.py` | Contango/backwardation, roll yield, implied convenience yield, factor inversion, storage regression | Built (3.4) |
 | `futures/kalman.py` | Kalman filter and maximum likelihood for Schwartz-Smith | 3.5 |
 | collectors `cftc`, `eia` | Disaggregated positioning; weekly crude stocks and gas storage | 3.6 |
 
@@ -40,6 +40,15 @@ the real-data side uses public positioning (CFTC) and inventories (EIA surveys).
   today's contract, so history changes as new rolls arrive.
 - Checks: Panama change equals summed P&L (exactly on the simulated market); ratio series
   rebased equals the return index (3.7e-14).
+
+## Curve analytics (3.4)
+- Roll yield = -ln(F2 / F1) / (tau2 - tau1); convenience yield = r - ln(F2 / F1) / (tau2 - tau1),
+  net of storage. The simulation uses a flat 3% rate (it has no rates of its own).
+- Under Schwartz-Smith one spread inverts exactly for chi (seasonal markets subtract s(T2) - s(T1)).
+- Storage test: OLS of log inventory on convenience yield (sign) and on the recovered chi
+  (recovers the simulation's storage beta within standard errors).
+- Results: chi recovered to 1.8e-14; storage beta -1.005 (se 0.006) vs -1.0; calendar month
+  explains 54% of the gas-like roll yield's variance.
 
 ## Invariants
 - The stitched return series equals the sum of the held contracts' P&L (the Pillar 3 "done when").

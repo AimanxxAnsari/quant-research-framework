@@ -30,7 +30,7 @@ and assumptions.
 |---|---|---|
 | 0 | Data foundation: collectors, immutable raw store, clean tables, quality checks | Built |
 | 2 | Returns, volatility estimators, distributions, correlation and non-synchronous data, variance ratio, Hurst | Built, on public data (Treasury indices, FX) |
-| 3 | Energy futures: contract mapping, roll engine, curves, convenience yield, Schwartz-Smith | In progress: contract calendar, simulated market and roll engine built; curve analytics next ([design](docs/design/futures-lab.md)) |
+| 3 | Energy futures: contract mapping, roll engine, curves, convenience yield, Schwartz-Smith | In progress: calendar, simulated market, roll engine and curve analytics built; Kalman fit next ([design](docs/design/futures-lab.md)) |
 | 4 | Backtesting engine, costs, walk-forward, purged CV, Deflated Sharpe, PBO | Built: two engines, validation toolkit, pre-registered study on public data (bonds, FX), engine lab app ([design](docs/design/backtester.md)) |
 | 5 | Synthetic data and known-answer tests: how often methods fool you | Built |
 | 6 | Pairs, cointegration, Kalman hedge ratios, PCA statistical arbitrage | Planned |
@@ -367,6 +367,21 @@ Simulated, with fixed seeds, so these numbers reproduce exactly: regenerate with
 - Reconciliation (the Pillar 3 check): the Panama series changes by the summed contract P&L
   exactly, and the ratio-adjusted series matches the return index to within
   3.7e-14.
+
+### Carry, convenience yield and the theory of storage
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="reports/futures/figures/carry-dark.png"><img src="reports/futures/figures/carry.png" alt="convenience yield and seasonal roll yield" width="100%"></picture>
+
+- Cost of carry, $F_2 = F_1 e^{(r - y)(\tau_2 - \tau_1)}$, gives the implied convenience yield
+  $y$ (net of storage, with a flat 3% rate). On the crude-like market, regressing log
+  inventory on it gives a slope of -0.860 ($R^2$ 0.89): low stocks, high
+  convenience yield, as the theory of storage says.
+- Inverting the model on one spread recovers the short-term factor to within 1.8e-14, and
+  the storage link comes back as -1.005 (standard error 0.006) against the
+  -1.0 built into the simulation.
+- On the gas-like market the median front roll yield runs from -109.7% (month
+  8) to +62.2% (month 2) a year, and the calendar month alone explains
+  54% of its variance.
 
 <!-- FUTURES:END -->
 
