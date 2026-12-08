@@ -106,6 +106,13 @@ def _shift(d: date, n: int) -> date:
     return out.date()
 
 
+def business_day_before(d: date, n: int) -> date:
+    """The n-th exchange business day strictly before ``d``; n = 0 returns ``d`` itself."""
+    if n < 0:
+        raise InvalidParameterError("n must not be negative")
+    return d if n == 0 else _shift(d, n)
+
+
 def _prior_month(year: int, month: int) -> tuple[int, int]:
     if not (1 <= month <= 12):
         raise InvalidParameterError(f"month must be 1 to 12, got {month}")

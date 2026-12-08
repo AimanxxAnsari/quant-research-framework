@@ -18,6 +18,7 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
 from quant_research.data.settings import Settings  # noqa: E402
+from quant_research.futures.roll import Continuous, continuous, reconcile  # noqa: E402
 from quant_research.futures.simulate import (  # noqa: E402
     CRUDE,
     GAS,
@@ -30,6 +31,7 @@ from quant_research.plotting import title as chart_title  # noqa: E402
 from quant_research.reporting import inject_file  # noqa: E402
 
 FIG = "reports/futures/figures/curves.png"
+ROLL_FIG = "reports/futures/figures/roll.png"
 
 
 def _slope(m: SimulatedMarket) -> pd.Series:
@@ -66,11 +68,44 @@ def _figure(crude: SimulatedMarket, gas: SimulatedMarket, t: Theme) -> plt.Figur
     return fig
 
 
+def _roll_figure(c: Continuous, t: Theme) -> plt.Figure:
+    fig, ax = plt.subplots(figsize=(10, 4.2))
+    tab = c.table
+    ax.plot(
+        tab.index, tab["unadjusted"], color=t.muted, lw=1.0, label="unadjusted (jumps at rolls)"
+    )
+    ax.plot(tab.index, tab["panama"], color=t.series[0], lw=1.4, label="Panama back-adjusted")
+    ax.plot(
+        tab.index, tab["ratio"], color=t.series[1], lw=1.4, ls="--", label="ratio back-adjusted"
+    )
+    ax.set_ylabel("price")
+    legend_top(ax, 1, t, loc="upper left")
+    chart_title(ax, "One contract rolled every month, three ways to stitch it",
+                f"simulated crude-like front month, rolled {c.days_before} business days "
+                "before expiry; adjusted series end at today's price", t)  # fmt: skip
+    fig.tight_layout()
+    return fig
+
+
 def run(settings: Settings) -> str:
     crude = simulate_market(CRUDE)
     gas = simulate_market(MarketSpec("NG", GAS.params, GAS.season, start=date(2024, 6, 3),
                                      end=date(2024, 6, 3), spot0=GAS.spot0))  # fmt: skip
     save_light_dark(lambda t: _figure(crude, gas, t), settings.root / FIG)
+    roll = continuous(crude.futures, position=1, days_before=5)
+    save_light_dark(lambda t: _roll_figure(roll, t), settings.root / ROLL_FIG)
+    gaps = reconcile(roll)
+    tab = roll.table
+    pnl = float(tab["pnl"].iloc[1:].sum())
+    spot_move = float(tab["unadjusted"].iloc[-1] - tab["unadjusted"].iloc[0])
+    roll_part = spot_move - pnl
+    n_rolls = int(tab["roll"].sum())
+    way = "understates" if roll_part < 0 else "overstates"
+    panama_min = float(tab["panama"].min())
+    neg = (f" The Panama series falls to {panama_min:.2f}, below zero, so its percentage changes "
+           "mean nothing; returns come from the ratio series or the return index."
+           if panama_min <= 0 else "")  # fmt: skip
+    pan_txt = "exactly" if gaps["panama_vs_pnl"] == 0 else f"to within {gaps['panama_vs_pnl']:.1e}"
     slope = _slope(crude)
     share_back = float((slope < 0).mean())
     slope_chi = float(np.corrcoef(slope.to_numpy(), crude.states.loc[slope.index, "chi"])[0, 1])
@@ -87,6 +122,18 @@ Simulated, with fixed seeds, so these numbers reproduce exactly: regenerate with
   {slope_chi:.2f}): a high short-term factor, a tight market, means backwardation.
 - Simulated inventories are low when the market is tight: correlation {corr:.2f} between the
   short-term factor and log inventory, by construction (the storage link the lab will test).
+
+### Rolling and back-adjustment
+
+{picture_md(ROLL_FIG, "continuous futures series")}
+
+- Holding the front month and rolling {roll.days_before} business days before expiry takes
+  {n_rolls} rolls. One contract held throughout earns {pnl:+.2f} per unit; the unadjusted
+  price moves {spot_move:+.2f}. The difference, {roll_part:+.2f}, is the sum of the price gaps at
+  the rolls, so the unadjusted price {way} what a holder earned by {abs(roll_part):.2f}.{neg}
+- Reconciliation (the Pillar 3 check): the Panama series changes by the summed contract P&L
+  {pan_txt}, and the ratio-adjusted series matches the return index to within
+  {gaps["ratio_vs_index"]:.1e}.
 """
     inject_file(settings.root / "README.md", "FUTURES", block)
     return block

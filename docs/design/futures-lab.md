@@ -11,7 +11,7 @@ the real-data side uses public positioning (CFTC) and inventories (EIA surveys).
 |---|---|---|
 | `futures/calendar.py` | Exchange business days; CL and NG last trading days; contract list by curve position | Built (3.1) |
 | `futures/simulate.py` | Schwartz-Smith two-factor market with seasonality and a storage link; 12 monthly contracts | Built (3.2) |
-| `futures/roll.py` | Roll calendar (N days before expiry) and back-adjustment: Panama, ratio, return-based | 3.3 |
+| `futures/roll.py` | Roll calendar (N days before expiry) and back-adjustment: Panama, ratio, return-based | Built (3.3) |
 | `futures/curve.py` | Contango/backwardation, roll yield, implied convenience yield | 3.4 |
 | `futures/kalman.py` | Kalman filter and maximum likelihood for Schwartz-Smith | 3.5 |
 | collectors `cftc`, `eia` | Disaggregated positioning; weekly crude stocks and gas storage | 3.6 |
@@ -31,6 +31,15 @@ the real-data side uses public positioning (CFTC) and inventories (EIA surveys).
 - Storage link: ln I = ln I_bar - beta chi + noise, so tight markets have low stocks.
 - Tests: E*[S_T] equals F(0, T) by Monte Carlo; the AR(1) coefficient, variances and shock
   correlation match the exact transition; long-dated futures ignore chi; winter gas costs more.
+
+## Rolling (3.3, ADR-0022)
+- Hold the contract at a chosen curve position among those whose roll date (N business days
+  before the last trading day) is still ahead; switch at that close.
+- P&L of one contract held: the old contract's change on a roll day, the new one's after.
+- Panama adds later roll gaps, ratio multiplies by later roll ratios; both are anchored to
+  today's contract, so history changes as new rolls arrive.
+- Checks: Panama change equals summed P&L (exactly on the simulated market); ratio series
+  rebased equals the return index (3.7e-14).
 
 ## Invariants
 - The stitched return series equals the sum of the held contracts' P&L (the Pillar 3 "done when").
