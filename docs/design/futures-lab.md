@@ -13,7 +13,7 @@ the real-data side uses public positioning (CFTC) and inventories (EIA surveys).
 | `futures/simulate.py` | Schwartz-Smith two-factor market with seasonality and a storage link; 12 monthly contracts | Built (3.2) |
 | `futures/roll.py` | Roll calendar (N days before expiry) and back-adjustment: Panama, ratio, return-based | Built (3.3) |
 | `futures/curve.py` | Contango/backwardation, roll yield, implied convenience yield, factor inversion, storage regression | Built (3.4) |
-| `futures/kalman.py` | Kalman filter and maximum likelihood for Schwartz-Smith | 3.5 |
+| `futures/kalman.py` | Kalman filter and maximum likelihood for Schwartz-Smith | Built (3.5, ADR-0023) |
 | collectors `cftc`, `eia` | Disaggregated positioning; weekly crude stocks and gas storage | 3.6 |
 
 ## Conventions
@@ -49,6 +49,16 @@ the real-data side uses public positioning (CFTC) and inventories (EIA surveys).
   (recovers the simulation's storage beta within standard errors).
 - Results: chi recovered to 1.8e-14; storage beta -1.005 (se 0.006) vs -1.0; calendar month
   explains 54% of the gas-like roll yield's variance.
+
+## Kalman fit (3.5, ADR-0023)
+- Weekly observations (every 5th business day) of contracts 1, 3, 6, 9 and 12; exact transition
+  over the actual calendar gap; iid measurement error on log prices.
+- State starts from the first date's least-squares cross-section with a wide prior; that date
+  only initialises the filter.
+- L-BFGS-B on transformed parameters; standard errors from a central-difference Hessian in
+  original units.
+- Result on the simulated crude-like market: all eight parameters within two standard errors;
+  mu_xi and lambda_chi the least precise.
 
 ## Invariants
 - The stitched return series equals the sum of the held contracts' P&L (the Pillar 3 "done when").

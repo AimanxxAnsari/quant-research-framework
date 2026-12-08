@@ -30,7 +30,7 @@ and assumptions.
 |---|---|---|
 | 0 | Data foundation: collectors, immutable raw store, clean tables, quality checks | Built |
 | 2 | Returns, volatility estimators, distributions, correlation and non-synchronous data, variance ratio, Hurst | Built, on public data (Treasury indices, FX) |
-| 3 | Energy futures: contract mapping, roll engine, curves, convenience yield, Schwartz-Smith | In progress: calendar, simulated market, roll engine and curve analytics built; Kalman fit next ([design](docs/design/futures-lab.md)) |
+| 3 | Energy futures: contract mapping, roll engine, curves, convenience yield, Schwartz-Smith | In progress: calendar, simulated market, roll engine, curve analytics and Kalman fit built; CFTC and EIA data next ([design](docs/design/futures-lab.md)) |
 | 4 | Backtesting engine, costs, walk-forward, purged CV, Deflated Sharpe, PBO | Built: two engines, validation toolkit, pre-registered study on public data (bonds, FX), engine lab app ([design](docs/design/backtester.md)) |
 | 5 | Synthetic data and known-answer tests: how often methods fool you | Built |
 | 6 | Pairs, cointegration, Kalman hedge ratios, PCA statistical arbitrage | Planned |
@@ -382,6 +382,25 @@ Simulated, with fixed seeds, so these numbers reproduce exactly: regenerate with
 - On the gas-like market the median front roll yield runs from -109.7% (month
   8) to +62.2% (month 2) a year, and the calendar month alone explains
   54% of its variance.
+
+### Estimating the model back: Kalman filter and maximum likelihood
+
+| parameter | true | estimate | standard error | z |
+|---|---|---|---|---|
+| kappa | 1.4900 | 1.4846 | 0.0188 | -0.2860 |
+| sigma_chi | 0.2860 | 0.2912 | 0.0083 | 0.6222 |
+| lambda_chi | 0.1570 | 0.0856 | 0.0753 | -0.9472 |
+| mu_xi | -0.0125 | 0.0542 | 0.0373 | 1.7880 |
+| sigma_xi | 0.1450 | 0.1445 | 0.0042 | -0.1212 |
+| mu_xi_star | 0.0115 | 0.0110 | 0.0017 | -0.3122 |
+| rho | 0.3000 | 0.3651 | 0.0381 | 1.7080 |
+| sigma_e | 0.0050 | 0.0050 | 0.0001 | -0.5363 |
+
+The filter sees only weekly log prices of contracts 1, 3, 6, 9 and 12 with measurement error
+(0.005 in logs) and starts from a deliberately poor guess. 8 of 8
+parameters land within two standard errors of the truth. The least precise, relative to their
+size, are lambda_chi and mu_xi: drifts and risk premia need far longer samples than
+volatilities and mean reversion, as Schwartz and Smith found on real crude oil.
 
 <!-- FUTURES:END -->
 
