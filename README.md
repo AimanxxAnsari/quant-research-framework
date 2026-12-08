@@ -30,7 +30,7 @@ and assumptions.
 |---|---|---|
 | 0 | Data foundation: collectors, immutable raw store, clean tables, quality checks | Built |
 | 2 | Returns, volatility estimators, distributions, correlation and non-synchronous data, variance ratio, Hurst | Built, on public data (Treasury indices, FX) |
-| 3 | Energy futures: contract mapping, roll engine, curves, convenience yield, Schwartz-Smith | In progress: calendar, simulated market, roll engine, curve analytics and Kalman fit built; CFTC and EIA data next ([design](docs/design/futures-lab.md)) |
+| 3 | Energy futures: contract mapping, roll engine, curves, convenience yield, Schwartz-Smith | In progress: calendar, simulated market, roll engine, curve analytics, Kalman fit and CFTC/EIA collectors built; positioning study next ([design](docs/design/futures-lab.md)) |
 | 4 | Backtesting engine, costs, walk-forward, purged CV, Deflated Sharpe, PBO | Built: two engines, validation toolkit, pre-registered study on public data (bonds, FX), engine lab app ([design](docs/design/backtester.md)) |
 | 5 | Synthetic data and known-answer tests: how often methods fool you | Built |
 | 6 | Pairs, cointegration, Kalman hedge ratios, PCA statistical arbitrage | Planned |
@@ -61,6 +61,8 @@ quality checks: coverage, uniqueness, missing values, plausible ranges, OHLC con
 |---|---|---|
 | FRED | 30 series: Treasury constant-maturity yields, fed funds, real yield, breakeven, 9 H.10 FX rates, CPI, unemployment, and short rates for 10 currencies (daily for USD and GBP, and EUR from October 2019; monthly OECD averages otherwise) | from 1947 (series-dependent) to the latest release |
 | US Treasury | Daily par nominal (from 1990) and real (from 2003) yield curves, 19 tenors | 1990 to latest |
+| CFTC | Commitments of Traders, disaggregated: open interest and positions of producers, swap dealers, managed money and others, for WTI crude and natural gas (NYMEX) | 2006 to latest, weekly |
+| EIA | Weekly US crude oil stocks (excl. SPR) and Lower 48 working gas in storage, from EIA surveys | 1982 / 2010 to latest |
 | Built from the above | Treasury 2, 5, 10 and 30-year par-bond total-return indices (ADR-0017) | from 1962 (series-dependent) |
 
 ### Public price series
@@ -585,6 +587,8 @@ into `data/`. Every series is credited to its publisher:
 | Bank of England (FRED) | SONIA | Open Government Licence v3.0 (statement below) |
 | OECD (FRED) | Short-term interest rates, Main Economic Indicators | CC BY 4.0: OECD (2026), Main Economic Indicators, https://www.oecd.org/en/publications/serials/main-economic-indicators_g1g11c1c.html |
 | U.S. Department of the Treasury | Daily par and real yield curves | U.S. government work, public domain |
+| U.S. Commodity Futures Trading Commission | Commitments of Traders (disaggregated) | Public domain; acknowledgement requested: Source: CFTC |
+| U.S. Energy Information Administration | Weekly crude oil stocks and natural gas storage (EIA surveys only) | Public domain: Source: U.S. Energy Information Administration |
 
 The Treasury total-return indices are this repository's own calculation from the H.15 yields
 (ADR-0017), not a published index.

@@ -72,3 +72,15 @@ short_rates:
   NOK: {day_count: 365, segments: [{series: IRSTCI01NOM156N}]}  # NOWA convention (Norges Bank)
   NZD: {day_count: 365, segments: [{series: IR3TIB01NZM156N}]}
   SEK: {day_count: 360, segments: [{series: IR3TIB01SEM156N}]}
+
+# EIA weekly inventories (EIA surveys, public domain). Week ending Friday; crude stocks are
+# published the next Wednesday, gas storage the next Thursday.
+eia:
+  WCESTUS1: {path: pet, name: "US crude oil ending stocks excl. SPR", asset_class: inventory, unit: thousand barrels, frequency: weekly, release_lag_days: 5}
+  NW2_EPG0_SWO_R48_BCF: {path: ng, name: "Lower 48 working gas in storage", asset_class: inventory, unit: Bcf, frequency: weekly, release_lag_days: 6}
+
+# CFTC Commitments of Traders, disaggregated futures only (public domain). Positions as of
+# Tuesday, published Friday.
+cftc:
+  CL: {code: "067651", name: "WTI crude oil (NYMEX)", release_lag_days: 3}
+  NG: {code: "023651", name: "Henry Hub natural gas (NYMEX)", release_lag_days: 3}

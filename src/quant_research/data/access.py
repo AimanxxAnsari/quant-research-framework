@@ -34,6 +34,30 @@ def series(settings: Settings, ids: list[str], start: str | None = None) -> pd.D
     return wide[ids]
 
 
+def released(settings: Settings, ids: list[str]) -> pd.DataFrame:
+    """Weekly EIA or CFTC series indexed by the date each value was published, not the date it
+    describes: as-of date + ``release_lag_days`` from the config. Use this in any study that
+    asks what was known on a given day.
+
+    The lag is the normal schedule (CFTC Friday, EIA crude Wednesday, gas Thursday); a holiday
+    can delay a release by a day, which this does not model, so treat values as known from
+    the following business day when timing matters to the day.
+    """
+    inst = settings.instruments()
+    lags = {**{sid: m["release_lag_days"] for sid, m in inst.get("eia", {}).items()}}
+    for root, m in inst.get("cftc", {}).items():
+        lags[f"COT_{root}"] = m["release_lag_days"]
+    out = []
+    for sid in ids:
+        key = sid if sid in lags else "_".join(sid.split("_")[:2])
+        if key not in lags:
+            raise DataNotFoundError(f"no release lag configured for {sid}")
+        s = series(settings, [sid])[sid].dropna()
+        s.index = s.index + pd.Timedelta(days=int(lags[key]))
+        out.append(s)
+    return pd.concat(out, axis=1).sort_index()
+
+
 def prices(
     settings: Settings, tickers: list[str], field: str = "adj_close", start: str | None = None
 ) -> pd.DataFrame:

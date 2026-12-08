@@ -15,7 +15,15 @@ VENDOR_SOURCED = {"DCOILWTICO", "DCOILBRENTEU"}
 
 
 def test_only_public_collectors() -> None:
-    assert set(COLLECTORS) == {"fred", "treasury"} == set(DEFAULT_SOURCES)
+    # all public domain: FRED-published series, U.S. Treasury, CFTC, EIA survey data
+    assert set(COLLECTORS) == {"fred", "treasury", "cftc", "eia"} == set(DEFAULT_SOURCES)
+
+
+def test_eia_collects_survey_data_only() -> None:
+    # EIA's spot and futures prices are vendor and exchange data (ADR-0020); inventories are
+    # EIA's own surveys
+    eia = load_settings().instruments()["eia"]
+    assert {m["asset_class"] for m in eia.values()} == {"inventory"}
 
 
 def test_no_copyrighted_fred_series_are_configured() -> None:
