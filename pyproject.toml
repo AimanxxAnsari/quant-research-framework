@@ -56,9 +56,9 @@ files = ["src"]
 warn_unused_ignores = true
 warn_redundant_casts = true
 
-# statsmodels, arch, vectorbt and plotly ship without type information.
+# statsmodels, arch, vectorbt, plotly and dateutil ship without type information.
 [[tool.mypy.overrides]]
-module = ["statsmodels.*", "arch.*", "vectorbt.*", "plotly.*"]
+module = ["statsmodels.*", "arch.*", "vectorbt.*", "plotly.*", "dateutil.*"]
 ignore_missing_imports = true
 
 # Core maths is checked strictly (ADR-0007). Plumbing, studies and plotting use standard mode.
@@ -70,6 +70,7 @@ module = [
     "quant_research.risk.*",
     "quant_research.validation.*",
     "quant_research.backtest.*",
+    "quant_research.futures.*",
 ]
 # The strict flags are listed one by one: `strict = true` inside an override leaks to every
 # module in mypy 2.x.
