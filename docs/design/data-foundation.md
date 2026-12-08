@@ -57,6 +57,14 @@ currency (percent per annum), for FX carry and cash in the backtester.
 - Each series starts after its last gap longer than 15 calendar days; open = close; high and
   low missing; lineage `source_id` = `public:<source>` with the underlying snapshot's hash.
 
+## CFTC and EIA (added 2026-12-08, ADR-0024)
+- `cftc`: the CFTC public reporting API (no key), one payload per market (CL 067651, NG 023651);
+  series `COT_<root>_<field>`. Quality: each side of every report sums to open interest.
+- `eia`: EIA's keyless weekly spreadsheets for survey data only (WCESTUS1, gas storage
+  NW2_EPG0_SWO_R48_BCF); never EIA prices (ADR-0020).
+- `access.released()` dates each value by its publication: CFTC +3 days (Friday), EIA crude +5
+  (Wednesday), gas +6 (Thursday). Holiday delays of a day are not modelled.
+
 ## Invariants
 - Clean tables are a pure function of the raw layer (idempotent build, tested).
 - Every clean row carries lineage to its raw snapshot.

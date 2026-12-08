@@ -4,6 +4,6 @@ Each collector exposes ``fetch(store, settings, ...) -> list[Snapshot]`` (networ
 ``parse(payload, dataset) -> DataFrame`` (pure, tested offline with fixtures).
 """
 
-from quant_research.data.collectors import fred, treasury
+from quant_research.data.collectors import cftc, eia, fred, treasury
 
-COLLECTORS = {"fred": fred, "treasury": treasury}
+COLLECTORS = {"fred": fred, "treasury": treasury, "cftc": cftc, "eia": eia}

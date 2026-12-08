@@ -14,7 +14,7 @@ the real-data side uses public positioning (CFTC) and inventories (EIA surveys).
 | `futures/roll.py` | Roll calendar (N days before expiry) and back-adjustment: Panama, ratio, return-based | Built (3.3) |
 | `futures/curve.py` | Contango/backwardation, roll yield, implied convenience yield, factor inversion, storage regression | Built (3.4) |
 | `futures/kalman.py` | Kalman filter and maximum likelihood for Schwartz-Smith | Built (3.5, ADR-0023) |
-| collectors `cftc`, `eia` | Disaggregated positioning; weekly crude stocks and gas storage | 3.6 |
+| collectors `cftc`, `eia` | Disaggregated positioning; weekly crude stocks and gas storage | Built (3.6, ADR-0024) |
 
 ## Conventions
 - Time to expiry: calendar days to the last trading day / 365.

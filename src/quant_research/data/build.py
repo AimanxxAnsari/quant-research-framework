@@ -27,7 +27,7 @@ from quant_research.data.raw_store import RawStore
 from quant_research.data.settings import Settings
 from quant_research.errors import DataIntegrityError
 
-OBS_SOURCES = ("fred", "treasury")
+OBS_SOURCES = ("fred", "treasury", "cftc", "eia")
 
 
 def _write_parquet(df: pd.DataFrame, path: Path) -> None:
@@ -106,6 +106,17 @@ def build_series(obs: pd.DataFrame, settings: Settings) -> pd.DataFrame:
                     "frequency": "daily",
                 }
             )
+        elif src == "eia":
+            meta = settings.instruments()["eia"][sid]
+            rows.append({"series_id": sid, "source_id": src, "name": meta["name"],
+                         "asset_class": meta["asset_class"], "unit": meta["unit"],
+                         "frequency": meta["frequency"]})  # fmt: skip
+        elif src == "cftc":
+            root, field = sid.removeprefix("COT_").split("_", 1)
+            market = settings.instruments()["cftc"][root]["name"]
+            rows.append({"series_id": sid, "source_id": src, "name": f"{market}: {field}",
+                         "asset_class": "positioning", "unit": "contracts",
+                         "frequency": "weekly"})  # fmt: skip
         else:
             raise DataIntegrityError(f"no series metadata for source {src!r}")
     cols = ["series_id", "source_id", "name", "asset_class", "unit", "frequency"]
