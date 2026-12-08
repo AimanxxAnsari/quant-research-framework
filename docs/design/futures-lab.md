@@ -10,7 +10,7 @@ the real-data side uses public positioning (CFTC) and inventories (EIA surveys).
 | Module | Role | Status |
 |---|---|---|
 | `futures/calendar.py` | Exchange business days; CL and NG last trading days; contract list by curve position | Built (3.1) |
-| `futures/simulate.py` | Schwartz-Smith two-factor market with seasonality and a storage regime; 12 monthly contracts | Next (3.2) |
+| `futures/simulate.py` | Schwartz-Smith two-factor market with seasonality and a storage link; 12 monthly contracts | Built (3.2) |
 | `futures/roll.py` | Roll calendar (N days before expiry) and back-adjustment: Panama, ratio, return-based | 3.3 |
 | `futures/curve.py` | Contango/backwardation, roll yield, implied convenience yield | 3.4 |
 | `futures/kalman.py` | Kalman filter and maximum likelihood for Schwartz-Smith | 3.5 |
@@ -21,6 +21,16 @@ the real-data side uses public positioning (CFTC) and inventories (EIA surveys).
 - A contract trades up to and including its last trading day; position 1 is the nearest
   contract still trading.
 - Holidays: NYSE-style set with the one-off closures in `SPECIAL_CLOSURES`; rules, not data.
+
+## Simulated market (3.2)
+- ln S = chi + xi + s(t); futures in closed form, ln F = exp(-kappa tau) chi + xi + A(tau) + s(T).
+- States simulated exactly each business day (calendar days / 365); seeded.
+- Crude-like defaults: Schwartz and Smith (2000) crude oil estimates (kappa 1.49, sigma_chi
+  0.286, sigma_xi 0.145, rho 0.3). Gas-like: illustrative (kappa 2.0, sigma_chi 0.6, a 12%
+  winter seasonal amplitude peaking in January).
+- Storage link: ln I = ln I_bar - beta chi + noise, so tight markets have low stocks.
+- Tests: E*[S_T] equals F(0, T) by Monte Carlo; the AR(1) coefficient, variances and shock
+  correlation match the exact transition; long-dated futures ignore chi; winter gas costs more.
 
 ## Invariants
 - The stitched return series equals the sum of the held contracts' P&L (the Pillar 3 "done when").
