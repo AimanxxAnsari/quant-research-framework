@@ -53,4 +53,23 @@ A README section generated from the results (no hand-typed numbers), charts in l
 and this document. Any deviation from this plan is listed below with its date and reason.
 
 ## Deviations
-None yet.
+
+### 2026-12-09: an implementation bug fixed after the first run
+The plan says "same week of the year (ISO week)". The first run paired the ISO week number with
+the calendar year, so a date such as Friday 1 January 2016 (ISO week 53 of 2015) was pooled
+with late December 2016, which put a step in the seasonal norms at some year boundaries (seen as
+a jump in the crude levels chart). The code now uses the ISO year with the ISO week, as written;
+a test pins the boundary. Nothing else changed. Both runs (data through 2026-12-01):
+
+| market | horizon | effect of 1 sd, first run | p (Holm), first run | effect of 1 sd, fixed | p (Holm), fixed |
+|---|---|---|---|---|---|
+| crude | 1 | -0.0844 | 0.3240 | -0.0849 | 0.3166 |
+| crude | 2 | +0.0969 | 0.2115 | +0.0972 | 0.2048 |
+| crude | 3 | -0.0055 | 1.0000 | -0.0051 | 1.0000 |
+| crude | 4 | -0.0299 | 1.0000 | -0.0307 | 1.0000 |
+| gas | 1 | +0.0609 | 1.0000 | +0.0582 | 1.0000 |
+| gas | 2 | +0.1942 | 0.2115 | +0.1929 | 0.2132 |
+| gas | 3 | +0.1250 | 0.9891 | +0.1231 | 1.0000 |
+| gas | 4 | +0.0578 | 1.0000 | +0.0546 | 1.0000 |
+
+The conclusion is the same in both: no test is significant after Holm correction.
