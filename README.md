@@ -406,6 +406,11 @@ volatilities and mean reversion, as Schwartz and Smith found on real crude oil.
 
 <!-- FUTURES:END -->
 
+### Real data: does managed money follow inventory surprises?
+
+<!-- POSITIONING:START -->
+<!-- POSITIONING:END -->
+
 ## Pillar 4: do popular trading rules survive overfitting correction?
 
 507 trials, pre-registered and then moved to public data as recorded deviations: the eight
