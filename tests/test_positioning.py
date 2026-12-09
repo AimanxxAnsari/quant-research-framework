@@ -78,3 +78,23 @@ def test_lead_lag_finds_a_planted_one_week_effect_and_nothing_else() -> None:
     )
     with pytest.raises(InvalidParameterError):
         lead_lag(df, horizons=(0,))
+
+
+def test_weeks_use_the_iso_year_at_year_boundaries() -> None:
+    from quant_research.futures.positioning import iso_year_week
+
+    year, week = iso_year_week(pd.DatetimeIndex(["2016-01-01", "2016-12-30", "2021-01-01"]))
+    # 1 Jan 2016 and 1 Jan 2021 are in ISO week 53 of the previous year (folded into 52)
+    assert list(zip(year, week, strict=True)) == [(2015, 52), (2016, 52), (2020, 52)]
+
+
+def test_a_new_year_step_does_not_leak_into_the_norm() -> None:
+    # each ISO year has its own constant level, so the five-year norm of any date is exactly its
+    # ISO year minus 3; pooling a January date into the wrong year shifts it (the bug)
+    from quant_research.futures.positioning import _prior_norm
+
+    idx = pd.date_range("2008-01-04", "2024-12-27", freq="W-FRI")
+    iso_year = np.asarray(idx.isocalendar().year, dtype=float)
+    norm = _prior_norm(pd.Series(iso_year, index=idx), years=5).dropna()
+    expected = np.asarray(norm.index.isocalendar().year, dtype=float) - 3
+    assert np.max(np.abs(norm.to_numpy() - expected)) < 1e-9

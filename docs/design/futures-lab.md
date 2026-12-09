@@ -60,6 +60,11 @@ the real-data side uses public positioning (CFTC) and inventories (EIA surveys).
 - Result on the simulated crude-like market: all eight parameters within two standard errors;
   mu_xi and lambda_chi the least precise.
 
+## Positioning study (3.7)
+- `futures/positioning.py`: net positioning, seasonal surprise and norm (ISO year and week),
+  alignment to the report published after each COT date, lead-lag regressions with Newey-West
+  errors, Holm. Plan: docs/projects/pillar-3/PREREGISTRATION.md.
+
 ## Invariants
 - The stitched return series equals the sum of the held contracts' P&L (the Pillar 3 "done when").
 - No real futures or spot prices are stored anywhere in the repository or `data/`.

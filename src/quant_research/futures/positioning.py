@@ -37,9 +37,12 @@ def net_positioning(long: pd.Series, short: pd.Series, oi: pd.Series) -> pd.Seri
     return pd.Series(100 * (df.iloc[:, 0] - df.iloc[:, 1]) / df.iloc[:, 2], name="net")
 
 
-def _iso_week(index: pd.DatetimeIndex) -> np.ndarray:
-    week = np.asarray(index.isocalendar().week, dtype=int)
-    return np.asarray(np.minimum(week, 52), dtype=int)  # week 53 uses week 52
+def iso_year_week(index: pd.DatetimeIndex) -> tuple[np.ndarray, np.ndarray]:
+    """ISO year and ISO week of each date, week 53 folded into week 52. The year must be the ISO
+    year: 1 January 2016 is in ISO week 53 of 2015, not a week of 2016."""
+    cal = index.isocalendar()
+    week = np.minimum(np.asarray(cal.week, dtype=int), 52)
+    return np.asarray(cal.year, dtype=int), np.asarray(week, dtype=int)
 
 
 def _prior_norm(values: pd.Series, years: int) -> pd.Series:
@@ -48,8 +51,8 @@ def _prior_norm(values: pd.Series, years: int) -> pd.Series:
     if years < 1:
         raise InvalidParameterError("years must be at least 1")
     idx = pd.DatetimeIndex(values.index)
-    frame = pd.DataFrame({"v": values.to_numpy(dtype=float), "week": _iso_week(idx),
-                          "year": np.asarray(idx.year)})  # fmt: skip
+    year, week = iso_year_week(idx)
+    frame = pd.DataFrame({"v": values.to_numpy(dtype=float), "week": week, "year": year})
     table = frame.pivot_table(index="year", columns="week", values="v", aggfunc="mean")
     table = table.reindex(range(int(table.index.min()), int(table.index.max()) + 1))
     norm = table.rolling(years, min_periods=years).mean().shift(1)
