@@ -72,6 +72,7 @@ module = [
     "quant_research.validation.*",
     "quant_research.backtest.*",
     "quant_research.futures.*",
+    "quant_research.pairs.*",
 ]
 # The strict flags are listed one by one: `strict = true` inside an override leaks to every
 # module in mypy 2.x.

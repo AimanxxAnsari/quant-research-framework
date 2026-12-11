@@ -39,7 +39,7 @@ and assumptions.
 | 3 | Energy futures: contract mapping, roll engine, curves, convenience yield, Schwartz-Smith | Built: calendar, simulated market, roll engine, curve analytics, Kalman fit, CFTC/EIA data and a pre-registered positioning study (null result) ([design](docs/design/futures-lab.md)) |
 | 4 | Backtesting engine, costs, walk-forward, purged CV, Deflated Sharpe, PBO | Built: two engines, validation toolkit, pre-registered study on public data (bonds, FX), engine lab app ([design](docs/design/backtester.md)) |
 | 5 | Synthetic data and known-answer tests: how often methods fool you | Built |
-| 6 | Pairs, cointegration, Kalman hedge ratios, PCA statistical arbitrage, copulas | In progress: data ready (3, 7 and 20-year Treasury indices added); Treasury curve, FX and a simulated stock panel, pre-registered ([ADR-0025](docs/decisions/ADR-0025-pillar6-on-public-data.md)) |
+| 6 | Pairs, cointegration, Kalman hedge ratios, PCA statistical arbitrage, copulas | In progress: data ready (3, 7 and 20-year Treasury indices added), simulated markets with known answers ([design](docs/design/pairs.md)); Treasury curve, FX and a simulated stock panel, pre-registered ([ADR-0025](docs/decisions/ADR-0025-pillar6-on-public-data.md)) |
 | 7 | Trend, carry, cross-sectional momentum, FX forward-premium regression | Planned |
 | 9 | Risk engine: VaR / ES, backtests, stress tests, EVT, copulas | Planned |
 | 10 | Portfolio construction, factor models, yield-curve PCA, Nelson-Siegel-Svensson, short-rate models | Planned |
