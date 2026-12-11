@@ -93,10 +93,15 @@ def test_maturity_sentence_is_computed_from_the_table() -> None:
         return pd.DataFrame({"annual return": [*ret, 0.04], "annual volatility": [*vol, 0.4]},
                             index=idx)  # fmt: skip
 
-    assert _ladder(tab([0.05, 0.055, 0.06], [0.02, 0.05, 0.07])).startswith(
-        "Return and volatility both"
-    )
-    assert _ladder(tab([0.05, 0.045, 0.06], [0.02, 0.05, 0.07])).startswith("Volatility rises")
-    assert _ladder(tab([0.05, 0.045, 0.06], [0.02, 0.01, 0.07])).startswith(
-        "Return and volatility do not"
-    )
+    assert "both rise" in _ladder(tab([0.05, 0.055, 0.06], [0.02, 0.05, 0.07]), 1993)
+    assert "volatility rises" in _ladder(tab([0.05, 0.045, 0.06], [0.02, 0.05, 0.07]), 1993)
+    assert "do not line up" in _ladder(tab([0.05, 0.045, 0.06], [0.02, 0.01, 0.07]), 1993)
+    assert _ladder(tab([0.05, 0.055, 0.06], [0.02, 0.05, 0.07]), 1993).startswith("Since 1993")
+
+
+def test_common_start_is_the_latest_first_price() -> None:
+    from quant_research.studies.public_prices import common_start
+
+    d = pd.date_range("2020-01-01", periods=5)
+    px = pd.DataFrame({"A": [1.0, 2, 3, 4, 5], "B": [np.nan, np.nan, 1, 2, 3]}, index=d)
+    assert common_start(px) == d[2]

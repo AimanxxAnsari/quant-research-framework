@@ -30,3 +30,18 @@ def test_no_copyrighted_fred_series_are_configured() -> None:
     inst = load_settings().instruments()
     assert not (COPYRIGHTED | AVOIDED | VENDOR_SOURCED) & set(inst["fred"])
     assert not VENDOR_SOURCED & {s["series"] for s in inst.get("public_prices", {}).values()}
+
+
+def test_every_collector_is_in_the_source_register() -> None:
+    reg = load_settings().sources()
+    for name in COLLECTORS:
+        assert name in reg, f"{name} has no entry in config/sources.yaml"
+        assert reg[name]["terms_url"].startswith("https://")
+
+
+def test_par_bond_indices_are_in_maturity_order_and_collected() -> None:
+    inst = load_settings().instruments()
+    bonds = [s for s in inst["public_prices"].values() if s["kind"] == "par_bond"]
+    maturities = [b["maturity"] for b in bonds]
+    assert maturities == sorted(maturities) and len(set(maturities)) == len(maturities)
+    assert {b["series"] for b in bonds} <= set(inst["fred"])
