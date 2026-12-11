@@ -3,7 +3,7 @@
 sources:
   fred:
     provider: Federal Reserve Bank of St. Louis (FRED)
-    content: Interest rates, FX (H.10), oil spot prices, macro series; only series whose publishers allow reuse
+    content: Interest rates (H.15), FX (H.10), short rates, macro series; only series whose publishers allow reuse
     access: REST API, free key (FRED_API_KEY)
     terms_url: https://fred.stlouisfed.org/legal/
     notes: Publishers are the Federal Reserve, U.S. agencies (EIA, BLS), the ECB, the Bank of England and the OECD; series with a third-party copyright notice are not used (ADR-0015, ADR-0016).
@@ -14,4 +14,18 @@ sources:
     access: CSV download, no key
     terms_url: https://home.treasury.gov/policy-issues/financing-the-government/interest-rate-statistics
     notes: Par yields are interpolated curve values, not traded yields.
+    redistribution: public data
+  cftc:
+    provider: U.S. Commodity Futures Trading Commission
+    content: Disaggregated Commitments of Traders, futures only (WTI crude, Henry Hub gas)
+    access: Public reporting API, no key
+    terms_url: https://www.cftc.gov/WebPolicy/index.htm
+    notes: Public domain; the CFTC asks to be acknowledged as the source (ADR-0024).
+    redistribution: public data
+  eia:
+    provider: U.S. Energy Information Administration
+    content: Weekly crude oil stocks and natural gas storage (EIA surveys only)
+    access: Weekly spreadsheets, no key
+    terms_url: https://www.eia.gov/about/copyrights_reuse.php
+    notes: 'Public domain, cited as "Source: U.S. Energy Information Administration". EIA spot and futures prices are vendor or exchange data and are not used (ADR-0020).'
     redistribution: public data

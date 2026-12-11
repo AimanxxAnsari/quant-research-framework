@@ -3,8 +3,12 @@ fred:
   # Rates (percent, daily, business days)
   DGS3MO:  {name: "UST 3M constant maturity", asset_class: rates, unit: percent, frequency: daily}
   DGS2:    {name: "UST 2Y constant maturity", asset_class: rates, unit: percent, frequency: daily}
+  DGS3:    {name: "UST 3Y constant maturity", asset_class: rates, unit: percent, frequency: daily}
   DGS5:    {name: "UST 5Y constant maturity", asset_class: rates, unit: percent, frequency: daily}
+  DGS7:    {name: "UST 7Y constant maturity", asset_class: rates, unit: percent, frequency: daily}
   DGS10:   {name: "UST 10Y constant maturity", asset_class: rates, unit: percent, frequency: daily}
+  # 20Y was not published from 1987 to September 1993; the price index starts after the gap
+  DGS20:   {name: "UST 20Y constant maturity", asset_class: rates, unit: percent, frequency: daily}
   DGS30:   {name: "UST 30Y constant maturity", asset_class: rates, unit: percent, frequency: daily}
   T10Y2Y:  {name: "10Y minus 2Y spread", asset_class: rates, unit: percent, frequency: daily}
   DFII10:  {name: "10Y TIPS real yield", asset_class: rates, unit: percent, frequency: daily}
@@ -48,11 +52,15 @@ treasury:
 # Segments run in order; `until` is the last day a segment applies (the final one is open-ended).
 # day_count is the money-market convention: interest = rate * calendar days / day_count.
 # Daily price series built from public data (ADR-0017): par-bond total-return indices from
-# constant-maturity Treasury yields, and Brent spot. One value per day (open = close).
+# constant-maturity Treasury yields. One value per day (open = close). Kept in maturity order:
+# the prices study and the Pillar 6 curve trades read them in this order (ADR-0025).
 public_prices:
   UST2Y_TR:  {series: DGS2,  kind: par_bond, maturity: 2,  name: "UST 2Y par-bond total return",  asset_class: bond}
+  UST3Y_TR:  {series: DGS3,  kind: par_bond, maturity: 3,  name: "UST 3Y par-bond total return",  asset_class: bond}
   UST5Y_TR:  {series: DGS5,  kind: par_bond, maturity: 5,  name: "UST 5Y par-bond total return",  asset_class: bond}
+  UST7Y_TR:  {series: DGS7,  kind: par_bond, maturity: 7,  name: "UST 7Y par-bond total return",  asset_class: bond}
   UST10Y_TR: {series: DGS10, kind: par_bond, maturity: 10, name: "UST 10Y par-bond total return", asset_class: bond}
+  UST20Y_TR: {series: DGS20, kind: par_bond, maturity: 20, name: "UST 20Y par-bond total return", asset_class: bond}
   UST30Y_TR: {series: DGS30, kind: par_bond, maturity: 30, name: "UST 30Y par-bond total return", asset_class: bond}
 
 short_rates:

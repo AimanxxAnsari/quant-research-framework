@@ -8,7 +8,8 @@ ADR-0015 and ADR-0016); an immutable, content-hashed raw archive;
 deterministic clean tables in Parquet with a DuckDB warehouse; and data-quality checks that fail
 loudly. The first build produced about 408,000 observations across 45 series (1947 to date),
 with checks catching one real data event and one access failure. Since ADR-0017 the price table
-holds only series built from public data: four Treasury par-bond total-return indices.
+holds only series built from public data: Treasury par-bond total-return indices (four until
+2026-12-11, then seven with the 3, 7 and 20-year added for Pillar 6, ADR-0025).
 
 ## 1. Why this matters
 Most backtest errors are data errors: look-ahead from using data before it was published,
