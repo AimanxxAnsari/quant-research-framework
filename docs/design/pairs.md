@@ -11,7 +11,7 @@ first checked on simulated markets where the answer is known.
 | Module | Role | Step |
 |---|---|---|
 | `simulate.py` | Cointegrated pair with a known break and optional drifting hedge ratio; market-plus-sector factor panel with OU residuals | 6.2 |
-| pair tests | Distance method, Engle-Granger, Johansen; false-positive rates on random walks | 6.3 (planned) |
+| `screen.py` | Distance method (SSD), Engle-Granger (one ordering, MacKinnon p-values), Johansen trace test with a restricted constant | 6.3 |
 | hedge ratios and rules | Rolling OLS vs Kalman hedge ratio; OU fit, half-life, s-score rules | 6.4 (planned) |
 | PCA and copulas | PCA residual stat arb on the curve and the panel; copula signals | 6.5 (planned) |
 
@@ -51,6 +51,30 @@ Known answers (tested, fixed seeds):
   0.97).
 - Residual half-lives come back with a median error of 6%; random-walk residuals fit a
   half-life above 300 days.
+
+## Pair tests (`screen.py`)
+
+- **Distance:** each log price minus its first value; pairs ranked by the sum of squared
+  differences. No test, implicit hedge ratio of one.
+- **Engle-Granger:** y on x with a constant, ADF on the residual with one fixed lag, MacKinnon
+  p-values. One ordering only: keeping the better of two orderings raised false positives from
+  5.0% to 8.5% at 1,000 days. The ordering is fixed by the pre-registration, not the data.
+- **Johansen:** own reduced-rank regression (ADR-0026). Restricted constant by default:
+  6.5% false positives at 1,000 days against 12.0% for statsmodels' unrestricted default.
+  Rank decision at 90, 95 or 99 percent, up to four series.
+
+Inputs are checked at the boundary: fewer than 30 observations, NaN or infinite values,
+unequal lengths, constant series, duplicate column names, an unknown constant case or level.
+
+Findings from `qrf study pillar6` (fixed seeds, all in the README):
+- Engle-Granger is more powerful than Johansen for a single pair in these simulations (for a
+  20-day half-life at 1,000 days: 98% against 82%).
+- Slow pairs need long samples: a 40-day half-life is found 53% of the time at 1,000 days and
+  9% at 250.
+- In a 1,225-pair screen with 10 true pairs, at 500 days the distance method's top 10 holds
+  more true pairs than Engle-Granger's (4.0 against 2.5); at 2,000 days Engle-Granger wins
+  (8.8 against 4.6). Holm keeps 6.0 true pairs at 2,000 days and 0.4 at 500, with about 0.1
+  false pairs either way. The study must use long formation windows or accept low power.
 
 ## Edge cases
 - A half-life of infinity means no mean reversion ($\phi = 1$), which is how a break is written.

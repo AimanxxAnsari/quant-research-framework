@@ -81,6 +81,7 @@ def cmd_study(args, settings) -> int:
         futures_lab,
         pillar2,
         pillar5,
+        pillar6_tests,
         positioning_study,
         public_prices,
     )
@@ -98,7 +99,8 @@ def cmd_study(args, settings) -> int:
             pillar4_report.run(settings)
     else:
         runners = {"pillar2": pillar2.run, "pillar5": pillar5.run, "prices": public_prices.run,
-                   "futures": futures_lab.run, "positioning": positioning_study.run}  # fmt: skip
+                   "futures": futures_lab.run, "positioning": positioning_study.run,
+                   "pillar6": pillar6_tests.run}  # fmt: skip
         runners[args.name](settings)
     print(f"{args.name}: results written to README.md and reports/{args.name}/")
     return 0
@@ -126,7 +128,8 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("app", help="open the engine lab and study explorer").set_defaults(func=cmd_app)
     st = sub.add_parser("study")
     st.add_argument(
-        "name", choices=["futures", "pillar2", "pillar4", "pillar5", "positioning", "prices"]
+        "name",
+        choices=["futures", "pillar2", "pillar4", "pillar5", "pillar6", "positioning", "prices"],
     )
     st.add_argument("--reuse", action="store_true", help="pillar4: reuse cached trial returns")
     st.add_argument(

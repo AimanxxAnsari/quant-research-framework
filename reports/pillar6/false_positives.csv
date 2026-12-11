@@ -1,0 +1,5 @@
+test (nominal 5%),250 days,1000 days
+"Engle-Granger, one ordering",0.06,0.05
+"Engle-Granger, better of two orderings",0.0915,0.085
+"Johansen, constant restricted (ours)",0.063,0.0645
+"Johansen, constant unrestricted (statsmodels default)",0.1195,0.12
