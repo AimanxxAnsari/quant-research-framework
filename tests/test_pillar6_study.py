@@ -53,3 +53,14 @@ def test_hedge_study_notes_are_computed_from_the_tables() -> None:
     note = ph._tracking_notes(ph._as_table(track))
     assert f"of {len(ph.SETTINGS)} settings" in note and "nan" not in note
     assert "nan" not in ph._half_life_notes(ph._as_table(hl))
+
+
+def test_pca_study_runs_small_and_reads_its_own_numbers() -> None:
+    from quant_research.studies import pillar6_pca as pp
+
+    pan = pp.panel_study(reps=1)
+    assert pan.shape == (len(pp.FILTERS), 3)
+    assert ((pan.iloc[:, :2] >= 0) & (pan.iloc[:, :2] <= 1)).all().all()
+    cur = pp.curve_study()
+    assert len(cur) == len(pp.CurveSpec().tenors)
+    assert cur["corr with true noise"].between(-1, 1).all()

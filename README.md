@@ -39,7 +39,7 @@ and assumptions.
 | 3 | Energy futures: contract mapping, roll engine, curves, convenience yield, Schwartz-Smith | Built: calendar, simulated market, roll engine, curve analytics, Kalman fit, CFTC/EIA data and a pre-registered positioning study (null result) ([design](docs/design/futures-lab.md)) |
 | 4 | Backtesting engine, costs, walk-forward, purged CV, Deflated Sharpe, PBO | Built: two engines, validation toolkit, pre-registered study on public data (bonds, FX), engine lab app ([design](docs/design/backtester.md)) |
 | 5 | Synthetic data and known-answer tests: how often methods fool you | Built |
-| 6 | Pairs, cointegration, Kalman hedge ratios, PCA statistical arbitrage, copulas | In progress: data ready (3, 7 and 20-year Treasury indices added), simulated markets with known answers, pair tests with false-positive and power study, Kalman and rolling hedge ratios, OU fit and s-score rules ([design](docs/design/pairs.md)); Treasury curve, FX and a simulated stock panel, pre-registered ([ADR-0025](docs/decisions/ADR-0025-pillar6-on-public-data.md)) |
+| 6 | Pairs, cointegration, Kalman hedge ratios, PCA statistical arbitrage, copulas | In progress: data ready (3, 7 and 20-year Treasury indices added), simulated markets with known answers, pair tests with false-positive and power study, Kalman and rolling hedge ratios, OU fit and s-score rules, PCA residuals for stocks and the curve ([design](docs/design/pairs.md)); Treasury curve, FX and a simulated stock panel, pre-registered ([ADR-0025](docs/decisions/ADR-0025-pillar6-on-public-data.md)) |
 | 7 | Trend, carry, cross-sectional momentum, FX forward-premium regression | Planned |
 | 9 | Risk engine: VaR / ES, backtests, stress tests, EVT, copulas | Planned |
 | 10 | Portfolio construction, factor models, yield-curve PCA, Nelson-Siegel-Svensson, short-rate models | Planned |
@@ -703,6 +703,46 @@ correction):
 
 These are errors in the hedge ratio and the half-life, not trading results; the trading
 comparison runs through the backtest engines in the pre-registered study.
+
+### PCA residuals when the answer is known
+
+**Stocks** (Avellaneda and Lee 2010): 5 principal components on 252 days, OU fit
+on the last 60 days of each stock's cumulative residual. Simulated panels of
+60 stocks, a quarter of them with random-walk residuals:
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="reports/pillar6/figures/pca_filter-dark.png"><img src="reports/pillar6/figures/pca_filter.png" alt="PCA half-life filter" width="100%"></picture>
+
+| filter | days scored, mean-reverting | days scored, random walk | median corr with true residual |
+|---|---|---|---|
+| half-life < 15, raw | 92.7% | 72.7% | 0.58 |
+| half-life < 15, corrected | 59.7% | 33.1% | 0.50 |
+| half-life < 30, raw | 98.1% | 87.0% | 0.57 |
+| half-life < 30, corrected | 72.3% | 44.2% | 0.46 |
+
+- With a 15-day half-life filter and raw estimates, random-walk stocks still get a score on
+  72.7% of days (mean-reverting: 92.7%). The Kendall correction widens
+  the gap from 20.1 to 26.7 percentage points, but scores the
+  true mean-reverters less often (59.7%).
+
+**Curve:** simulated Nelson-Siegel curve with OU noise per tenor, three PCA factors from yield
+changes; the residual is what a butterfly trades. No real-curve statistic is computed until the
+pre-registration is tagged.
+
+| tenor (3 factors explain 98.5%) | true half-life | fitted half-life | corr with true noise |
+|---|---|---|---|
+| 2y | 5.00 | 13.05 | 0.30 |
+| 3y | 10.00 | 12.53 | 0.87 |
+| 5y | 5.00 | 8.85 | 0.69 |
+| 7y | 10.00 | 11.38 | 0.76 |
+| 10y | 5.00 | 4.77 | 0.80 |
+| 20y | 10.00 | 9.66 | 0.85 |
+| 30y | 5.00 | 8.44 | 0.61 |
+
+- The residual's correlation with the true tenor noise ranges from 0.30
+  (2y) to 0.87; fitted half-lives range from 4.8 to
+  13.1 days against true values of 5 to 10.
+  Removing the factors mixes each tenor's residual with its neighbours', most at the weakest
+  tenor, so a single-tenor residual is a blend of nearby mispricings.
 
 <!-- PILLAR6:END -->
 
