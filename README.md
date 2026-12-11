@@ -39,7 +39,7 @@ and assumptions.
 | 3 | Energy futures: contract mapping, roll engine, curves, convenience yield, Schwartz-Smith | Built: calendar, simulated market, roll engine, curve analytics, Kalman fit, CFTC/EIA data and a pre-registered positioning study (null result) ([design](docs/design/futures-lab.md)) |
 | 4 | Backtesting engine, costs, walk-forward, purged CV, Deflated Sharpe, PBO | Built: two engines, validation toolkit, pre-registered study on public data (bonds, FX), engine lab app ([design](docs/design/backtester.md)) |
 | 5 | Synthetic data and known-answer tests: how often methods fool you | Built |
-| 6 | Pairs, cointegration, Kalman hedge ratios, PCA statistical arbitrage, copulas | In progress: data ready (3, 7 and 20-year Treasury indices added), simulated markets with known answers, pair tests with false-positive and power study, Kalman and rolling hedge ratios, OU fit and s-score rules, PCA residuals for stocks and the curve ([design](docs/design/pairs.md)); Treasury curve, FX and a simulated stock panel, pre-registered ([ADR-0025](docs/decisions/ADR-0025-pillar6-on-public-data.md)) |
+| 6 | Pairs, cointegration, Kalman hedge ratios, PCA statistical arbitrage, copulas | In progress: data ready (3, 7 and 20-year Treasury indices added), simulated markets with known answers, pair tests with false-positive and power study, Kalman and rolling hedge ratios, OU fit and s-score rules, PCA residuals for stocks and the curve, copula signals ([design](docs/design/pairs.md)); Treasury curve, FX and a simulated stock panel, pre-registered ([ADR-0025](docs/decisions/ADR-0025-pillar6-on-public-data.md)) |
 | 7 | Trend, carry, cross-sectional momentum, FX forward-premium regression | Planned |
 | 9 | Risk engine: VaR / ES, backtests, stress tests, EVT, copulas | Planned |
 | 10 | Portfolio construction, factor models, yield-curve PCA, Nelson-Siegel-Svensson, short-rate models | Planned |
@@ -743,6 +743,29 @@ pre-registration is tagged.
   13.1 days against true values of 5 to 10.
   Removing the factors mixes each tenor's residual with its neighbours', most at the weakest
   tenor, so a single-tenor residual is a blend of nearby mispricings.
+
+### Copulas when the answer is known
+
+Five families (Gaussian, Student-t with $\nu = 4$, Clayton, Gumbel, Frank) fitted by maximum
+pseudo-likelihood on ranks, best by AIC. Samples drawn from each family at a known Kendall tau.
+Share of samples where AIC picks the true family:
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="reports/pillar6/figures/copula_selection-dark.png"><img src="reports/pillar6/figures/copula_selection.png" alt="copula family selection" width="100%"></picture>
+
+| true family | tau 0.3, 250 days | tau 0.3, 1,000 days | tau 0.5, 250 days | tau 0.5, 1,000 days |
+|---|---|---|---|---|
+| gaussian | 80% | 88% | 76% | 88% |
+| student_t | 88% | 100% | 88% | 100% |
+| clayton | 100% | 100% | 100% | 100% |
+| gumbel | 100% | 100% | 96% | 100% |
+| frank | 72% | 100% | 92% | 100% |
+
+- Averaged over families and tau, AIC picks the true family 89% of the time with
+  250 days and 98% with 1,000 days; the hardest family at 250
+  days is gaussian. The median error in the fitted tau is 0.029
+  and 0.012.
+- These samples come from one clean family each; real returns need not follow any of the five,
+  so AIC choosing a family on real data says which fits best, not which is true.
 
 <!-- PILLAR6:END -->
 

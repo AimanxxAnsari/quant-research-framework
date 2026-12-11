@@ -14,7 +14,7 @@ first checked on simulated markets where the answer is known.
 | `screen.py` | Distance method (SSD), Engle-Granger (one ordering, MacKinnon p-values), Johansen trace test with a restricted constant | 6.3 |
 | `hedge.py`, `ou.py`, `rules.py` | Rolling OLS and Kalman hedge ratios (noise by MLE); OU fit with Kendall correction and rolling s-score; s-score entry and exit rule | 6.4 |
 | `pca.py` | Correlation PCA eigenportfolios and s-scores (Avellaneda and Lee); curve PCA on yield changes, residual curve, PC1/PC2-neutral butterfly weights | 6.5a |
-| copulas | Copula-based pair signals | 6.5b (planned) |
+| `copula.py` | Five copula families (density, h-function, tau, sampler), pseudo-MLE fit with AIC choice, ECDF marginals, Liew-Wu conditional-probability rule | 6.5b |
 
 ## Simulated markets (`simulate.py`)
 
@@ -121,6 +121,27 @@ Findings (`qrf study pillar6`):
   from 0.30 (2y) to 0.87; fitted half-lives run long where neighbours are slower. A
   single-tenor residual is a blend of nearby mispricings.
 - No real-curve statistic has been computed; that waits for the pre-registration.
+
+## Copulas (`copula.py`)
+
+- **Inputs:** daily log returns of the two legs, turned into uniforms with ranks /(n+1) on the
+  formation window; later days go through the formation window's empirical CDF, clipped to
+  $[1/(n+1), n/(n+1)]$.
+- **Families:** Gaussian, Student-t, Clayton, Gumbel, Frank, each with closed-form log density,
+  h-function $h(u \mid v) = P(U \le u \mid V = v)$ and Kendall tau. Clayton and Gumbel are
+  skipped when the sample tau is not positive. Fit by maximum pseudo-likelihood (bounded
+  scalar search; Nelder-Mead on $(\operatorname{atanh} \rho, \log(\nu - 2))$ for Student-t);
+  best by AIC.
+- **Checks:** for every family the numerical derivative of $h$ in $u$ equals the density
+  (relative 1e-4), which ties the two sets of formulas together; $h$ is a distribution function
+  in $u$; samples (conditional inversion by vectorised bisection) have the implied tau; the
+  Gaussian sampler agrees with a direct correlated-normal draw.
+- **Rule** (Liew and Wu 2013 style): long y / short x when $h(u \mid v) < 0.05$ and
+  $h(v \mid u) > 0.95$, the mirror for short; close when $h(u \mid v)$ crosses 0.5.
+
+Finding (`qrf study pillar6`): AIC picks the true family 89% of the time with 250 days and
+98% with 1,000 days (Gaussian is hardest); the median tau error is 0.029 and 0.012. On real
+data AIC says which family fits best, not which is true.
 
 ## Edge cases
 - A half-life of infinity means no mean reversion ($\phi = 1$), which is how a break is written.

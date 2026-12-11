@@ -31,7 +31,7 @@ from quant_research.pairs.simulate import PairSpec, simulate_pair  # noqa: E402
 from quant_research.plotting import Theme, legend_top, picture_md, ref_line, save_light_dark  # noqa: E402
 from quant_research.plotting import title as chart_title  # noqa: E402
 from quant_research.reporting import inject_file, md_table  # noqa: E402
-from quant_research.studies import pillar6_hedge, pillar6_pca  # noqa: E402
+from quant_research.studies import pillar6_copula, pillar6_hedge, pillar6_pca  # noqa: E402
 from quant_research.validation.multiple_testing import bhy, holm  # noqa: E402
 
 ALPHA = 0.05
@@ -260,5 +260,6 @@ def run(settings: Settings) -> str:
     sel.to_csv(out / "selection.csv", index=False)
     save_light_dark(lambda t: _power_figure(pw, t), out / "figures" / "pair_test_power.png")
     block = _block(size, pw, sel) + pillar6_hedge.block(out) + pillar6_pca.block(out)
+    block += pillar6_copula.block(out)
     inject_file(settings.root / "README.md", "PILLAR6", block)
     return block
