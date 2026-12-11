@@ -40,3 +40,16 @@ def test_selection_table_reads_the_counts() -> None:
     tab = p6._selection_table(sel)
     assert tab.shape == (len(p6.SELECTORS), 2 * len(p6.SELECT_DAYS))
     assert (tab.filter(like="true") == 1.0).all().all()
+
+
+def test_hedge_study_notes_are_computed_from_the_tables() -> None:
+    from quant_research.studies import pillar6_hedge as ph
+
+    track = ph.tracking_study(reps=1)
+    hl = ph.half_life_study(reps=20)
+    assert list(track.columns) == list(ph.METHODS) and len(track) == len(ph.SETTINGS)
+    assert (track.to_numpy() > 0).all()
+    assert hl.shape == (len(ph.HL_WINDOWS), 2 * len(ph.HL_TRUE))
+    note = ph._tracking_notes(ph._as_table(track))
+    assert f"of {len(ph.SETTINGS)} settings" in note and "nan" not in note
+    assert "nan" not in ph._half_life_notes(ph._as_table(hl))

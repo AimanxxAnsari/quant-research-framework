@@ -39,7 +39,7 @@ and assumptions.
 | 3 | Energy futures: contract mapping, roll engine, curves, convenience yield, Schwartz-Smith | Built: calendar, simulated market, roll engine, curve analytics, Kalman fit, CFTC/EIA data and a pre-registered positioning study (null result) ([design](docs/design/futures-lab.md)) |
 | 4 | Backtesting engine, costs, walk-forward, purged CV, Deflated Sharpe, PBO | Built: two engines, validation toolkit, pre-registered study on public data (bonds, FX), engine lab app ([design](docs/design/backtester.md)) |
 | 5 | Synthetic data and known-answer tests: how often methods fool you | Built |
-| 6 | Pairs, cointegration, Kalman hedge ratios, PCA statistical arbitrage, copulas | In progress: data ready (3, 7 and 20-year Treasury indices added), simulated markets with known answers, pair tests with false-positive and power study ([design](docs/design/pairs.md)); Treasury curve, FX and a simulated stock panel, pre-registered ([ADR-0025](docs/decisions/ADR-0025-pillar6-on-public-data.md)) |
+| 6 | Pairs, cointegration, Kalman hedge ratios, PCA statistical arbitrage, copulas | In progress: data ready (3, 7 and 20-year Treasury indices added), simulated markets with known answers, pair tests with false-positive and power study, Kalman and rolling hedge ratios, OU fit and s-score rules ([design](docs/design/pairs.md)); Treasury curve, FX and a simulated stock panel, pre-registered ([ADR-0025](docs/decisions/ADR-0025-pillar6-on-public-data.md)) |
 | 7 | Trend, carry, cross-sectional momentum, FX forward-premium regression | Planned |
 | 9 | Risk engine: VaR / ES, backtests, stress tests, EVT, copulas | Planned |
 | 10 | Portfolio construction, factor models, yield-curve PCA, Nelson-Siegel-Svensson, short-rate models | Planned |
@@ -670,6 +670,39 @@ repetitions per length. Average pairs picked:
 - 500 days: the 10 closest pairs by distance hold 4.0 true pairs, the 10 smallest Engle-Granger p-values 2.5; the distance method does better.
 - 2,000 days: the 10 closest pairs by distance hold 4.6 true pairs, the 10 smallest Engle-Granger p-values 8.8; Engle-Granger does better.
 - Without a correction, Engle-Granger at 500 days passes 5.2 true and 72.0 false pairs. Holm cuts the false ones to 0.1 but keeps only 0.4 true pairs at 500 days, against 6.0 at 2,000 days: with 1,225 candidates the bar is p < 4e-05.
+
+### Hedge ratios and half-lives when the answer is known
+
+Median error (RMSE of the estimated hedge ratio against the truth, days 250 to 2,000),
+4 settings, 30 simulated pairs each. Every estimate on day $t$ uses data up to day
+$t-1$ only.
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="reports/pillar6/figures/hedge_tracking-dark.png"><img src="reports/pillar6/figures/hedge_tracking.png" alt="hedge tracking" width="100%"></picture>
+
+| setting (true ratio starts at 1) | Kalman (MLE) | rolling OLS 60 | rolling OLS 250 |
+|---|---|---|---|
+| constant ratio, white-noise spread | 0.002 | 0.028 | 0.006 |
+| constant ratio, spread half-life 10 | 0.015 | 0.187 | 0.070 |
+| drifting ratio, white-noise spread | 0.009 | 0.039 | 0.025 |
+| drifting ratio, spread half-life 10 | 0.030 | 0.190 | 0.077 |
+
+- The Kalman filter has the lowest error in 4 of 4 settings. Its model assumes a white-noise spread; with a drifting ratio, an autocorrelated spread (half-life 10) multiplies its error by 3.4 and rolling OLS 250's by 3.0.
+
+**Half-lives by window** (median of 500 simulated OU paths; corrected = Kendall bias
+correction):
+
+| window | true 10: raw | true 10: corrected | true 30: raw | true 30: corrected |
+|---|---|---|---|---|
+| 60 days | 5.3 | 11.2 | 7.8 | 31.3 |
+| 120 days | 7.5 | 11.7 | 13.3 | 37.4 |
+| 250 days | 8.6 | 10.8 | 19.2 | 34.5 |
+| 1,000 days | 9.6 | 10.2 | 26.9 | 31.8 |
+
+- True half-life 10 days: on 60-day windows the raw median is 5.3 and the corrected one 11.2; the corrected median is furthest off on 120-day windows (11.7).
+- True half-life 30 days: on 60-day windows the raw median is 7.8 and the corrected one 31.3; the corrected median is furthest off on 120-day windows (37.4).
+
+These are errors in the hedge ratio and the half-life, not trading results; the trading
+comparison runs through the backtest engines in the pre-registered study.
 
 <!-- PILLAR6:END -->
 
