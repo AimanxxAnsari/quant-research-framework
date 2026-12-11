@@ -12,6 +12,7 @@ Design docs describe how each component works. Decision records (in
 | Synthetic generators and known-answer tests; tools for judging many backtests | [validation.md](validation.md) | 5, 4 |
 | Backtester: two engines, look-ahead check, comparison | [backtester.md](backtester.md) | 4 |
 | Streamlit app: engine lab with the engine toggle, study explorer | [app.md](app.md) | 4 |
+| Pairs and stat arb: simulated markets, pair tests, hedge ratios, PCA, copulas | [pairs.md](pairs.md) | 6 |
 
 ## Key decisions and trade-offs
 
