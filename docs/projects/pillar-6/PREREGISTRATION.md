@@ -1,0 +1,149 @@
+# Pre-registration: pairs and relative value on public data
+
+**Status:** draft, 2026-12-11. It becomes binding when it is merged and tagged
+`pillar6-preregistration`, before any real-data statistic of the study exists. Any later
+change is a new, dated section at the end; nothing above it is edited.
+
+## 1. Question
+Do standard pairs and relative-value rules (the distance method, OU s-score rules with static or
+Kalman hedge ratios, and copula rules) earn a positive return over cash on Treasury curve
+butterflies and major currency pairs, once we allow for (a) realistic timing and costs, (b) the
+number of pairs and settings tried, and (c) periods never used to design or select them?
+
+**Expected answer, stated in advance:** few or none survive. Pairs-trading profits in equities
+fell sharply after the early 2000s (Do and Faff 2010), FX pairs are known to drift apart, and
+Treasury relative-value trades are small after costs (Chua, Koh and Ramaswamy 2004). The
+simulation studies in this pillar also showed low power on short windows and a weak half-life
+filter. A null result will be reported as plainly as a positive one.
+
+**Disclosure:** Pillar 4 already ran single-asset timing rules on the same Treasury indices and
+currencies, through November 2026. No pairs, butterfly or copula rule has been run on any of
+this data before this document was tagged.
+
+## 2. Data
+- **Treasury yields:** H.15 constant-maturity yields DGS2, DGS3, DGS5, DGS7, DGS10, DGS20,
+  DGS30 (Federal Reserve, via FRED). Used for butterfly signals and weights.
+- **Treasury returns:** the par-bond total-return indices UST2Y_TR ... UST30Y_TR built from those
+  yields (ADR-0017, ADR-0025). Used for profit and loss.
+- **Currencies (9):** EUR, GBP, AUD, NZD, JPY, CHF, CAD, NOK, SEK against USD, H.10 noon fixing,
+  as USD per unit of foreign currency. Short rates per ADR-0008 for carry and cash.
+- **30-year exclusion:** DGS30 is not a market yield from 2002-02-19 to 2006-02-08 (a >25-year
+  average, then the 20-year yield plus a published extrapolation factor). Any butterfly that
+  uses the 30-year uses data from **2006-02-09** only.
+- **20-year gap:** DGS20 is used from 1993-10-01 (it was not published from 1987 to 1993).
+- **EUR/CHF floor:** no EUR/CHF trading period whose formation window or trading period
+  overlaps the Swiss National Bank floor, **2011-09-06 to 2015-01-15**.
+- **Periods.** Trading happens in half-years (1 January to 30 June, 1 July to 31 December).
+  - **Development:** every trading half-year that ends on or before **2019-12-31**.
+  - **Holdout A:** 2020-01-01 to the last date in the warehouse when it is opened.
+  - **Holdout B (forward):** from the day after holdout A's last date; frozen when holdout A is
+    opened and opened on or after **2027-12-01**, as for Pillar 4.
+- An asset (butterfly or pair) starts trading in the first half-year preceded by 756 trading
+  days of complete data for every leg (and, for FX, its short rates). Each asset ends on its
+  last date with complete data (monthly OECD rates end earlier than prices; Pillar 4 handled
+  the same issue with per-asset end dates).
+- Live data: results state their "data through" date and reproduce with the reader's own free
+  FRED key.
+
+## 3. Assets
+**Treasury butterflies (8):** contiguous (2, 3, 5), (3, 5, 7), (5, 7, 10), (7, 10, 20),
+(10, 20, 30); classic (2, 5, 10), (5, 10, 30), (2, 10, 30). Wings first and last, belly in the
+middle.
+
+**FX short list (6 pairs), chosen now for economic reasons:** AUD/NZD and AUD/CAD and NZD/CAD
+(commodity currencies), NOK/SEK (Scandinavian), EUR/GBP (European neighbours), EUR/CHF (safe
+haven, floor excluded). In each pair the first currency is y and the second is x.
+
+**FX full screen (36 crosses):** every pair of the nine currencies. In each formation window,
+Engle-Granger (y on x, y = the currency that comes first in the order EUR, GBP, AUD, NZD, JPY,
+CHF, CAD, NOK, SEK) is run on all 36; pairs with Holm-adjusted p < 0.05 trade in the following
+half-year. If none pass, the arm holds cash for that half-year.
+
+## 4. Formation and signals
+**Formation window:** the 756 trading days before each trading half-year. Everything estimated
+on it (hedge ratios, normalisation, copulas, PCA weights, Kalman noise) is fixed for the
+half-year, except the Kalman filter, which keeps updating its predicted hedge ratio day by day
+from data up to the day before. Every position is closed at the end of its half-year.
+
+**Spreads.**
+- FX: y_t = log USD price of currency y, x_t likewise.
+  - *Static hedge:* OLS of y on x over the formation window gives alpha, beta.
+  - *Kalman hedge:* noise levels by maximum likelihood on the formation window, then the filter
+    runs on through the half-year; day t uses the prediction from data up to t - 1.
+  - Spread s_t = y_t - alpha - beta x_t.
+- Curve: butterfly yield b_t = w . y_t, with w = PC1- and PC2-neutral weights from a PCA of
+  daily yield changes over the formation window (belly weight 1, `butterfly_weights`).
+
+**Rules (signal at close t, from data up to t).**
+
+| # | Rule | Applies to | Definition | Grid | Trials per asset |
+|---|---|---|---|---|---|
+| 1 | Distance (Gatev et al. 2006) | FX, curve | FX: d_t = (y_t - y_0) - (x_t - x_0) with 0 = formation start (implicit hedge ratio 1); curve: d_t = b_t. Open when abs(d_t - m) > 2 sd (m, sd from the formation window); close when d_t crosses m | none | 1 |
+| 2 | OU s-score (Avellaneda and Lee 2010) | FX (static and Kalman spread), curve (b_t) | AR(1) on the last 60 days of the spread, raw OLS; s = (spread - mean) / sigma_eq; no score if the half-life exceeds 30 days; open at abs(s) > open, close when s crosses back inside 0.5 | open {1.25, 2.0}; FX hedge {static, Kalman} | FX 4, curve 2 |
+| 3 | Copula (Liew and Wu 2013) | FX | fit the five families to formation-window daily log returns of y and x, keep the lowest AIC; ECDF marginals from the formation window; open +1 when h(u given v) < e and h(v given u) > 1 - e, -1 in the mirror case; close when h(u given v) crosses 0.5 | e {0.05, 0.10} | 2 |
+
+Positions: +1 = long the spread (long y, short beta x; for the curve, long the belly, short the
+wings, so the position gains when b falls). The rule closes before it can reverse; a reversal
+needs a later signal. A missing signal closes the position.
+
+**Trials:** FX short list 7 per pair x 6 = 42; FX screen 7 (each rule applied to every
+selected pair, equal-weighted); curve 3 per butterfly x 8 = 24. **73 in total.** Every trial is
+run and reported, whatever its result.
+
+## 5. Execution
+- Weights engine, `next_close` fills (FX fills at the next fixing), as in Pillar 4 (ADR-0009).
+- **FX weights:** long y and short beta x, scaled to gross 1: w_y = p / (1 + abs(beta)),
+  w_x = -p beta / (1 + abs(beta)), p the position. The distance and copula rules use the static
+  beta for sizing. Balances earn their short rates (carry), cash earns the USD rate.
+- **Curve weights:** index weight proportional to w_i / D_i, D_i the modified duration of a par
+  bond of maturity i at its formation-end yield, scaled to gross 1, so the position's profit is
+  close to minus a constant times the change in b. Fixed for the half-year.
+- **Costs, one way:** FX 1 bp of notional (ADR-0009). Treasury indices: 0.5 bp of yield times
+  duration for 2 to 10 years and 1 bp of yield for 20 and 30 years (older, less liquid bonds),
+  at a 4% yield: 2y 1.0, 3y 1.4, 5y 2.2, 7y 3.0, 10y 4.1, 20y 13.7, 30y 17.4 bp of notional.
+  Swept at 0x, 1x, 2x, 3x.
+- **Engine check:** a random 10% of trials (seed 2026) are re-run on the loop engine; the
+  largest NAV gap is reported.
+
+## 6. What is measured
+- **Return** of a trial, per day: excess return over cash (the strategies are market-neutral,
+  so the benchmark is cash). Days without a position earn cash, an excess return of zero.
+- **Primary statistic:** annualised Sharpe ratio of daily excess returns over the trial's
+  trading half-years in the period.
+- Also: number of round trips, average holding days, share of days in a position, turnover,
+  hit rate.
+- **Descriptive, not tests:** per formation window, the share of short-list pairs passing
+  Engle-Granger at 5% and Johansen (restricted constant) at rank 1; the PCA share of the first
+  three curve factors; the distribution of fitted half-lives; the copula family chosen; Kalman
+  against static hedge within the same rule.
+
+## 7. Tests (development period, then once on holdout A)
+Three families: curve (24 trials), FX short list (42), FX screen (7).
+
+| ID | Question | Method | Decision rule |
+|---|---|---|---|
+| H1 | Does any trial beat cash, allowing for the search? | Hansen SPA (consistent p-value) per family; stationary bootstrap, 1,000 reps, seed 2026; Holm across the three families | reject "no trial beats cash" at Holm-adjusted p < 0.05 |
+| H2 | Which trials survive? | Romano-Wolf StepM (FWER 5%) and BHY haircut Sharpe (FDR 5%) per family | survivors listed |
+| H3 | Is the best trial's Sharpe more than luck? | Deflated Sharpe of the best trial per family; N = effective trials (participation ratio); V[SR] across the family | DSR >= 0.95 |
+| H4 | Does picking the best rule in sample work out of sample? | PBO by CSCV (S = 16) per family | report PBO; above 0.5 means picking the best in sample is worse than a coin flip |
+| H5 | How much do costs matter? | Cost sweep on all trials | share of trials with a positive Sharpe at 0x, 1x, 2x, 3x |
+
+Each formation window already re-estimates everything on past data only, so every trading
+return is out of sample for the fitted parameters; H1 to H4 address the choice of rule and
+settings.
+
+**Holdout A (opened once, after every development result is committed):** in each family, the
+H2 survivors (or, if there are none, the trial with the highest development Sharpe) and the
+equal-weighted average of all trials in the family are run on holdout A. Result: Sharpe with a
+95% confidence interval (Lo 2002). Committed unchanged, whatever it shows, in a commit tagged
+`pillar6-holdout-a-opened`. Holdout B is frozen in the same commit and opened on or after
+2027-12-01 with the same selections.
+
+## 8. What will be published
+README section generated from the results (no hand-typed numbers), the full trial table
+(parameters and statistics), charts in light and dark, and this document. Any deviation from
+this plan is listed in a dated "Deviations" section below, with the reason, written before the
+affected step is run.
+
+## Deviations
+None yet.
