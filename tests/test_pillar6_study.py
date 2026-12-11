@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 import pandas as pd
+import pytest
 
 from quant_research.studies import pillar6_tests as p6
 
@@ -64,3 +65,15 @@ def test_pca_study_runs_small_and_reads_its_own_numbers() -> None:
     cur = pp.curve_study()
     assert len(cur) == len(pp.CurveSpec().tenors)
     assert cur["corr with true noise"].between(-1, 1).all()
+
+
+def test_copula_study_runs_small_and_hits_the_target_tau() -> None:
+    from quant_research.pairs.copula import FAMILIES
+    from quant_research.studies import pillar6_copula as pc
+
+    for fam in FAMILIES:
+        assert pc.copula_at_tau(fam, 0.4).tau() == pytest.approx(0.4, abs=1e-6)
+    sel = pc.selection_study(reps=1)
+    assert len(sel) == len(FAMILIES) * len(pc.TAUS) * len(pc.LENGTHS)
+    assert sel["picked"].isin([0.0, 1.0]).all()
+    assert pc._table(sel).shape == (len(FAMILIES), len(pc.TAUS) * len(pc.LENGTHS))
