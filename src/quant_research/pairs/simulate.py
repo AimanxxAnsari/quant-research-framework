@@ -211,3 +211,69 @@ def simulate_panel(spec: PanelSpec, rng: np.random.Generator) -> PanelPath:
     return PanelPath(log_prices=log_prices, returns=returns, factor_returns=factors,
                      loadings=load, sector=sector, half_life=half_life,
                      residual=resid)  # fmt: skip
+
+
+@dataclass(frozen=True)
+class CurveSpec:
+    """A simulated yield curve: Nelson-Siegel level, slope and curvature plus OU noise per tenor.
+
+        y_t(tau) = L_t + S_t g1(tau) + C_t g2(tau) + e_t(tau)
+        g1 = (1 - exp(-lam tau)) / (lam tau),  g2 = g1 - exp(-lam tau)
+
+    L, S and C are random walks (daily sds in percentage points); e(tau) is OU with its own
+    half-life, the mispricing a butterfly trade hopes to catch. Yields in percent."""
+
+    n_days: int = 2520
+    tenors: tuple[float, ...] = (2.0, 3.0, 5.0, 7.0, 10.0, 20.0, 30.0)
+    lam: float = 0.5
+    start: tuple[float, float, float] = (4.0, -1.5, 0.5)
+    factor_sigma: tuple[float, float, float] = (0.06, 0.04, 0.05)
+    noise_sigma: float = 0.01
+    noise_half_life: tuple[float, ...] = (5.0, 10.0, 5.0, 10.0, 5.0, 10.0, 5.0)
+
+    def __post_init__(self) -> None:
+        if self.n_days < 3:
+            raise InvalidParameterError("n_days must be at least 3")
+        if len(self.tenors) < 4 or any(t <= 0 for t in self.tenors):
+            raise InvalidParameterError("need four or more positive tenors")
+        if list(self.tenors) != sorted(set(self.tenors)):
+            raise InvalidParameterError("tenors must be strictly increasing")
+        if len(self.noise_half_life) != len(self.tenors):
+            raise InvalidParameterError("one noise half-life per tenor")
+        _positive("lam", self.lam)
+        _positive("noise_sigma", self.noise_sigma)
+        for v in (*self.factor_sigma, *self.noise_half_life):
+            _positive("factor sigma or half-life", v)
+
+
+@dataclass(frozen=True)
+class CurvePath:
+    """Yields (n_days, n_tenors) in percent, the factor paths (n_days, 3), the Nelson-Siegel
+    loadings (n_tenors, 3) and the true tenor noise (n_days, n_tenors)."""
+
+    yields: FloatArray
+    factors: FloatArray
+    loadings: FloatArray
+    noise: FloatArray
+
+
+def nelson_siegel_loadings(tenors: npt.ArrayLike, lam: float) -> FloatArray:
+    """Columns: level (1), slope g1, curvature g2, for each tenor in years."""
+    tau = np.asarray(tenors, dtype=float)
+    g1 = (1.0 - np.exp(-lam * tau)) / (lam * tau)
+    return np.column_stack([np.ones_like(tau), g1, g1 - np.exp(-lam * tau)])
+
+
+def simulate_curve(spec: CurveSpec, rng: np.random.Generator) -> CurvePath:
+    """Simulate the curve exactly as in :class:`CurveSpec`."""
+    steps = rng.normal(0.0, 1.0, (spec.n_days, 3)) * np.asarray(spec.factor_sigma)
+    steps[0] = 0.0
+    factors = np.asarray(spec.start) + np.cumsum(steps, axis=0)
+    load = nelson_siegel_loadings(spec.tenors, spec.lam)
+    phi = np.array([phi_from_half_life(h) for h in spec.noise_half_life])
+    w = rng.normal(0.0, spec.noise_sigma, (spec.n_days, len(spec.tenors)))
+    e = np.empty_like(w)
+    e[0] = w[0] / np.sqrt(1.0 - phi**2)
+    for t in range(1, spec.n_days):
+        e[t] = phi * e[t - 1] + w[t]
+    return CurvePath(yields=factors @ load.T + e, factors=factors, loadings=load, noise=e)

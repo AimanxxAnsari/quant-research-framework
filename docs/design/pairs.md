@@ -13,7 +13,8 @@ first checked on simulated markets where the answer is known.
 | `simulate.py` | Cointegrated pair with a known break and optional drifting hedge ratio; market-plus-sector factor panel with OU residuals | 6.2 |
 | `screen.py` | Distance method (SSD), Engle-Granger (one ordering, MacKinnon p-values), Johansen trace test with a restricted constant | 6.3 |
 | `hedge.py`, `ou.py`, `rules.py` | Rolling OLS and Kalman hedge ratios (noise by MLE); OU fit with Kendall correction and rolling s-score; s-score entry and exit rule | 6.4 |
-| PCA and copulas | PCA residual stat arb on the curve and the panel; copula signals | 6.5 (planned) |
+| `pca.py` | Correlation PCA eigenportfolios and s-scores (Avellaneda and Lee); curve PCA on yield changes, residual curve, PC1/PC2-neutral butterfly weights | 6.5a |
+| copulas | Copula-based pair signals | 6.5b (planned) |
 
 ## Simulated markets (`simulate.py`)
 
@@ -96,6 +97,30 @@ Findings from `qrf study pillar6` (fixed seeds, all in the README):
 Findings (`qrf study pillar6`): the Kalman filter has the lowest hedge-ratio error in all
 four settings, including an autocorrelated spread (0.030 against 0.077 for 250-day OLS with
 a drifting ratio). These are estimation errors, not trading results.
+
+## PCA stat arb (`pca.py`)
+
+- **Stocks:** top k eigenvectors of the correlation matrix on a 252-day window; eigenportfolio
+  weights $v_{ij}/\sigma_i$; OLS of each stock on the factor returns with an intercept (so
+  residuals are orthogonal to the factors and sum to zero, tested); OU fit (vectorised AR(1))
+  on the last 60 days of the cumulative residual; s-score $(X_t - m)/\sigma_{eq}$. No score
+  when the fitted half-life exceeds `max_half_life`. Optional Kendall correction.
+- **Curve:** PCA of yield changes (covariance, same units); residual $(I - WW')(y - \bar y)$,
+  orthogonal to the factors (tested); butterfly weights put 1 on the belly and solve the two
+  wings so PC1 and PC2 exposure is zero (tested). Weights are in yield space; converting to
+  bond positions needs durations (step 6.6).
+- The simulated curve (`CurveSpec`) is Nelson-Siegel level, slope and curvature as random
+  walks plus OU noise per tenor; three PCs span the Nelson-Siegel loadings (tested).
+
+Findings (`qrf study pillar6`):
+- The half-life filter is weak on 60-day windows: with a 15-day limit, random-walk stocks
+  still get a score on 72.7% of days against 92.7% for true mean-reverters. The Kendall
+  correction widens the gap (20.1 to 26.7 points) but scores true mean-reverters on only
+  59.7% of days.
+- On the simulated curve the PCA residual tracks each tenor's true noise with correlations
+  from 0.30 (2y) to 0.87; fitted half-lives run long where neighbours are slower. A
+  single-tenor residual is a blend of nearby mispricings.
+- No real-curve statistic has been computed; that waits for the pre-registration.
 
 ## Edge cases
 - A half-life of infinity means no mean reversion ($\phi = 1$), which is how a break is written.
