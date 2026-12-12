@@ -95,11 +95,13 @@ stop-loss, giving 73 twins that are identical except for one extra exit:
 - Stop variable z: the s-score s itself for rule 2; for rules 1 and 3, the spread standardised
   by the formation-window mean and standard deviation, (d_t - m) / sd for the distance rule and
   (s_t - m) / sd of the static spread for the copula rule.
-- An open position is stopped out at the first close on which abs(z) >= 4 with z on the same
-  side of zero as on the day the position was opened, that is, after the spread has moved
-  further against the trade. (For FX a long spread is opened when z is low, so it stops at
-  z <= -4; for the curve +1 is opened when b is high, so it stops at z >= +4.) That is twice the
-  distance rule's entry and twice the higher s-score entry.
+- An open position is stopped out at the first close on which the spread has moved 4 standard
+  units against it: in spread terms, a long spread (bet that the spread rises) stops at
+  z <= -4 and a short spread at z >= +4. For the curve, +1 (long belly) is a short position in
+  b, so it stops at z >= +4. For the distance and s-score rules this is the side the trade was
+  opened on; the copula rule opens on returns, so its spread can sit on either side at entry,
+  and the stop is still set by the direction of the position. The level is twice the distance
+  rule's entry and twice the higher s-score entry.
 - After a stop, no new position in the same direction until the rule's own close condition has
   been met once (s back inside 0.5, d crossing m, h(u given v) crossing 0.5), so a stopped trade
   is not reopened the next day.
@@ -161,6 +163,38 @@ README section generated from the results (no hand-typed numbers), the full tria
 (parameters and statistics, with each trial's stop-loss twin beside it), charts in light and dark, and this document. Any deviation from
 this plan is listed in a dated "Deviations" section below, with the reason, written before the
 affected step is run.
+
+## 9. Details fixed while writing the code (before the tag)
+The study code (`studies/pillar6_real*.py`, `pairs/halfyear.py`) was written and tested on
+simulated data before this document was tagged. These details were not spelled out above and
+are fixed here; none was chosen after seeing a real-data statistic.
+
+1. **Butterfly PCA:** on the daily yield changes of the butterfly's own three tenors over the
+   formation window, first two components; the weights are then PC1- and PC2-neutral.
+2. **Bond costs:** the cost rule in section 5 uses each leg's modified duration at the
+   formation-end yield, fixed for the half-year (the same durations as the weights). The 4%
+   figures in section 5 are examples.
+3. **End of a half-year:** the target is flat from the second-to-last trading day's close, so
+   with `next_close` fills every position is closed by the half-year's last close and no
+   return spills into the next half-year or period.
+4. **Family matrices:** one column per trial on the union of the family's trading days; a day
+   outside a trial's own half-years counts as cash (excess return 0). A trial's own Sharpe
+   ratio uses only its own trading days.
+5. **Trials that never trade** have zero variance; they cannot beat cash and are left out of
+   SPA/StepM, the effective number of trials and the deflated Sharpe ratio, and the number
+   left out is reported.
+6. **Ledoit-Wolf test:** the standard error on the data uses a Bartlett (Newey-West) kernel
+   with lag 10; on each bootstrap sample it uses the block estimator that matches the circular
+   blocks (Goetze and Kuensch 1996).
+7. **FX screen:** "equal-weighted" is the average of the selected pairs' daily excess returns.
+   The EUR/CHF floor exclusion applies in the screen too. Pairs need the same 756 days of
+   complete data as the short list.
+8. **Windows that reach back:** the 60-day s-score window and the Kalman spread on the first
+   trading days use formation-window data (all before the day in question). The Kalman filter
+   starts from a diffuse prior at the formation start and skips its first 20 days.
+9. **FX dates:** a pair's history starts where USD and both currencies have short rates and
+   ends at the earliest last date of those rates.
+10. **Engine check:** 10% of 73 rounds to 7 trials and 7 twins.
 
 ## Deviations
 None yet.
