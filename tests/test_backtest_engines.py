@@ -80,6 +80,23 @@ def test_round_trip_costs_two_times_the_one_way_cost(engine, fill):
 
 
 @pytest.mark.parametrize("engine", ENGINES)
+def test_per_asset_cost_overrides_the_class_cost(engine):
+    idx = dates(5)
+    m = make_market(pd.DataFrame({"A": 100.0, "B": 100.0}, index=idx))
+    table = pd.DataFrame({"A": [0.5, 0, 0, 0, 0], "B": [0.5, 0, 0, 0, 0]}, index=idx, dtype=float)
+    costs = CostModel(bps={"etf": 10.0, "fx": 0.0}, asset_bps={"B": 30.0})
+    res = run(FromFrame(table), m, cfg("next_close", costs), engine)
+    # buy: 0.5 x 10 bp + 0.5 x 30 bp; selling the same notionals costs the same again
+    assert res.costs.iloc[1] == pytest.approx(X0 * 0.002, rel=1e-12)
+    assert res.costs.sum() == pytest.approx(X0 * 0.004, rel=1e-12)
+
+
+def test_per_asset_cost_must_not_be_negative():
+    with pytest.raises(InvalidParameterError):
+        CostModel(asset_bps={"B": -1.0})
+
+
+@pytest.mark.parametrize("engine", ENGINES)
 @pytest.mark.parametrize("fill", FILLS)
 def test_fx_long_earns_the_foreign_rate_and_short_pays_it(engine, fill):
     idx = dates(40)
