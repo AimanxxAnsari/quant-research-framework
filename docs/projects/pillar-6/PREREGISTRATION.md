@@ -95,8 +95,11 @@ stop-loss, giving 73 twins that are identical except for one extra exit:
 - Stop variable z: the s-score s itself for rule 2; for rules 1 and 3, the spread standardised
   by the formation-window mean and standard deviation, (d_t - m) / sd for the distance rule and
   (s_t - m) / sd of the static spread for the copula rule.
-- A long position (+1) is stopped out at the close on which z >= +4 or later; a short position
-  (-1) when z <= -4. That is twice the distance rule's entry and twice the higher s-score entry.
+- An open position is stopped out at the first close on which abs(z) >= 4 with z on the same
+  side of zero as on the day the position was opened, that is, after the spread has moved
+  further against the trade. (For FX a long spread is opened when z is low, so it stops at
+  z <= -4; for the curve +1 is opened when b is high, so it stops at z >= +4.) That is twice the
+  distance rule's entry and twice the higher s-score entry.
 - After a stop, no new position in the same direction until the rule's own close condition has
   been met once (s back inside 0.5, d crossing m, h(u given v) crossing 0.5), so a stopped trade
   is not reopened the next day.
