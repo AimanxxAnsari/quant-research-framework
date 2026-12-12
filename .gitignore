@@ -29,3 +29,6 @@ wheels/
 
 # Private notes folder, never committed
 /local-brain/
+
+# Claude Code worktrees for parallel sessions (ADR-0090)
+/.claude/worktrees/

@@ -432,3 +432,6 @@ over time, which is why later pillars estimate them on rolling windows and stres
 """
     inject_file(settings.root / "README.md", "PILLAR2", block)
     return block
+
+
+STUDY_NAME = "pillar2"  # `qrf study pillar2` (studies/registry.py)

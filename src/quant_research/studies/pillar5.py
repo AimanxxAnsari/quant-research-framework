@@ -404,3 +404,6 @@ Pillar 4 uses this benchmark in the Deflated Sharpe Ratio.
 """
     inject_file(settings.root / "README.md", "PILLAR5", block)
     return block
+
+
+STUDY_NAME = "pillar5"  # `qrf study pillar5` (studies/registry.py)

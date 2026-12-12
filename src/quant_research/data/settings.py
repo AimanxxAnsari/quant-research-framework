@@ -14,6 +14,8 @@ from pathlib import Path
 import yaml
 from dotenv import load_dotenv
 
+from quant_research.errors import ConfigError
+
 
 def repo_root(start: Path | None = None) -> Path:
     """Nearest parent directory containing pyproject.toml and config/."""
@@ -43,7 +45,14 @@ class Settings:
         return self.data_dir / "warehouse.duckdb"
 
     def instruments(self) -> dict:
-        return yaml.safe_load((self.config_dir / "instruments.yaml").read_text())
+        """``instruments.yaml`` plus every ``instruments.d/*.yaml`` (one file per pillar, so
+        parallel work never edits the same file, ADR-0090), merged section by section."""
+        base = yaml.safe_load((self.config_dir / "instruments.yaml").read_text())
+        extra_dir = self.config_dir / "instruments.d"
+        extras = sorted(extra_dir.glob("*.yaml")) if extra_dir.is_dir() else []
+        return merge_instruments(
+            base, [(f.name, yaml.safe_load(f.read_text()) or {}) for f in extras]
+        )
 
     def sources(self) -> dict:
         return yaml.safe_load((self.config_dir / "sources.yaml").read_text())["sources"]
@@ -63,3 +72,24 @@ def secret(name: str) -> str:
     if not value:
         raise RuntimeError(f"{name} is not set. Add it to .env (see .env.example).")
     return value
+
+
+def merge_instruments(base: dict, extras: list[tuple[str, dict]]) -> dict:
+    """Add each extra file's sections to ``base``. A section that is a mapping gains new
+    entries; an entry or a non-mapping section defined twice is a ConfigError, so two files can
+    never silently override each other."""
+    out = {k: dict(v) if isinstance(v, dict) else v for k, v in base.items()}
+    for fname, extra in extras:
+        if not isinstance(extra, dict):
+            raise ConfigError(f"{fname}: top level must be a mapping of sections")
+        for section, value in extra.items():
+            if section not in out:
+                out[section] = dict(value) if isinstance(value, dict) else value
+                continue
+            if not (isinstance(out[section], dict) and isinstance(value, dict)):
+                raise ConfigError(f"{fname}: section {section!r} is already defined")
+            clash = set(out[section]) & set(value)
+            if clash:
+                raise ConfigError(f"{fname}: {section} entries already defined: {sorted(clash)}")
+            out[section].update(value)
+    return out

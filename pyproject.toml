@@ -73,6 +73,12 @@ module = [
     "quant_research.backtest.*",
     "quant_research.futures.*",
     "quant_research.pairs.*",
+    # reserved for the pillars still to come, so parallel work never edits this list (ADR-0090)
+    "quant_research.trend.*",
+    "quant_research.portfolio.*",
+    "quant_research.vol.*",
+    "quant_research.forecast.*",
+    "quant_research.regimes.*",
 ]
 # The strict flags are listed one by one: `strict = true` inside an override leaks to every
 # module in mypy 2.x.

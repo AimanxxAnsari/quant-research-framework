@@ -1,0 +1,3 @@
+# Git-ignored files copied into each new Claude Code worktree (ADR-0090).
+# Only files that are also git-ignored are copied, so nothing here can be committed.
+.env

@@ -109,3 +109,6 @@ no bid-ask spread and no roll-down.
 """
     inject_file(settings.root / "README.md", "PUBLIC_PRICES", block)
     return block
+
+
+STUDY_NAME = "prices"  # `qrf study prices` (studies/registry.py)
