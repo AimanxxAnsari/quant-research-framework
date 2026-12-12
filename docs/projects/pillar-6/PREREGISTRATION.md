@@ -1,6 +1,6 @@
 # Pre-registration: pairs and relative value on public data
 
-**Status:** draft, 2026-12-11. It becomes binding when it is merged and tagged
+**Status:** draft, 2026-12-11, revised 2026-12-12 (stop-loss comparison added). It becomes binding when it is merged and tagged
 `pillar6-preregistration`, before any real-data statistic of the study exists. Any later
 change is a new, dated section at the end; nothing above it is edited.
 
@@ -88,7 +88,19 @@ needs a later signal. A missing signal closes the position.
 
 **Trials:** FX short list 7 per pair x 6 = 42; FX screen 7 (each rule applied to every
 selected pair, equal-weighted); curve 3 per butterfly x 8 = 24. **73 in total.** Every trial is
-run and reported, whatever its result.
+run and reported, whatever its result. These 73 are the trials searched over in H1 to H4.
+
+**Stop-loss twins (for the comparison in H6 only).** Each of the 73 trials is also run with a
+stop-loss, giving 73 twins that are identical except for one extra exit:
+- Stop variable z: the s-score s itself for rule 2; for rules 1 and 3, the spread standardised
+  by the formation-window mean and standard deviation, (d_t - m) / sd for the distance rule and
+  (s_t - m) / sd of the static spread for the copula rule.
+- A long position (+1) is stopped out at the close on which z >= +4 or later; a short position
+  (-1) when z <= -4. That is twice the distance rule's entry and twice the higher s-score entry.
+- After a stop, no new position in the same direction until the rule's own close condition has
+  been met once (s back inside 0.5, d crossing m, h(u given v) crossing 0.5), so a stopped trade
+  is not reopened the next day.
+The twins are not trials in H1 to H4 and are never used to choose what goes to holdout A.
 
 ## 5. Execution
 - Weights engine, `next_close` fills (FX fills at the next fixing), as in Pillar 4 (ADR-0009).
@@ -101,9 +113,9 @@ run and reported, whatever its result.
 - **Costs, one way:** FX 1 bp of notional (ADR-0009). Treasury indices: 0.5 bp of yield times
   duration for 2 to 10 years and 1 bp of yield for 20 and 30 years (older, less liquid bonds),
   at a 4% yield: 2y 1.0, 3y 1.4, 5y 2.2, 7y 3.0, 10y 4.1, 20y 13.7, 30y 17.4 bp of notional.
-  Swept at 0x, 1x, 2x, 3x.
-- **Engine check:** a random 10% of trials (seed 2026) are re-run on the loop engine; the
-  largest NAV gap is reported.
+  Swept at 0x, 1x, 2x, 3x. The same costs apply to the stop-loss twins.
+- **Engine check:** a random 10% of the 73 trials and, separately, 10% of the twins (seed 2026)
+  are re-run on the loop engine; the largest NAV gap is reported.
 
 ## 6. What is measured
 - **Return** of a trial, per day: excess return over cash (the strategies are market-neutral,
@@ -127,6 +139,7 @@ Three families: curve (24 trials), FX short list (42), FX screen (7).
 | H3 | Is the best trial's Sharpe more than luck? | Deflated Sharpe of the best trial per family; N = effective trials (participation ratio); V[SR] across the family | DSR >= 0.95 |
 | H4 | Does picking the best rule in sample work out of sample? | PBO by CSCV (S = 16) per family | report PBO; above 0.5 means picking the best in sample is worse than a coin flip |
 | H5 | How much do costs matter? | Cost sweep on all trials | share of trials with a positive Sharpe at 0x, 1x, 2x, 3x |
+| H6 | Does a stop-loss help? | Per family, the equal-weighted average of the 73 trials against the same average of their twins: Ledoit and Wolf (2008) test of the Sharpe difference, circular block bootstrap, block length 10 days, 1,000 reps, seed 2026; Holm across the three families. Also, per trial, Sharpe(twin) minus Sharpe(trial), and both arms' maximum drawdown, worst round trip and number of stops | stop-loss changes the Sharpe if Holm-adjusted p < 0.05 (two-sided); report the sign and the per-trial differences either way |
 
 Each formation window already re-estimates everything on past data only, so every trading
 return is out of sample for the fitted parameters; H1 to H4 address the choice of rule and
@@ -134,14 +147,15 @@ settings.
 
 **Holdout A (opened once, after every development result is committed):** in each family, the
 H2 survivors (or, if there are none, the trial with the highest development Sharpe) and the
-equal-weighted average of all trials in the family are run on holdout A. Result: Sharpe with a
-95% confidence interval (Lo 2002). Committed unchanged, whatever it shows, in a commit tagged
+equal-weighted average of all trials in the family are run on holdout A, each next to its
+stop-loss twin. Result: Sharpe with a 95% confidence interval (Lo 2002) for each, and the H6
+test repeated on the two family averages. Committed unchanged, whatever it shows, in a commit tagged
 `pillar6-holdout-a-opened`. Holdout B is frozen in the same commit and opened on or after
 2027-12-01 with the same selections.
 
 ## 8. What will be published
 README section generated from the results (no hand-typed numbers), the full trial table
-(parameters and statistics), charts in light and dark, and this document. Any deviation from
+(parameters and statistics, with each trial's stop-loss twin beside it), charts in light and dark, and this document. Any deviation from
 this plan is listed in a dated "Deviations" section below, with the reason, written before the
 affected step is run.
 
