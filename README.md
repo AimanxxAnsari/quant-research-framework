@@ -769,6 +769,24 @@ Share of samples where AIC picks the true family:
 
 <!-- PILLAR6:END -->
 
+<!-- PILLAR7-SECTION:START -->
+<!-- PILLAR7-SECTION:END -->
+
+<!-- PILLAR9-SECTION:START -->
+<!-- PILLAR9-SECTION:END -->
+
+<!-- PILLAR10-SECTION:START -->
+<!-- PILLAR10-SECTION:END -->
+
+<!-- PILLAR11-SECTION:START -->
+<!-- PILLAR11-SECTION:END -->
+
+<!-- PILLAR12-SECTION:START -->
+<!-- PILLAR12-SECTION:END -->
+
+<!-- PILLAR13-SECTION:START -->
+<!-- PILLAR13-SECTION:END -->
+
 ## Run
 
 ```bash

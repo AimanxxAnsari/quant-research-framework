@@ -200,3 +200,6 @@ inventory surprise causes; positions are weekly snapshots; holiday delays are no
 """
     inject_file(settings.root / "README.md", "POSITIONING", block)
     return block
+
+
+STUDY_NAME = "positioning"  # `qrf study positioning` (studies/registry.py)

@@ -230,3 +230,6 @@ volatilities and mean reversion, as Schwartz and Smith found on real crude oil.
 """
     inject_file(settings.root / "README.md", "FUTURES", block)
     return block
+
+
+STUDY_NAME = "futures"  # `qrf study futures` (studies/registry.py)

@@ -77,15 +77,6 @@ def cmd_monitor(args, settings) -> int:
 
 
 def cmd_study(args, settings) -> int:
-    from quant_research.studies import (
-        futures_lab,
-        pillar2,
-        pillar5,
-        pillar6_tests,
-        positioning_study,
-        public_prices,
-    )
-
     if args.name == "pillar4":
         from quant_research.studies import pillar4, pillar4_report
 
@@ -98,10 +89,9 @@ def cmd_study(args, settings) -> int:
             pillar4.run_development(settings, recompute=not args.reuse)
             pillar4_report.run(settings)
     else:
-        runners = {"pillar2": pillar2.run, "pillar5": pillar5.run, "prices": public_prices.run,
-                   "futures": futures_lab.run, "positioning": positioning_study.run,
-                   "pillar6": pillar6_tests.run}  # fmt: skip
-        runners[args.name](settings)
+        from quant_research.studies.registry import runner
+
+        runner(args.name)(settings)
     print(f"{args.name}: results written to README.md and reports/{args.name}/")
     return 0
 
@@ -127,10 +117,10 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("monitor").set_defaults(func=cmd_monitor)
     sub.add_parser("app", help="open the engine lab and study explorer").set_defaults(func=cmd_app)
     st = sub.add_parser("study")
-    st.add_argument(
-        "name",
-        choices=["futures", "pillar2", "pillar4", "pillar5", "pillar6", "positioning", "prices"],
-    )
+    from quant_research.studies.registry import discover
+
+    # pillar4 has its own flags; every other study declares STUDY_NAME in its module
+    st.add_argument("name", choices=sorted({"pillar4", *discover()}))
     st.add_argument("--reuse", action="store_true", help="pillar4: reuse cached trial returns")
     st.add_argument(
         "--open-holdout", action="store_true", help="pillar4: open the sealed holdout (once only)"

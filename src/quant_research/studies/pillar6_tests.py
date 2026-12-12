@@ -263,3 +263,6 @@ def run(settings: Settings) -> str:
     block += pillar6_copula.block(out)
     inject_file(settings.root / "README.md", "PILLAR6", block)
     return block
+
+
+STUDY_NAME = "pillar6"  # `qrf study pillar6` (studies/registry.py)
