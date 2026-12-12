@@ -9,12 +9,13 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
+from typing import Literal
 
 import numpy as np
 
 from quant_research.errors import InvalidParameterError
 from quant_research.vol.base import FloatArray
-from quant_research.vol.garch import E_ABS_Z, GarchKind
+from quant_research.vol.garch import E_ABS_Z, LOG_SCALE2, SCALE, FittedGarch, Garch, GarchKind
 
 
 @dataclass(frozen=True)
@@ -91,3 +92,17 @@ def simulate_garch(
             s2[t] = spec.omega + a * r[t - 1] ** 2 + spec.beta * s2[t - 1]
             r[t] = math.sqrt(s2[t]) * z[t]
     return r[burn:], s2[burn:]
+
+
+def oracle(spec: GarchSpec) -> FittedGarch:
+    """A fitted model holding the true parameters: forecasts are the true conditional
+    expectations, once the filter's start-up value has washed out (a few hundred days)."""
+    if spec.kind == "egarch":
+        omega = spec.omega + (1.0 - spec.beta) * LOG_SCALE2
+    else:
+        omega = spec.omega * SCALE**2
+    raw = [omega, spec.alpha] + ([spec.gamma] if spec.kind != "garch" else []) + [spec.beta]
+    if spec.nu is not None:
+        raw.append(spec.nu)
+    dist: Literal["normal", "t"] = "normal" if spec.nu is None else "t"
+    return FittedGarch(Garch(spec.kind, dist), np.array(raw), float("nan"), 0)
