@@ -15,6 +15,7 @@ first checked on simulated markets where the answer is known.
 | `hedge.py`, `ou.py`, `rules.py` | Rolling OLS and Kalman hedge ratios (noise by MLE); OU fit with Kendall correction and rolling s-score; s-score entry and exit rule | 6.4 |
 | `pca.py` | Correlation PCA eigenportfolios and s-scores (Avellaneda and Lee); curve PCA on yield changes, residual curve, PC1/PC2-neutral butterfly weights | 6.5a |
 | `copula.py` | Five copula families (density, h-function, tau, sampler), pseudo-MLE fit with AIC choice, ECDF marginals, Liew-Wu conditional-probability rule | 6.5b |
+| `rules.py` (distance, stop), `curve.py`, `sharpe_diff.py`, `halfyear.py` | Distance rule and stop-loss layer; par-bond duration, butterfly bond weights and Treasury costs; Ledoit-Wolf Sharpe-difference test; each trial's signals for one asset and one half-year | 6.7 |
 
 ## Simulated markets (`simulate.py`)
 
@@ -142,6 +143,28 @@ Findings (`qrf study pillar6`):
 Finding (`qrf study pillar6`): AIC picks the true family 89% of the time with 250 days and
 98% with 1,000 days (Gaussian is hardest); the median tau error is 0.029 and 0.012. On real
 data AIC says which family fits best, not which is true.
+
+## Real-data study (`studies/pillar6_real*.py`, step 6.7)
+Runs exactly what `docs/projects/pillar-6/PREREGISTRATION.md` registers.
+
+- **Shape.** For each asset (8 butterflies, 6 short-list pairs, the 36-pair screen) and each
+  half-year, `pairs.halfyear` fits everything on the 756 days before it and returns positions
+  for every rule, with and without the stop. Each half-year then runs through the weights
+  engine on its own market slice, at cost multiples 0 to 3.
+- **Why one backtest per half-year.** Treasury costs depend on duration at the formation-end
+  yield, so they change every half-year. Running each half-year alone keeps the cost model
+  simple (fixed per run) and makes every half-year start and end flat by construction.
+- **Per-asset costs.** `CostModel.asset_bps` overrides the class cost for named assets; both
+  engines pass asset names, and a test checks they agree. Rejected: a time-varying cost model
+  in the engines, which would touch every Pillar 4 code path for one study.
+- **Stop-loss layer.** `with_stop` sits on top of any rule's positions instead of changing
+  each rule, so the twin differs from its trial only by going flat. It works in spread terms,
+  so a long spread stops at z <= -stop whatever the rule.
+- **Screen returns.** The equal-weighted screen arm is the average of the selected pairs'
+  daily excess returns, which avoids a nine-currency market whose rates would have to cover
+  every currency at once.
+- **Guard.** `qrf study pillar6-real` refuses to run until the `pillar6-preregistration` tag
+  exists. `tests/test_pillar6_real_pipeline.py` runs the whole pipeline on simulated markets.
 
 ## Edge cases
 - A half-life of infinity means no mean reversion ($\phi = 1$), which is how a break is written.
