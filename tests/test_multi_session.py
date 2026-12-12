@@ -10,7 +10,7 @@ from quant_research.data.settings import load_settings, merge_instruments
 from quant_research.errors import ConfigError
 from quant_research.studies import registry
 
-EXPECTED = {"futures", "pillar2", "pillar5", "pillar6", "positioning", "prices"}
+EXPECTED = {"futures", "pillar2", "pillar5", "pillar6", "pillar6-real", "positioning", "prices"}
 
 
 def test_every_existing_study_is_discovered() -> None:

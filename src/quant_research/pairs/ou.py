@@ -57,19 +57,27 @@ def fit_ou(spread: npt.ArrayLike, bias_correct: bool = False) -> OUFit:
     return OUFit(phi, float("nan"), sigma, float("inf"), float("inf"))
 
 
-def rolling_s_score(spread: npt.ArrayLike, window: int, bias_correct: bool = False) -> FloatArray:
+def rolling_s_score(
+    spread: npt.ArrayLike,
+    window: int,
+    bias_correct: bool = False,
+    max_half_life: float = math.inf,
+) -> FloatArray:
     """s-score of day t from an OU fit on days t - window + 1 .. t (the score can use today's
-    spread; the position it triggers applies from the next day). NaN before a full window and
-    where the fit shows no mean reversion."""
+    spread; the position it triggers applies from the next day). NaN before a full window,
+    where the fit shows no mean reversion, and where the fitted half-life (days) is above
+    ``max_half_life`` (Avellaneda and Lee drop names that revert too slowly)."""
     x = _check_levels(spread, "spread")
     if not 30 <= window <= len(x):
         raise InvalidParameterError(f"window must be in [30, {len(x)}]")
+    if not max_half_life > 0:
+        raise InvalidParameterError("max_half_life must be positive")
     out = np.full(len(x), np.nan)
     for t in range(window - 1, len(x)):
         seg = x[t - window + 1 : t + 1]
-        if np.ptp(seg) == 0:
+        if not np.isfinite(seg).all() or np.ptp(seg) == 0:
             continue
         f = fit_ou(seg, bias_correct)
-        if math.isfinite(f.sigma_eq) and f.sigma_eq > 0:
+        if math.isfinite(f.sigma_eq) and f.sigma_eq > 0 and f.half_life <= max_half_life:
             out[t] = (x[t] - f.mean) / f.sigma_eq
     return out
