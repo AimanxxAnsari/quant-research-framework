@@ -203,3 +203,11 @@ themselves near the boundary.
 
 **Rejected:** making the boundary rule the confirmatory method (it would change the plan after
 the forecasts exist, even though no result had been seen).
+
+### 2026-12-13: days at the leverage cap above 5% (reported, no change)
+Section 5 says a series with more than 5% of days at the 4x leverage cap is listed here. This
+happens on the UST 2Y only, and only for models outside the confirmatory tests (1x costs):
+EGARCH-N 9.2%, EGARCH-t 9.0%, EWMA 11.9%, 21-day mean 13.6%, and the exploratory
+Harvey-style EWMA 11.1%. GARCH-t, the model fixed for H4 and H5, is at the cap on no day of
+any series. Nothing is changed; the README table reports the share of days at the cap for
+every series.
