@@ -50,12 +50,13 @@ real-data statistic is computed before the Pillar 7 pre-registration is merged a
 | `bonds.py` | Yield interpolation, par-bond duration, carry and roll-down |
 | `fama.py` | The forward-premium regression with Newey-West errors and a test of beta = 1 |
 | `simulate.py` | Markets with a known carry premium, known trend persistence and a known curve |
-| `strategies.py` | The portfolios as backtest strategies (`CarryPortfolio`, `BondCarryPortfolio`); decision dates fixed from the full calendar so the look-ahead check sees the same month ends; the yield curve is cut at the market's last date so the check covers it too |
+| `strategies.py` | The portfolios as backtest strategies (`CarryPortfolio`, `BondCarryPortfolio`, `MomentumPortfolio`, `TrendPortfolio`) and the daily excess-return index; decision dates fixed from the full calendar so the look-ahead check sees the same month ends; the yield curve is cut at the market's last date so the check covers it too |
 | `evaluate.py` | Monthly excess returns between decision fills; the pre-registered Newey-West mean test and lag rule |
 
 Studies:
 - `studies/pillar7_fx.py` (`qrf study pillar7-fx`: H1 and H2);
 - `studies/pillar7_bonds.py` (`qrf study pillar7-bonds`: H3);
+- `studies/pillar7_momentum.py` (`qrf study pillar7-momentum`: H4a and H4b);
 - `studies/pillar7_common.py` (pre-registered dates, monthly returns between fills, cost and
   sub-period variants);
 - `studies/pillar7_report.py` (the README section and charts, from the saved results only).

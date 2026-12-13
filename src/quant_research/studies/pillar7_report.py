@@ -88,6 +88,10 @@ def _fama_figure(fama: pd.DataFrame, t: Theme) -> plt.Figure:
     return fig
 
 
+def _p(p: float) -> str:
+    return "below 0.0001" if p < 1e-4 else f"{p:.4f}"
+
+
 def _pct(v: float, digits: int = 1) -> str:
     return f"{100 * v:.{digits}f}%"
 
@@ -326,4 +330,149 @@ def section(out: Path) -> str:
         parts.append(fx_block(out))
     if (out / "bond_carry.csv").exists():
         parts.append(bonds_block(out))
+    if (out / "momentum.csv").exists():
+        parts.append(momentum_block(out))
     return "\n\n".join(parts)
+
+
+MOMENTUM_LABELS = {
+    "xs_top_bottom": "Currency momentum (headline)",
+    "xs_rank": "Currency momentum, rank weights",
+    "xs_no_skip": "Currency momentum, no skip",
+    "trend_all": "Trend, 16 series (headline)",
+    "trend_fx": "Trend, currencies only",
+    "trend_bonds": "Trend, Treasury indices only",
+    "trend_always_long": "Same sizes, always long (exploratory)",
+}
+
+
+def _lines_figure(series: pd.DataFrame, cols: list[str], heading: str, sub: str,
+                  t: Theme) -> plt.Figure:  # fmt: skip
+    """Growth of 1 on a log scale, one line per column, end labels kept apart."""
+    fig, ax = plt.subplots(figsize=(8.2, 4.2))
+    ends: list[tuple[str, pd.Timestamp, float]] = []
+    for i, col in enumerate(cols):
+        x = series[col].dropna()
+        wealth = (1.0 + x).cumprod()
+        ax.plot(wealth.index, wealth.to_numpy(), color=t.series[i], lw=1.8 if i == 0 else 1.2)
+        ends.append((col, wealth.index[-1], float(wealth.iloc[-1])))
+    ax.set_yscale("log")
+    ends.sort(key=lambda e: -e[2])
+    lo, hi = ax.get_ylim()
+    step = (hi / lo) ** 0.045  # labels at least 4.5% of the log axis apart
+    placed: list[float] = []
+    for col, when, level in ends:
+        y = level if not placed else min(level, placed[-1] / step)
+        placed.append(y)
+        end_label(ax, when, y, MOMENTUM_LABELS[col], t)
+    ax.set_ylim(min(lo, placed[-1] / step), hi)
+    lo, hi = ax.get_ylim()
+    ticks = [0.5, 0.75, 1, 1.5, 2, 3, 4, 6, 8] if hi < 10 else [0.25, 0.5, 1, 2, 4, 8, 16,
+                                                               32, 64, 128, 256]  # fmt: skip
+    ax.set_yticks([v for v in ticks if lo <= v <= hi])
+    ax.yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v:g}"))
+    ax.yaxis.set_minor_locator(matplotlib.ticker.NullLocator())
+    ref_line(ax, y=1.0, t=t, color=t.baseline)
+    ax.set_ylabel("Growth of 1 (log scale)")
+    valid = series[cols].dropna(how="all").index
+    first, last = pd.Timestamp(valid[0]), pd.Timestamp(valid[-1])
+    ax.set_xlim(matplotlib.dates.date2num(first),
+                matplotlib.dates.date2num(last + pd.DateOffset(years=12)))  # fmt: skip
+    years = [pd.Timestamp(f"{y}-01-01")
+             for y in range((first.year + 4) // 5 * 5, last.year // 5 * 5 + 1, 5)]  # fmt: skip
+    ax.set_xticks(matplotlib.dates.date2num(years))
+    ax.xaxis.set_major_formatter(matplotlib.dates.DateFormatter("%Y"))
+    chart_title(ax, heading, sub, t)
+    return fig
+
+
+def _momentum_text(mom: pd.DataFrame, meta: dict[str, object]) -> str:
+    def line(row: str, label: str) -> str:
+        p = cell(mom, row, "p")
+        verdict = "below" if p < ALPHA else "not below"
+        return (
+            f"{label} earned {_pct(cell(mom, row, 'mean_ann'))} a year after costs, with "
+            f"volatility {_pct(cell(mom, row, 'vol_ann'))} and a Sharpe ratio of "
+            f"{cell(mom, row, 'sharpe'):.2f}, over {int(cell(mom, row, 'months'))} months from "
+            f"{int(cell(mom, row, 'first'))} to {int(cell(mom, row, 'last'))}. The Newey-West "
+            f"t-statistic is {cell(mom, row, 't'):.2f}; the unadjusted p-value, {_p(p)}, is "
+            f"{verdict} 0.05."
+        )
+
+    capped, held = int(str(meta["trend_capped_decisions"])), int(str(meta["trend_decisions_held"]))
+    return (
+        f"**H4a, cross-sectional currency momentum.** "
+        f"{line('xs_top_bottom x1', 'The portfolio')} Without the skip month it earned "
+        f"{_pct(cell(mom, 'xs_no_skip x1', 'mean_ann'))} a year.\n\n"
+        f"**H4b, volatility-scaled trend** (partly a replication: Pillar 4 already ran "
+        f"single-asset trend rules on most of these series, against buy-and-hold). "
+        f"{line('trend_all x1', 'The portfolio')} "
+        f"Currencies alone earned {_pct(cell(mom, 'trend_fx x1', 'mean_ann'))} a year (Sharpe "
+        f"{cell(mom, 'trend_fx x1', 'sharpe'):.2f}); Treasury indices alone "
+        f"{_pct(cell(mom, 'trend_bonds x1', 'mean_ann'))} (Sharpe "
+        f"{cell(mom, 'trend_bonds x1', 'sharpe'):.2f}). Data through {meta['data_through']}."
+        f"\n\nThree facts shape this result. First, the leverage cap of 4 scaled the portfolio "
+        f"down at {capped} of {held} decisions: without it the median gross weight would have "
+        f"been {float(str(meta['trend_uncapped_gross_median'])):.1f}, so in practice the "
+        f"portfolio runs at a gross weight of 4. Second, low-volatility Treasury indices get "
+        f"the largest weights: on average {_pct(float(str(meta['trend_bond_share_of_gross'])), 0)} "
+        f"of the gross weight sat in them. Third, the return came mostly before 2010: "
+        f"{_pct(float(str(meta['trend_return_to_2009'])))} a year to 2009 and "
+        f"{_pct(float(str(meta['trend_return_from_2010'])))} from 2010. The rule and the cap "
+        f"were fixed in advance and are reported as run.\n\n"
+        f"*Exploratory, not pre-registered.* A trend rule can earn an asset's own premium "
+        f"just by being long most of the time. Holding the same position sizes always long "
+        f"earned {_pct(cell(mom, 'trend_always_long x1', 'mean_ann'))} a year (Sharpe "
+        f"{cell(mom, 'trend_always_long x1', 'sharpe'):.2f}), against "
+        f"{_pct(cell(mom, 'trend_all x1', 'mean_ann'))} for the trend rule. The difference is "
+        f"what the timing added, before any allowance for having looked at it."
+    )
+
+
+def momentum_block(out: Path) -> str:
+    """README markdown for the momentum results (H4a, H4b)."""
+    mom = pd.read_csv(out / "momentum.csv", index_col=0)
+    series = pd.read_csv(out / "momentum_monthly.csv", index_col=0, parse_dates=True)
+    meta = json.loads((out / "momentum_meta.json").read_text(encoding="utf-8"))
+    fig_dir = out / "figures"
+    xs_cols = ["xs_top_bottom", "xs_rank", "xs_no_skip"]
+    tr_cols = ["trend_all", "trend_fx", "trend_bonds", "trend_always_long"]
+    save_light_dark(lambda t: _lines_figure(
+        series, xs_cols, "Cross-sectional currency momentum",
+        "Excess return over USD cash after 1 bp costs, monthly rebalancing", t),
+        fig_dir / "fx_momentum_growth.png")  # fmt: skip
+    save_light_dark(lambda t: _lines_figure(
+        series, tr_cols, "Volatility-scaled trend", "40% volatility per asset over N, "
+        "gross leverage capped at 4, after costs", t),
+        fig_dir / "trend_growth.png")  # fmt: skip
+    rows = [f"{c} x1" for c in (*xs_cols, *tr_cols)]
+    table = mom.loc[rows, ["mean_ann", "vol_ann", "sharpe", "max_drawdown", "t", "p"]]
+    table.index = [MOMENTUM_LABELS[c] for c in (*xs_cols, *tr_cols)]
+    table.columns = ["Return a year", "Volatility", "Sharpe", "Worst drawdown", "t (NW)", "p"]
+    pct = "{:.1%}"
+    fmt = {"Return a year": pct, "Volatility": pct, "Worst drawdown": pct, "Sharpe": "{:.2f}",
+           "t (NW)": "{:.2f}", "p": "{:.4f}"}  # fmt: skip
+    return "\n\n".join(
+        [
+            "### Momentum",
+            "Cross-sectional momentum ranks the nine currencies on their excess return from "
+            "twelve month ends ago to one month end ago and holds the top three against the "
+            "bottom three. The trend portfolio (Moskowitz, Ooi and Pedersen 2012) holds each of up "
+            "to sixteen series long or short by the sign of its 12-month excess return, with "
+            "weight\n\n"
+            "$$w_{i,t} = \\operatorname{sign}(r_{i,t-12:t})\\,"
+            "\\frac{0.40}{N_t\\,\\hat\\sigma_{i,t}},$$"
+            "\n\nwhere $\\hat\\sigma$ is an exponentially weighted volatility of daily excess "
+            "returns (centre of mass 60 days).",
+            _momentum_text(mom, meta),
+            picture_md(
+                "reports/pillar7/figures/fx_momentum_growth.png",
+                "Cumulative excess return of currency momentum portfolios",
+            ),  # fmt: skip
+            picture_md(
+                "reports/pillar7/figures/trend_growth.png",
+                "Cumulative excess return of volatility-scaled trend portfolios",
+            ),  # fmt: skip
+            md_table(table, fmt),
+        ]
+    )
