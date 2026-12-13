@@ -187,4 +187,25 @@ tables of every headline and "reported alongside" number, and this document. Any
 listed below in a dated section, with the reason.
 
 ## Deviations
-None yet.
+
+### 2026-12-13: clarifications made before H1 or H2 was run
+These settle details the plan above left open. They were written after the tag and before any
+H1 or H2 statistic was computed. Before writing them, only each series' first and last dates
+had been looked at, and the code had been run on simulated data only.
+
+1. **Pooled Fama regression (H2).** Each currency gets its own intercept (currency fixed
+   effects), so the slope comes from movements over time, as in Fama's per-currency
+   regressions. Driscoll-Kraay errors use the Bartlett kernel with the section 4 lag rule
+   applied to the number of months, and no small-sample correction. A currency-month enters
+   when the currency has a fixing at both decisions and a known rate at the first.
+2. **End of the full history.** The OECD monthly rates of all seven currencies that use them
+   stop on 2026-10-01, the same day. After that only three currencies have a rate, fewer than
+   the six H1 needs, so the FX market ends on 2026-10-01. The last complete month runs from
+   the August 2026 decision's fill to the September decision's fill. Data through 2026-10-01.
+3. **Start of the full history.** A currency starts on the first date it has both a fixing and
+   a short rate. With the one-month lag on monthly rates, H1 has six eligible currencies from
+   the August 1985 decision (JPY's rate starts in July 1985).
+4. **Calendar.** The nine fixings share one calendar (the union of their dates). A fixing
+   missing on a date others have is carried forward for at most 5 days.
+5. **Momentum lookback (H4a), for step 5.** "Decision t-12 to decision t-1" is applied as
+   written: the log excess-return index at decision t-1 minus its value at decision t-12.
