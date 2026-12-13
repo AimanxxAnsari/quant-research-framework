@@ -43,6 +43,14 @@ expected and will be reported as plainly as a positive one.
 | EUR | same | 1999-01-04 | euro launch (first day in the series) |
 | UST 2Y, 3Y, 5Y, 7Y, 10Y, 20Y, 30Y | par-bond total-return indices from constant-maturity yields (ADR-0017) | first day of each series (1962 to 1993) | none needed |
 
+Float dates checked against primary sources: Reserve Bank of Australia (AUD), Reserve Bank
+of New Zealand (NZD), Sveriges Riksbank (SEK), IMF (NOK, ECU peg from October 1990 to
+10 December 1992), and the New York Fed's 1973 review (markets reopened on 19 March 1973
+after the closure that ended Bretton Woods). Known events kept in the sample: sterling in
+the ERM (1990 to 1992, pegged to the mark but floating against the dollar) and the end of
+the Swiss franc's euro floor on 15 January 2015, an extreme one-day move that will dominate
+MSE for CHF. Neither is removed.
+
 - **Returns:** daily log returns of the series as stored. No forward filling. A missing day
   makes the next return span the gap. Zero returns (unchanged fixings) are kept.
 - **Data through:** the last date in the warehouse when the study is run, stated in the
@@ -81,17 +89,29 @@ secondary check; if they disagree with QLIKE, both are shown and QLIKE decides.
 - **Position:** for each series and each of the nine models, hold a long position with
   weight $w_t = \min(4, \sigma^* / \hat\sigma_{t+1})$ set at the close of day t and earned on
   day t+1. Here $\hat\sigma_{t+1} = \sqrt{252\, \hat V_{t,1}}$ is the model's annualised
-  1-day forecast, and $\sigma^*$ is the annualised volatility of that series over its first
-  1,000 returns (the first training sample, before any evaluation day). So the average
-  leverage stays near one and each series keeps its own scale. 4 is the framework's leverage
-  limit (`config/backtest.yaml`).
+  1-day forecast, and $\sigma^*$ is a constant per series: its annualised volatility over its
+  first 1,000 returns (the first training sample, before any evaluation day). 4 is the
+  framework's leverage limit (`config/backtest.yaml`).
+- **Why the level of $\sigma^*$ barely matters:** Sharpe ratio, skewness and volatility of
+  volatility do not change when a return series is multiplied by a constant, so $\sigma^*$
+  only enters through the leverage cap. Average leverage can be well away from one (calm
+  1960s bond years give a low $\sigma^*$), so the share of days at the cap is reported; above
+  5% for a series, it is listed as a deviation.
 - **Benchmark:** buy and hold, weight 1 every day.
-- **Costs:** one way on $|w_t - w_{t-1}|$ each day: FX 1 bp (ADR-0009), Treasuries 2 bp (the
-  ETF rate, as a bond index has no cost of its own in the config). Swept at 0x, 1x, 2x and 3x.
-  The benchmark pays nothing after its entry.
+- **Costs:** one way on $|w_t - w_{t-1}|$ each day. FX: 1 bp of notional (ADR-0009).
+  Treasuries: bid-ask spreads are quoted in yield, so the cost is 0.25 bp of yield times the
+  index's modified duration that day. For a par bond with semiannual coupons, yield $y$
+  (decimal) and maturity $T$ years, that duration is $D = \big(1 - (1 + y/2)^{-2T}\big)/y$,
+  which gives roughly 0.5 bp of notional for the 2Y, 2 bp for the 10Y and 4 bp for the 30Y
+  at typical yields. The 0.25 bp is an assumption, not a measurement. All costs are swept at
+  0x, 1x, 2x and 3x. The benchmark pays nothing after its entry.
 - **Measured per series and model:** net Sharpe ratio (excess returns, annualised), annualised
   volatility, volatility of volatility (standard deviation over mean of the 63-day rolling
-  volatility), maximum drawdown, skewness, worst 1% daily return, average daily turnover.
+  volatility), skewness, average daily turnover, average leverage and share of days at the cap.
+  Maximum drawdown and the worst 1% daily return depend on leverage, so they are compared
+  after scaling the targeted and buy-and-hold return series to the same full-sample
+  volatility. That scaling is for reporting only and never feeds a trading decision.
+- **Cost drag** of daily rebalancing is read directly from the 0x to 3x sweep.
 
 | ID | Question | Method | Decision rule |
 |---|---|---|---|
@@ -111,8 +131,9 @@ models are reported in the same table without a test.
 - Results split by decade, and before and after 2008.
 - Rank correlation, across models, between 1-day QLIKE and net vol-targeting Sharpe: does a
   better forecast pay?
-- Vol targeting with 22-day forecasts and monthly rebalancing (the Harvey et al. design), to
-  see how much daily rebalancing costs.
+- A replication of the Harvey et al. (2018) design: daily rebalancing on an EWMA volatility
+  with a 20-day half-life, to set our numbers beside the published ones. (Our EWMA baseline
+  uses lambda 0.94, a half-life of about 11 days.)
 
 ## 7. What will be published
 A README section generated from the results (no hand-typed numbers), per-series tables of
