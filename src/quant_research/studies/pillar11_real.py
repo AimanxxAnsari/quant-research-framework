@@ -84,8 +84,9 @@ def run(settings: Settings) -> str:
     guard(settings)
     manifest = run_manifest(settings, {"study": "pillar11-real", "tag": TAG})
     results = collect()
-    results["dm"] = with_holm(results["dm"])
-    results["vt_tests"] = vt_holm(results["vt_tests"])
+    for prefix in ("", "sens_"):
+        results[f"{prefix}dm"] = with_holm(results[f"{prefix}dm"])
+        results[f"{prefix}vt_tests"] = vt_holm(results[f"{prefix}vt_tests"])
     folder = report_dir(settings)
     save(results, folder, manifest)
     from quant_research.studies import pillar11

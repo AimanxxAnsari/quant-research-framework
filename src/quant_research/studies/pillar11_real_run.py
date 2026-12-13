@@ -46,7 +46,13 @@ log = logging.getLogger(__name__)
 
 BENCH = "GARCH-N"  # H1 and H2 benchmark
 TARGET_MODEL = "GARCH-t"  # fixed in advance for H4 and H5
-WINDOWS = {"expanding": None, "rolling10y": d.ROLLING_WINDOW}
+# name -> (estimation window, accept boundary fits); the third is the sensitivity run of the
+# 2026-12-13 deviation, never confirmatory
+WINDOWS: dict[str, tuple[int | None, bool]] = {
+    "expanding": (None, False),
+    "rolling10y": (d.ROLLING_WINDOW, False),
+    "expanding_boundary": (None, True),
+}
 HARVEY_LAMBDA = 0.5 ** (1 / 20)  # EWMA with a 20-day half-life
 DECADE_SPLIT = pd.Timestamp("2008-01-01")
 
@@ -55,12 +61,14 @@ def cache_dir(settings: Settings) -> Path:
     return settings.data_dir / "studies" / "pillar11" / "forecasts"
 
 
-def _forecast_all(r: pd.Series, window: int | None) -> tuple[pd.DataFrame, dict[str, int]]:
+def _forecast_all(
+    r: pd.Series, window: int | None, accept_boundary: bool = False
+) -> tuple[pd.DataFrame, dict[str, int]]:
     """Forecasts of all nine models; the dict holds failed refits per model and, under
     ``"__refits__"``, the number of refits each model had."""
     spec = RollingSpec(d.HORIZONS, d.MIN_TRAIN, d.REFIT_EVERY, window)
     frames, failed = {}, {}
-    for model in core_models(d.HORIZONS):
+    for model in core_models(d.HORIZONS, accept_boundary):
         out = rolling_forecasts(model, r, spec)
         frames[model.name] = out.variance
         failed[model.name] = out.failed_refits
@@ -82,7 +90,7 @@ def forecasts(
             pairs = cast(list[tuple[str, str]], f.columns.tolist())
             f.columns = pd.MultiIndex.from_tuples([(m, int(h)) for m, h in pairs])
             return f, {k: int(v) for k, v in info["failed"].items()}
-    f, failed = _forecast_all(r, WINDOWS[window])
+    f, failed = _forecast_all(r, *WINDOWS[window])
     out = f.copy()
     # parquet wants string column labels; horizons are turned back into ints on reading
     labels = cast(list[tuple[str, int]], f.columns.tolist())
@@ -245,9 +253,15 @@ def series_job(label: str) -> dict[str, pd.DataFrame]:
     out["rolling10y"] = rolling_window_losses(label, froll, r)
     out.update(targeting(settings, label, fexp, r))
     out["rank_link"] = rank_link(out["mean_loss"], out["vt_metrics"], label)
+    fsens, failed_sens = forecasts(settings, label, r, "expanding_boundary", through)
+    sens = evaluate(label, fsens, r)
+    sens.update(targeting(settings, label, fsens, r))
+    for key in ("mcs", "dm", "mean_loss", "vt_tests", "vt_metrics"):
+        out[f"sens_{key}"] = sens[key]
     out["failed_refits"] = pd.DataFrame(
         [{"series": label, "window": w, "model": m, "failed": n, "refits": fl["__refits__"]}
-         for w, fl in (("expanding", failed), ("rolling10y", failed_roll))
+         for w, fl in (("expanding", failed), ("rolling10y", failed_roll),
+                       ("expanding_boundary", failed_sens))
          for m, n in fl.items() if m != "__refits__"]
     )  # fmt: skip
     return out
