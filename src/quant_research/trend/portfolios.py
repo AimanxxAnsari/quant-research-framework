@@ -51,3 +51,21 @@ def equal_weights(signal: pd.DataFrame) -> pd.DataFrame:
     live = signal.notna()
     n = live.sum(axis=1).replace(0, np.nan)
     return live.div(n, axis=0).fillna(0.0)
+
+
+def top_bottom_weights(signal: pd.DataFrame, k: int, min_assets: int) -> pd.DataFrame:
+    """Long the ``k`` highest signals at +1/k and short the ``k`` lowest at -1/k (zero net,
+    gross 2), on dates with at least ``min_assets`` signals; other dates are flat. This is the
+    pre-registered Pillar 7 rule: with 6 to 9 currencies each leg always holds 3, where
+    ``tercile_weights`` would hold only 2 with 6 to 8. Ties are broken by column order."""
+    if k < 1 or min_assets < 2 * k:
+        raise InvalidParameterError(f"need k >= 1 and min_assets >= 2k, got k={k}, {min_assets}")
+    out = pd.DataFrame(0.0, index=signal.index, columns=signal.columns)
+    for date, row in signal.iterrows():
+        live = row.dropna()
+        if len(live) < min_assets:
+            continue
+        order = live.sort_values(kind="stable")
+        out.loc[date, order.index[-k:]] = 1.0 / k
+        out.loc[date, order.index[:k]] = -1.0 / k
+    return out

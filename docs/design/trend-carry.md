@@ -50,6 +50,11 @@ real-data statistic is computed before the Pillar 7 pre-registration is merged a
 | `bonds.py` | Yield interpolation, par-bond duration, carry and roll-down |
 | `fama.py` | The forward-premium regression with Newey-West errors and a test of beta = 1 |
 | `simulate.py` | Markets with a known carry premium, known trend persistence and a known curve |
+| `strategies.py` | The portfolios as backtest strategies; decision dates fixed from the full calendar so the look-ahead check sees the same month ends |
+| `evaluate.py` | Monthly excess returns between decision fills; the pre-registered Newey-West mean test and lag rule |
+
+Studies: `studies/pillar7_fx.py` (`qrf study pillar7-fx`: H1 and H2) and
+`studies/pillar7_report.py` (README section and charts from the saved results only).
 
 ## Definitions
 - **Currency excess return** over a month, holding one unit of foreign currency funded in USD:
@@ -60,6 +65,11 @@ real-data statistic is computed before the Pillar 7 pre-registration is merged a
   has failed since 2008 (Du, Tepper and Verdelhan 2018), and every result says so.
 - **Fama regression:** $\Delta q_{t+1} = a + b\,fp_t + e_{t+1}$. Uncovered interest parity
   means $b = 1$; the forward-premium puzzle is $b < 1$, often $b < 0$.
+- **Pooled Fama regression** (`fama.pooled_fama`): currency fixed effects, and Driscoll-Kraay
+  errors. With $\tilde x, \tilde y$ demeaned within currency, $\hat b = \sum \tilde x \tilde y /
+  \sum \tilde x^2$, and with $h_t = \sum_i \tilde x_{it} \hat e_{it}$,
+  $\widehat{\operatorname{Var}}(\hat b) = \big(\sum_{|l| \le L} (1 - \tfrac{|l|}{L+1}) \sum_t h_t h_{t-l}\big) / (\sum \tilde x^2)^2$.
+  On one currency this equals statsmodels' Newey-West exactly (tested).
 - **Terciles:** with $n$ currencies priced at a decision, $k = \lfloor n/3 \rfloor$. The top $k$
   by signal get $+1/k$ and the bottom $k$ get $-1/k$. Zero net USD exposure, gross 2.
 - **Rank weights:** $w_i \propto \text{rank}_i - \overline{\text{rank}}$, scaled so the longs

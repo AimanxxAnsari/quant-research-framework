@@ -1,0 +1,8 @@
+{
+  "data_through": "2026-10-01",
+  "first_date": "1971-01-04",
+  "config": {
+    "fill": "next_open",
+    "fx_bps": 1.0
+  }
+}
