@@ -206,3 +206,18 @@ on the few days the H.10 release has one currency but not the other (AUD/NZD 9 d
 pairs can trade). A pair's calendar is now the days on which both currencies have a fixing,
 which is what section 2's "complete data for every leg" already requires. No rule, setting,
 period or test changes.
+
+### 2026-12-13, after the first development run: family matrices
+The development results committed in `e95a811` were produced by the registered code, but that
+code broke section 9, item 4: each family's daily matrix ran over the trading days of all three
+families, not its own. The curve family starts in 1973 and was unaffected; the FX short list
+(first trading day 1978-07-03) and the FX screen (1977-01-03) got about five years of leading
+zero days. That changes the inputs of SPA/StepM (H1, H2), the effective number of trials in H3,
+PBO (H4) and the family averages in H6 for the two FX families. Per-trial Sharpe ratios, BHY,
+the best trial and H5 use each trial's own days and are unaffected.
+
+I found it after seeing the first results, by checking the reported family start dates
+against the trading dates in `trials.csv`; it is a bug against the written plan, not a choice.
+The code now follows item 4, a test checks it, and the development run is repeated with no
+other change. Both sets of results stay in the git history, and the README shows the headline
+test results from both runs side by side.
