@@ -172,8 +172,11 @@ def _vt_figure(r: dict[str, pd.DataFrame], t: Theme) -> plt.Figure:
 
 
 def _through(settings: Settings) -> str:
-    last = [d.forecast_returns(settings, lab).index[-1] for lab in d.SERIES]
-    return f"{max(last):%Y-%m-%d}"
+    """Last date of the FX fixings and of the Treasury indices, which end on different days."""
+    last = {lab: d.forecast_returns(settings, lab).index[-1] for lab in d.SERIES}
+    fx = min(v for k, v in last.items() if d.asset_class(k) == "fx")
+    ust = min(v for k, v in last.items() if d.asset_class(k) == "treasury")
+    return f"{fx:%Y-%m-%d} (FX fixings) and {ust:%Y-%m-%d} (Treasury yields)"
 
 
 def _h_notes(r: dict[str, pd.DataFrame]) -> str:
@@ -320,7 +323,7 @@ def _exploratory(r: dict[str, pd.DataFrame]) -> str:
         f"- Ten-year rolling estimation gives {BENCH} a lower 1-day QLIKE than the expanding "
         f"window in {roll_better} of 16 series.",
         f"- Median rank of {BENCH} among the nine models by 1-day QLIKE: "
-        + ", ".join(f"{g} {v:.0f}" for g, v in rank_bench.items())
+        + ", ".join(f"{g} {rank_bench.loc[g]:.0f}" for g in ("before 2008", "2008 on"))
         + ".",
         f"- Across the nine models, lower 1-day QLIKE goes with a higher net Sharpe (Spearman) "
         f"at a median of {rho.median():+.2f} over the 16 series.",
