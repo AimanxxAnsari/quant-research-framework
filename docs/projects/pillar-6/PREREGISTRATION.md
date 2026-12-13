@@ -221,3 +221,8 @@ against the trading dates in `trials.csv`; it is a bug against the written plan,
 The code now follows item 4, a test checks it, and the development run is repeated with no
 other change. Both sets of results stay in the git history, and the README shows the headline
 test results from both runs side by side.
+
+Correction, same day, after the rerun: the curve family was affected too, though only a little.
+The all-families calendar also held FX fixing days on which the bond market was closed, so
+the curve matrix had some extra zero days; its SPA p-value moved from 0.126 to 0.139. The
+statement above that it was unaffected was wrong.

@@ -31,6 +31,11 @@ LABEL = {"curve": "Treasury butterflies", "fx-short": "FX short list", "fx-scree
 FIG = "reports/pillar6/figures"
 COUNTS = ("trials", "never traded", "StepM survivors", "BHY survivors")
 RATIOS = ("median Sharpe", "best Sharpe", "SPA p (Holm)", "DSR of best", "PBO")
+STOP_FMT = {
+    "p (Holm)": "{:.3f}",
+    **dict.fromkeys(("max drawdown, no stop", "max drawdown, stop"), "{:.1%}"),
+    **dict.fromkeys(("Sharpe, no stop", "Sharpe, stop", "difference"), "{:.2f}"),
+}
 TESTS_FMT = {**dict.fromkeys(COUNTS, "{:.0f}"), **dict.fromkeys(RATIOS, "{:.2f}")}
 
 
@@ -107,12 +112,26 @@ def commentary(trials: pd.DataFrame, s: dict[str, Any]) -> str:
     lines.append(f"{share['0']:.0%} of trials have a positive Sharpe ratio before costs, "
                  f"{share['1']:.0%} at the registered costs and {share['3']:.0%} at three times "
                  "those costs.")  # fmt: skip
-    stop_sig = [LABEL[f] for f in FAMILIES if s["h6"][f]["stop_changes_sharpe"]]
-    pt = s["h6"]["per_trial"]
-    lines.append(f"The stop-loss raises the Sharpe ratio in {pt['share_improved']:.0%} of "
-                 f"trials (median change {pt['median_difference']:+.2f}); on the family "
-                 "averages the change is significant in "
-                 f"{', '.join(stop_sig) if stop_sig else 'no family'} after Holm.")  # fmt: skip
+    sig = []
+    for f in FAMILIES:
+        h = s["h6"][f]
+        if h["stop_changes_sharpe"]:
+            way = "lowers" if h["difference"] < 0 else "raises"
+            sig.append(f"{way} it for {LABEL[f]} ({h['difference']:+.2f}, p = {h['p_holm']:.3f})")
+    by = trials.set_index(trials.index.str.rsplit("|", n=1).str[0])
+    d = by[by["variant"] == "stop"]["sharpe x1"] - by[by["variant"] == "plain"]["sharpe x1"]
+    up, down = int((d > 1e-12).sum()), int((d < -1e-12).sum())
+    lines.append(f"The stop-loss raises the Sharpe ratio of {up} trials, lowers it for {down} and "
+                 f"leaves {len(d) - up - down} unchanged (the stop never fired). On the family "
+                 "averages, after Holm, it "
+                 f"{'; '.join(sig) if sig else 'makes no significant difference in any family'}"
+                 ".")  # fmt: skip
+    curve = plain[plain["family"] == "curve"]
+    lines.append(f"Before costs {float((curve['sharpe x0'] > 0).mean()):.0%} of butterfly trials "
+                 f"beat cash; at the registered costs {float((curve['sharpe x1'] > 0).mean()):.0%}"
+                 " do. The par-bond indices are priced from the same fitted constant-maturity "
+                 "yields the signals use, so part of the gross butterfly profit may be "
+                 "curve-fitting noise that no one could trade.")  # fmt: skip
     return "\n".join(f"- {x}" for x in lines)
 
 
@@ -158,7 +177,7 @@ def cumulative_figure(returns: pd.DataFrame, path: Path) -> None:
         legend_top(ax, 1, t, loc="upper left")
         ends = {LABEL[f]: float(curves[f].iloc[-1]) for f in FAMILIES}
         best = max(ends, key=lambda k: ends[k])
-        chart_title(ax, f"{best} end the development period {ends[best]:+.1%} over cash",
+        chart_title(ax, f"{best} ends the development period {ends[best]:+.1%} over cash",
                     "Equal-weighted average of each family's trials, after costs", t)  # fmt: skip
         return fig
 
@@ -192,7 +211,7 @@ free key (`uv run qrf study pillar6-real`). Holdout A (2020 on) is opened separa
 
 **Stop-loss against no stop** (H6, Ledoit-Wolf test on each family's average, Holm-adjusted):
 
-{md_table(stop_table(s), "{:.2f}")}
+{md_table(stop_table(s), STOP_FMT)}
 
 **Share of trials with a positive Sharpe ratio at 0x to 3x the registered costs** (H5):
 
@@ -231,7 +250,8 @@ def first_run_note(settings: Settings, s: dict[str, Any]) -> str:
     return f"""
 **First development run, kept for the record.** The first run (commit `{FIRST_RUN}`) built each
 family's test matrix on the trading days of all three families instead of its own, against the
-registered plan; the FX families got about five years of leading zero days. It was found after
+registered plan; the FX families got about five years of leading zero days and the
+curve family a few FX-only days. It was found after
 seeing the results and fixed without any other change (see Deviations in the pre-registration).
 The affected tests from both runs:
 
