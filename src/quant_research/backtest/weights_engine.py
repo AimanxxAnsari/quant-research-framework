@@ -76,7 +76,7 @@ def simulate(targets: pd.DataFrame, market: Market, config: BacktestConfig) -> B
     trade_px = opens if config.fill == "next_open" else close
     g, asset_accrual = market.accrual_factors()
     q = _segment_growth(trade_px, asset_accrual, w)
-    k = config.costs.fractions([market.asset_class[a] for a in market.assets])
+    k = config.costs.fractions([market.asset_class[a] for a in market.assets], market.assets)
 
     rho, kappa, turnover = _nav_path(w, q, g, k)
     if (rho <= 0).any():

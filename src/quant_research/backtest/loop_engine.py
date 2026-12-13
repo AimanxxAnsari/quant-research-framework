@@ -75,7 +75,7 @@ def run(strategy: Strategy, market: Market, config: BacktestConfig) -> BacktestR
     book = _Book(
         config.initial_nav,
         len(market.assets),
-        config.costs.fractions([market.asset_class[a] for a in market.assets]),
+        config.costs.fractions([market.asset_class[a] for a in market.assets], market.assets),
     )
     n = len(dates)
     nav, costs, turnover = np.zeros(n), np.zeros(n), np.zeros(n)

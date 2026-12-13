@@ -27,24 +27,36 @@ class CostModel:
 
     A trade of notional N in an asset of class c costs N * bps[c] * multiplier / 10,000, paid
     from USD cash. ``multiplier`` exists for the 1x / 2x / 3x cost-sensitivity sweep.
+    ``asset_bps`` overrides the class cost for named assets (for example Treasury indices whose
+    cost grows with duration); assets not named there use their class cost.
     """
 
     bps: Mapping[str, float] = field(default_factory=lambda: {"etf": 2.0, "fx": 1.0})
     multiplier: float = 1.0
+    asset_bps: Mapping[str, float] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
         unknown = sorted(set(self.bps) - set(ASSET_CLASSES))
         if unknown:
             raise ConfigError(f"cost bps given for unknown asset classes {unknown}")
-        if any(v < 0 for v in self.bps.values()) or self.multiplier < 0:
+        values = [*self.bps.values(), *self.asset_bps.values()]
+        if any(not v >= 0 for v in values) or self.multiplier < 0:
             raise InvalidParameterError("costs must be non-negative")
 
-    def fractions(self, asset_classes: Sequence[str]) -> np.ndarray:
+    def fractions(
+        self, asset_classes: Sequence[str], assets: Sequence[str] | None = None
+    ) -> np.ndarray:
         """Cost per unit of traded notional for each asset, as a fraction (not bps)."""
-        missing = sorted(set(asset_classes) - set(self.bps))
+        names = list(assets) if assets is not None else [""] * len(asset_classes)
+        if len(names) != len(asset_classes):
+            raise ConfigError("assets and asset_classes must have the same length")
+        missing = sorted({c for c, a in zip(asset_classes, names, strict=True)
+                          if a not in self.asset_bps and c not in self.bps})  # fmt: skip
         if missing:
             raise ConfigError(f"no cost assumption for asset classes {missing}")
-        return np.array([self.bps[c] * self.multiplier / 1e4 for c in asset_classes], dtype=float)
+        bps = [self.asset_bps.get(a, self.bps.get(c, 0.0)) for c, a in
+               zip(asset_classes, names, strict=True)]  # fmt: skip
+        return np.array(bps, dtype=float) * self.multiplier / 1e4
 
     def scaled(self, multiplier: float) -> CostModel:
         return replace(self, multiplier=multiplier)
