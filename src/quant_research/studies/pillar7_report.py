@@ -1,0 +1,199 @@
+"""Pillar 7 README section and charts, built only from the saved results in reports/pillar7/.
+
+Every number in the text is read from those files; nothing is typed by hand. The p-values
+shown are unadjusted until all five headline tests exist (the Holm step comes in step 6).
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import matplotlib
+import matplotlib.dates
+import matplotlib.ticker
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+import numpy as np  # noqa: E402
+import pandas as pd  # noqa: E402
+
+from quant_research.plotting import Theme, end_label, picture_md, ref_line, save_light_dark  # noqa: E402
+from quant_research.plotting import title as chart_title  # noqa: E402
+from quant_research.reporting import cell, md_table  # noqa: E402
+
+ALPHA = 0.05
+LABELS = {"top_bottom": "HML_FX (top 3 - bottom 3)", "rank": "Rank weights",
+          "dollar": "Dollar factor (long all)"}  # fmt: skip
+CURRENCY_ORDER = ("EUR", "GBP", "AUD", "NZD", "JPY", "CHF", "CAD", "NOK", "SEK")
+
+
+def _growth_figure(series: pd.DataFrame, t: Theme) -> plt.Figure:
+    fig, ax = plt.subplots(figsize=(8.2, 4.4))
+    order = ["top_bottom", "rank", "dollar"]
+    ends: list[tuple[str, pd.Timestamp, float]] = []
+    for i, col in enumerate(order):
+        x = series[col].dropna()
+        wealth = (1.0 + x).cumprod()
+        ax.plot(wealth.index, wealth.to_numpy(), color=t.series[i], lw=1.8 if i == 0 else 1.3)
+        ends.append((col, wealth.index[-1], float(wealth.iloc[-1])))
+    # end labels sorted top to bottom and kept at least 9% apart (log scale) so none touch
+    ends.sort(key=lambda e: -e[2])
+    placed: list[float] = []
+    for col, when, level in ends:
+        y = level if not placed else min(level, placed[-1] / 1.09)
+        placed.append(y)
+        end_label(ax, when, y, LABELS[col], t)
+    ax.set_yscale("log")
+    ticks = [0.75, 1, 1.5, 2, 3, 4, 6, 8]
+    lo, hi = ax.get_ylim()
+    ax.set_yticks([v for v in ticks if lo <= v <= hi])
+    ax.yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v:g}"))
+    ax.yaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
+    ax.yaxis.set_minor_locator(matplotlib.ticker.NullLocator())
+    ref_line(ax, y=1.0, t=t, color=t.baseline)
+    ax.set_ylabel("Growth of 1 (log scale)")
+    ax.set_xlim(series.index[0], series.index[-1] + pd.DateOffset(years=8))
+    last_year = series.index[-1].year // 5 * 5
+    years = [pd.Timestamp(f"{y}-01-01") for y in range(1990, last_year + 1, 5)]
+    ax.set_xticks(matplotlib.dates.date2num(years))
+    ax.xaxis.set_major_formatter(matplotlib.dates.DateFormatter("%Y"))
+    chart_title(ax, "Currency carry on nine majors",
+                "Excess return over USD cash after 1 bp costs, monthly rebalancing", t)  # fmt: skip
+    return fig
+
+
+def _fama_figure(fama: pd.DataFrame, t: Theme) -> plt.Figure:
+    rows = [*CURRENCY_ORDER, "pooled (fixed effects)"]
+    data = fama.loc[rows]
+    y = np.arange(len(rows))[::-1].astype(float)
+    y[-1] -= 0.5  # a little gap before the pooled row
+    fig, ax = plt.subplots(figsize=(7.4, 4.6))
+    for yi, (name, r) in zip(y, data.iterrows(), strict=True):
+        pooled = str(name).startswith("pooled")
+        color = t.series[1] if pooled else t.series[0]
+        half = 1.96 * float(r["stderr"])
+        ax.plot([r["slope"] - half, r["slope"] + half], [yi, yi], color=color, lw=1.6)
+        ax.plot([r["slope"]], [yi], "o", color=color, ms=6 if pooled else 5)
+    ref_line(ax, x=1.0, label="UIP: slope 1", t=t)
+    ref_line(ax, x=0.0, t=t, color=t.baseline)
+    ax.set_yticks(y, ["Pooled" if str(r).startswith("pooled") else str(r) for r in rows])
+    ax.set_ylim(y.min() - 0.6, y.max() + 1.0)  # room for the reference-line label on top
+    ax.grid(axis="y", visible=False)
+    ax.grid(axis="x", visible=True)
+    ax.set_xlabel("Slope of the next month's currency change on the forward premium (95% interval)")
+    chart_title(
+        ax, "The forward-premium regression", "Fama (1984), monthly, CIP forward premium", t
+    )
+    return fig
+
+
+def _pct(v: float, digits: int = 1) -> str:
+    return f"{100 * v:.{digits}f}%"
+
+
+def _carry_text(carry: pd.DataFrame, meta: dict[str, object]) -> str:
+    h = "top_bottom x1"
+    p, t_stat = cell(carry, h, "p"), cell(carry, h, "t")
+    verdict = "below" if p < ALPHA else "not below"
+    early, late = (
+        cell(carry, "top_bottom x1 to 2008", "mean_ann"),
+        cell(carry, "top_bottom x1 from 2009", "mean_ann"),
+    )
+    dol_late = cell(carry, "dollar x1 from 2009", "mean_ann")
+    return (
+        f"**H1, FX carry.** HML_FX earned {_pct(cell(carry, h, 'mean_ann'))} a year over USD "
+        f"cash after costs, with volatility {_pct(cell(carry, h, 'vol_ann'))} and a Sharpe "
+        f"ratio of {cell(carry, h, 'sharpe'):.2f}, over {int(cell(carry, h, 'months'))} months "
+        f"from {int(cell(carry, h, 'first'))} to {int(cell(carry, h, 'last'))} (data through "
+        f"{meta['data_through']}). The Newey-West t-statistic is {t_stat:.2f}; the unadjusted "
+        f"p-value, {p:.4f}, is {verdict} 0.05. Whether it survives the Holm adjustment across "
+        f"the five headline tests is decided in the write-up. It earned {_pct(early)} a year "
+        f"to 2008 and {_pct(late)} after; the dollar factor earned {_pct(dol_late)} after 2008. "
+        f"The worst drawdown was {_pct(cell(carry, h, 'max_drawdown'))}. Costs matter little "
+        f"at monthly rebalancing: at three times the assumed cost the return is "
+        f"{_pct(cell(carry, 'top_bottom x3', 'mean_ann'))} a year."
+    )
+
+
+def _fama_text(fama: pd.DataFrame) -> str:
+    r = "pooled (fixed effects)"
+    b, se, p = cell(fama, r, "slope"), cell(fama, r, "stderr"), cell(fama, r, "p_vs_one")
+    verdict = "rejected" if p < ALPHA else "not rejected"
+    below_zero = sum(cell(fama, c, "slope") < 0 for c in CURRENCY_ORDER)
+    return (
+        f"**H2, the forward-premium puzzle.** The pooled slope is {b:.2f} (Driscoll-Kraay "
+        f"standard error {se:.2f}, {int(cell(fama, r, 'n'))} currency-months). Uncovered "
+        f"interest parity (slope 1) is {verdict} at 5% before adjustment (p = {p:.4f}). "
+        f"{below_zero} of 9 currencies have a negative slope of their own, but each "
+        f"one alone is imprecise. The forward premium is the interest differential under "
+        f"covered interest parity, which has not held exactly since 2008."
+    )
+
+
+def fx_block(out: Path) -> str:
+    """README markdown for the FX results (step 3)."""
+    carry = pd.read_csv(out / "fx_carry.csv", index_col=0)
+    fama = pd.read_csv(out / "fama.csv", index_col=0)
+    series = pd.read_csv(out / "fx_carry_monthly.csv", index_col=0, parse_dates=True)
+    meta = json.loads((out / "fx_meta.json").read_text(encoding="utf-8"))
+    fig_dir = out / "figures"
+    save_light_dark(lambda t: _growth_figure(series, t), fig_dir / "fx_carry_growth.png")
+    save_light_dark(lambda t: _fama_figure(fama, t), fig_dir / "fama_slopes.png")
+
+    table = carry.loc[["top_bottom x1", "rank x1", "dollar x1", "top_bottom x1 to 2008",
+                       "top_bottom x1 from 2009"],
+                      ["mean_ann", "vol_ann", "sharpe", "max_drawdown", "t", "p"]]  # fmt: skip
+    table.index = ["HML_FX (headline)", "Rank weights", "Dollar factor", "HML_FX to 2008",
+                   "HML_FX from 2009"]  # fmt: skip
+    table.columns = ["Return a year", "Volatility", "Sharpe", "Worst drawdown", "t (NW)", "p"]
+    pct = "{:.1%}"
+    fmt = {"Return a year": pct, "Volatility": pct, "Worst drawdown": pct, "Sharpe": "{:.2f}",
+           "t (NW)": "{:.2f}", "p": "{:.4f}"}  # fmt: skip
+    fama_rows = ["pooled (fixed effects)", "pooled to 2008", "pooled from 2009", *CURRENCY_ORDER]
+    fama_tab = fama.loc[fama_rows, ["slope", "stderr", "t_vs_one", "p_vs_one", "n"]]
+    fama_tab.index = ["Pooled (headline)", "Pooled to 2008", "Pooled from 2009",
+                      *CURRENCY_ORDER]  # fmt: skip
+    fama_tab.columns = ["Slope", "Std. error", "t (slope = 1)", "p (slope = 1)", "Obs."]
+    fama_tab["Obs."] = fama_tab["Obs."].astype(int).astype(str)
+    return "\n\n".join(
+        [
+            "## Pillar 7: carry, the forward-premium puzzle and momentum",
+            "Pre-registered in [docs/projects/pillar-7/PREREGISTRATION.md]"
+            "(docs/projects/pillar-7/PREREGISTRATION.md) (tag `pillar7-preregistration`). Pillar 4 "
+            "had already used these currencies, so the full-history results below are not a "
+            "fresh test; the clean test is the forward holdout from 2027-01-01, opened once, not "
+            "before 2029-01-01. p-values are unadjusted until all five headline tests are in.",
+            "The carry portfolio is long the three currencies with the highest known interest "
+            "differential against the dollar and short the three lowest, rebalanced at each "
+            "month end. Its monthly excess return is\n\n"
+            "$$rx_{t+1} = \\tfrac{1}{3}\\sum_{i \\in \\text{top}} "
+            "(\\Delta q_{i,t+1} + d_{i,t}\\tau_t)"
+            " - \\tfrac{1}{3}\\sum_{i \\in \\text{bottom}} "
+            "(\\Delta q_{i,t+1} + d_{i,t}\\tau_t)$$\n\n"
+            "where $q$ is the log dollar price of the currency, $d$ the rate differential and "
+            "$\\tau$ the month's year fraction.",
+            _carry_text(carry, meta),
+            picture_md(
+                "reports/pillar7/figures/fx_carry_growth.png",
+                "Cumulative excess return of currency carry portfolios",
+            ),  # fmt: skip
+            md_table(table, fmt),
+            "The Fama regression is $\\Delta q_{t+1} = a_i + b\\,fp_t + e_{t+1}$ with "
+            "$fp_t = (i_t - i^*_t)\\tau_t$. Uncovered interest parity means $b = 1$.",
+            _fama_text(fama),
+            picture_md(
+                "reports/pillar7/figures/fama_slopes.png",
+                "Fama regression slopes by currency with 95% intervals",
+            ),  # fmt: skip
+            md_table(
+                fama_tab,
+                {
+                    "Slope": "{:.2f}",
+                    "Std. error": "{:.2f}",
+                    "t (slope = 1)": "{:.2f}",
+                    "p (slope = 1)": "{:.4f}",
+                },
+            ),  # fmt: skip
+        ]
+    )

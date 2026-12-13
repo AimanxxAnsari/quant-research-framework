@@ -18,23 +18,26 @@ from quant_research.errors import MisalignedDataError, MissingValuesError
 DAYS_PER_YEAR = 365.0  # year fraction of a holding period, for differentials across currencies
 
 
-def known_rate(rate: pd.Series, monthly: pd.Series, decisions: pd.DatetimeIndex) -> pd.Series:
+def known_rate(rate: pd.Series, monthly: pd.Series, decisions: pd.DatetimeIndex,
+               strict: bool = True) -> pd.Series:  # fmt: skip
     """The rate a signal may use at each decision date.
 
     ``rate`` and ``monthly`` share a calendar-day index; ``monthly`` is True on days whose
     value comes from a monthly average. On those days the previous month's value is used
-    (its last calendar day), otherwise the same day's value.
+    (its last calendar day), otherwise the same day's value. With ``strict=False`` a decision
+    whose rate is not known yet (before a currency's history starts) gets NaN instead of an
+    error, so a portfolio can leave that currency out.
     """
     if not rate.index.equals(monthly.index):
         raise MisalignedDataError("rate and monthly must share an index")
     same_day = rate.reindex(decisions)
     flags = monthly.reindex(decisions)
-    if flags.isna().any() or same_day.isna().any():
+    if strict and (flags.isna().any() or same_day.isna().any()):
         raise MissingValuesError("decision dates outside the rate's range")
     prev_month_end = (decisions.to_period("M") - 1).to_timestamp(how="end").normalize()
     lagged = pd.Series(rate.reindex(prev_month_end).to_numpy(), index=decisions)
-    out = same_day.where(~flags.astype(bool), lagged)
-    if out.isna().any():
+    out = same_day.where(~flags.fillna(False).astype(bool), lagged).where(flags.notna())
+    if strict and out.isna().any():
         raise MissingValuesError("no rate for the month before some decisions")
     out.name = rate.name
     return out
