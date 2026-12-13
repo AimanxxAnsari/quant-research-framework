@@ -12,8 +12,8 @@ the forecasts through the `VolatilityModel` interface.
 ## Steps
 | Step | Content | Status |
 |---|---|---|
-| 11.1 | `VolatilityModel` interface, the nine models, rolling forecaster, simulator, known-answer tests | this PR |
-| 11.2 | Evaluation: QLIKE and MSE, Mincer-Zarnowitz with HAC errors, Diebold-Mariano, Model Confidence Set; simulation study reproducing Patton (2011) | planned |
+| 11.1 | `VolatilityModel` interface, the nine models, rolling forecaster, simulator, known-answer tests | PR #18 |
+| 11.2 | Evaluation: QLIKE and MSE, Mincer-Zarnowitz with HAC errors, Diebold-Mariano, Model Confidence Set; simulation study reproducing Patton (2011) | stacked on 11.1 |
 | 11.3 | Pre-registration of the real-data comparison (owner approval needed) | planned |
 | 11.4 | Real-data study, volatility targeting, README section | planned |
 
@@ -33,7 +33,8 @@ All models assume a zero mean, so this is also the variance of the $h$-day retur
 | `har.py` | `Har(horizons)`: direct multi-horizon HAR on squared daily returns |
 | `baselines.py` | `Ewma` (RiskMetrics, lambda 0.94) and `RollingMean` (21 days) |
 | `rolling.py` | `rolling_forecasts(model, returns, RollingSpec)`: refit on a schedule, forecast daily |
-| `simulate.py` | `GarchSpec`, `simulate_garch`: returns with a known true variance |
+| `simulate.py` | `GarchSpec`, `simulate_garch`: returns with a known true variance; `oracle(spec)`: a fitted model holding the true parameters |
+| `evaluate.py` | Losses (MSE, QLIKE robust; MAE, MSE-log, MSE-SD not), `optimal_scale`, `realised_target`, `mincer_zarnowitz`, `diebold_mariano`, `model_confidence_set` |
 
 ## Models
 With $r_t = \sigma_t z_t$ and $z_t$ unit-variance normal or Student-t:
@@ -83,11 +84,44 @@ that fails keeps the previous parameters, logs a warning and is marked in `refit
 | All nine models | no look-ahead; forecasts positive and rising with horizon; NaN, all-zero, 2-D input and bad horizons rejected |
 | Rolling forecaster | refits on schedule with data up to the refit day; window length fixed; failed refit reuses the previous fit; equals a direct forecast from each refit; unchanged when later data is removed |
 
+## Evaluation (step 11.2)
+The proxy for an $h$-day forecast is $y_{o,h} = \sum_{k=1}^{h} r_{o+k}^2$. Patton (2011): a loss
+ranks forecasts the same way against an unbiased proxy as against the true variance only if it
+is in a family that includes MSE and QLIKE. We use
+
+$$\text{QLIKE}(f, y) = \frac{y}{f} + \ln f,$$
+
+Patton's normalised form minus a term in $y$ alone, so it accepts $y = 0$ (an unchanged fixing)
+and gives identical loss differences. If $y = \sigma^2 X/m$ with $X \sim \chi^2_m$, the
+forecast $k\sigma^2$ that minimises each expected loss is
+
+| Loss | $k$ | $m = 1$ |
+|---|---|---|
+| MSE, QLIKE | 1 | 1 |
+| MAE | median of $\chi^2_m$ divided by $m$ | 0.455 |
+| MSE-log | $\exp(\psi(m/2) + \ln(2/m))$ | 0.281 |
+| MSE-SD | $\big(\sqrt{2/m}\,\Gamma(\tfrac{m+1}{2})/\Gamma(\tfrac{m}{2})\big)^2$ | $2/\pi$ |
+
+Inference uses Newey-West errors with $\max(\lfloor 4 (n/100)^{2/9} \rfloor, h-1)$ lags. The
+MCS (Hansen, Lunde and Nason 2011, `arch`) uses the range statistic and a stationary bootstrap
+with mean block length $\max(h, n^{1/3})$.
+
+Known answers (tested): the closed-form scales above; simulated optimal scales within 2% of
+them for every loss at $m = 1, 5, 22$ on 400,000 draws; Mincer-Zarnowitz equal to statsmodels
+with HAC errors; the true forecast passes MZ and half of it fails; DM size 3 to 7.5% with
+independent losses; the MCS keeps the truth and drops half of it.
+
+Known weakness: with overlapping 22-day losses, DM with Newey-West errors rejects 10 to 13% of
+the time at a nominal 5% (more lags help only a little). The study measures this and the
+real-data comparison has to read 22-day DM p-values with it in mind.
+
 ## Rejected alternatives
 - **Our own GARCH likelihood code.** `arch` is tested, fast (six fits on 2,000 days in about
   0.1 s) and already a dependency. Tests check our use of it against closed forms.
 - **`arch`'s own EGARCH simulation.** Its random draws depend on how many origins are
   forecast at once, so cutting the sample changes earlier forecasts.
+- **The HLN small-sample DM correction.** Derived for a rectangular kernel with $h-1$ lags,
+  which can give a negative variance; the Bartlett kernel never does.
 - **Refitting every day.** 21 times the cost for parameters that barely move.
 - **A daily HAR iterated forward** to longer horizons. A direct regression per horizon is the
   usual choice and avoids compounding errors from a noisy daily equation.

@@ -18,28 +18,15 @@ from quant_research.errors import (
 )
 from quant_research.stats.volatility import ewma_variance
 from quant_research.vol import Ewma, Garch, Har, RollingMean, core_models
-from quant_research.vol.garch import LOG_SCALE2, SCALE, FittedGarch
+from quant_research.vol.garch import SCALE
 from quant_research.vol.har import FittedHar, har_features
-from quant_research.vol.simulate import GarchSpec, simulate_garch
+from quant_research.vol.simulate import GarchSpec, oracle, simulate_garch
 
 H = (1, 5, 22)
 
 
 def rng(seed: int = 0) -> np.random.Generator:
     return np.random.default_rng(seed)
-
-
-def true_fit(spec: GarchSpec) -> FittedGarch:
-    """A fitted model holding the true parameters, converted to arch's percent units."""
-    omega = (
-        spec.omega + (1 - spec.beta) * LOG_SCALE2 if spec.kind == "egarch"
-        else spec.omega * SCALE**2
-    )  # fmt: skip
-    raw = [omega, spec.alpha] + ([spec.gamma] if spec.kind != "garch" else []) + [spec.beta]
-    dist = "normal" if spec.nu is None else "t"
-    if spec.nu is not None:
-        raw.append(spec.nu)
-    return FittedGarch(Garch(spec.kind, dist), np.array(raw), float("nan"), 0)
 
 
 GJR = GarchSpec("gjr", omega=2e-6, alpha=0.03, gamma=0.08, beta=0.90, nu=6.0)
@@ -115,7 +102,7 @@ def test_fit_recovers_the_true_parameters(spec: GarchSpec, dist: str) -> None:
 
 
 def test_persistence_of_a_gjr_fit_counts_half_of_gamma() -> None:
-    f = true_fit(GJR)
+    f = oracle(GJR)
     assert f.persistence == pytest.approx(GJR.persistence, rel=1e-12)
 
 
@@ -131,7 +118,7 @@ def test_fit_on_too_little_data_is_refused() -> None:
 def test_true_parameters_give_the_true_next_day_variance(spec: GarchSpec) -> None:
     # once the start-up value has washed out, the filter reproduces the true variance
     r, s2 = simulate_garch(spec, 3000, rng(5))
-    f = true_fit(spec).forecast(r, 0, (1,))[:, 0]
+    f = oracle(spec).forecast(r, 0, (1,))[:, 0]
     np.testing.assert_allclose(f[1000:-1], s2[1001:], rtol=1e-6)
 
 
@@ -139,7 +126,7 @@ def test_true_parameters_give_the_true_next_day_variance(spec: GarchSpec) -> Non
 def test_multi_step_forecast_follows_the_closed_form(spec: GarchSpec) -> None:
     # E[s2_{o+k}] = vbar + p^(k-1) (s2_{o+1} - vbar)
     r, _ = simulate_garch(spec, 1500, rng(6))
-    fit = true_fit(spec)
+    fit = oracle(spec)
     got = fit.forecast(r, 1200, H)
     vbar, p = spec.unconditional_variance, spec.persistence
     nxt = fit.forecast(r, 1200, (1,))[:, 0]
@@ -151,7 +138,7 @@ def test_multi_step_forecast_follows_the_closed_form(spec: GarchSpec) -> None:
 def test_egarch_without_shocks_is_deterministic() -> None:
     spec = GarchSpec("egarch", omega=-0.3, alpha=0.0, gamma=0.0, beta=0.97, nu=None)
     r, _ = simulate_garch(spec, 600, rng(7))
-    fit = true_fit(spec)
+    fit = oracle(spec)
     got = fit.forecast(r, 500, (22,))[:, 0]
     lv = np.log(fit.forecast(r, 500, (1,))[:, 0])
     total = np.zeros_like(lv)
@@ -180,7 +167,7 @@ def test_egarch_simulation_agrees_with_arch() -> None:
 
 def test_egarch_forecasts_repeat_with_the_same_seed() -> None:
     r, _ = simulate_garch(EGARCH, 800, rng(10))
-    fit = true_fit(EGARCH)
+    fit = oracle(EGARCH)
     assert np.array_equal(fit.forecast(r, 700, H), fit.forecast(r, 700, H))
 
 
