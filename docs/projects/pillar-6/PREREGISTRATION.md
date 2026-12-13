@@ -197,4 +197,12 @@ are fixed here; none was chosen after seeing a real-data statistic.
 10. **Engine check:** 10% of 73 rounds to 7 trials and 7 twins.
 
 ## Deviations
-None yet.
+
+### 2026-12-13, before the development run: pair calendar
+The first development run stopped while loading data, before any return or statistic was
+computed: a two-currency market built on the union of both currencies' fixing dates had a gap
+on the few days the H.10 release has one currency but not the other (AUD/NZD 9 days, AUD/CAD
+13, NZD/CAD 22, NOK/SEK 2, EUR pairs none; almost all in 1971 to 1973, before any of these
+pairs can trade). A pair's calendar is now the days on which both currencies have a fixing,
+which is what section 2's "complete data for every leg" already requires. No rule, setting,
+period or test changes.

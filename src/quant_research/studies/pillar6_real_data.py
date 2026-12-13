@@ -130,9 +130,32 @@ def _rate_range(settings: Settings, ccys: list[str]) -> tuple[str, str]:
     return f"{max(first):%Y-%m-%d}", f"{min(last):%Y-%m-%d}"
 
 
+def combine_pair(a: Market, b: Market) -> Market:
+    """One market from two single-currency markets, on the days both have a fixing. The H.10
+    release sometimes has one currency and not the other (a few days in the early 1970s); a
+    pair cannot be traded on those days, and a union calendar would leave a gap mid-history."""
+    idx = a.dates.intersection(b.dates)
+
+    def both(f: pd.DataFrame, g: pd.DataFrame) -> pd.DataFrame:
+        return pd.concat([f.reindex(idx), g.reindex(idx)], axis=1)
+
+    return Market(
+        open=both(a.open, b.open),
+        close=both(a.close, b.close),
+        asset_class={**a.asset_class, **b.asset_class},
+        asset_rate=both(a.asset_rate, b.asset_rate),
+        asset_day_count={**a.asset_day_count, **b.asset_day_count},
+        cash_rate=a.cash_rate.reindex(idx),
+        cash_day_count=a.cash_day_count,
+        high_prices=both(a.high, b.high),
+        low_prices=both(a.low, b.low),
+    )
+
+
 def load_pair(settings: Settings, y: str, x: str) -> PairData:
     start, end = _rate_range(settings, [y, x])
-    m = load_market(settings, fx=[y, x], start=start, end=end)
+    m = combine_pair(load_market(settings, fx=[y], start=start, end=end),
+                     load_market(settings, fx=[x], start=start, end=end))  # fmt: skip
     return PairData(y, x, m, m.close[[y, x]].notna().all(axis=1).to_numpy())
 
 
