@@ -202,6 +202,40 @@ free key (`uv run qrf study pillar6-real`). Holdout A (2020 on) is opened separa
 
 Engine check: {engine["trials"]} trial series re-run on the loop engine; largest relative NAV gap
 {engine["max_gap"]:.1e}.
+{first_run_note(settings, s)}"""  # noqa: E501
+
+
+FIRST_RUN = "e95a811"  # results of the run whose family matrices were wrong (Deviations)
+
+
+def first_run_note(settings: Settings, s: dict[str, Any]) -> str:
+    """The affected tests from the first development run next to the corrected run."""
+    import subprocess
+
+    path = "reports/pillar6/development/summary.json"
+    shown = subprocess.run(["git", "show", f"{FIRST_RUN}:{path}"], cwd=settings.root,
+                           capture_output=True, text=True, check=False)  # fmt: skip
+    if shown.returncode != 0:
+        return ""
+    first = json.loads(shown.stdout)
+    rows = {}
+    for f in FAMILIES:
+        for label, run in (("first run", first), ("corrected", s)):
+            rows[f"{LABEL[f]}, {label}"] = {
+                "SPA p (Holm)": run["h1_h2"][f]["spa_p_holm"],
+                "StepM survivors": float(len(run["h1_h2"][f]["stepm_survivors"])),
+                "PBO": run["h4"][f]["pbo"],
+                "stop-loss p (Holm)": run["h6"][f]["p_holm"],
+            }
+    fmt = {"StepM survivors": "{:.0f}"}
+    return f"""
+**First development run, kept for the record.** The first run (commit `{FIRST_RUN}`) built each
+family's test matrix on the trading days of all three families instead of its own, against the
+registered plan; the FX families got about five years of leading zero days. It was found after
+seeing the results and fixed without any other change (see Deviations in the pre-registration).
+The affected tests from both runs:
+
+{md_table(pd.DataFrame(rows).T, fmt | dict.fromkeys(("SPA p (Holm)", "PBO", "stop-loss p (Holm)"), "{:.3f}"))}
 """  # noqa: E501
 
 
