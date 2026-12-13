@@ -19,34 +19,29 @@ from __future__ import annotations
 
 import json
 import logging
-from dataclasses import replace
 from pathlib import Path
+from typing import cast
 
 import numpy as np
 import pandas as pd
 
-from quant_research.backtest import weights_engine
 from quant_research.backtest.config import BacktestConfig, load_config
 from quant_research.backtest.data import fx_series_ids
 from quant_research.backtest.market import Market
 from quant_research.data import access, rates
 from quant_research.data.settings import Settings
 from quant_research.reporting import inject_file
-from quant_research.studies.pillar7_report import fx_block
-from quant_research.trend.calendar import month_ends
+from quant_research.studies.pillar7_common import HISTORY_END, SPLIT, decisions_for, variants
+from quant_research.studies.pillar7_report import section
 from quant_research.trend.carry import forward_premium, year_fractions
-from quant_research.trend.evaluate import describe, mean_test, nw_lags, period_excess_returns
+from quant_research.trend.evaluate import nw_lags
 from quant_research.trend.fama import fama_regression, next_changes, pooled_fama
 from quant_research.trend.strategies import CarryPortfolio, Weighting, known_differentials
 
 log = logging.getLogger(__name__)
 
 CURRENCIES = ("EUR", "GBP", "AUD", "NZD", "JPY", "CHF", "CAD", "NOK", "SEK")
-HISTORY_END = pd.Timestamp("2026-12-31")  # the forward holdout starts on 2027-01-01
-LAST_DECISION = pd.Timestamp("2026-11-30")
-SPLIT = pd.Timestamp("2008-12-31")  # before / after, reported alongside (CIP fails after 2008)
 PRICE_FILL_DAYS = 5  # a fixing missing on a day another currency has one
-COST_MULTIPLIERS = (0.0, 1.0, 2.0, 3.0)
 WEIGHTINGS: tuple[Weighting, ...] = ("top_bottom", "dollar", "rank")
 
 
@@ -96,49 +91,12 @@ def fx_market(settings: Settings) -> Market:
     )
 
 
-def decisions_for(market: Market) -> pd.DatetimeIndex:
-    """Month ends of the full calendar, up to the last pre-registered decision."""
-    dec = month_ends(market.dates)
-    return pd.DatetimeIndex(dec[dec <= LAST_DECISION])
-
-
-def portfolio_months(market: Market, strategy: CarryPortfolio,
-                     config: BacktestConfig) -> pd.Series:  # fmt: skip
-    """Monthly net excess returns, only for months the portfolio held positions."""
-    result = weights_engine.run(strategy, market, config)
-    cash_growth, _ = market.accrual_factors()
-    monthly = period_excess_returns(
-        result.nav, pd.Series(cash_growth, index=market.dates), strategy.decisions
-    )
-    held = strategy.decision_weights(market).abs().sum(axis=1) > 0
-    return monthly[held.reindex(monthly.index).fillna(False).astype(bool)]
-
-
-def _summary(monthly: pd.Series) -> dict[str, float]:
-    test = mean_test(monthly)
-    return {**describe(monthly), "mean_month": test.mean, "t": test.t, "p": test.p,
-            "lags": float(test.lags), "first": monthly.index[0].year,
-            "last": monthly.index[-1].year}  # fmt: skip
-
-
 def carry_results(market: Market, monthly_src: dict[str, pd.Series],
                   config: BacktestConfig) -> tuple[pd.DataFrame, pd.DataFrame]:  # fmt: skip
-    """Headline, alongside and cost rows; and the monthly headline series by weighting."""
+    """Headline, alongside and cost rows; and the monthly 1x series by weighting."""
     dec = decisions_for(market)
-    rows: dict[str, dict[str, float]] = {}
-    series: dict[str, pd.Series] = {}
-    for w in WEIGHTINGS:
-        strat = CarryPortfolio(dec, monthly_src, w)
-        for mult in COST_MULTIPLIERS:
-            checks = config.lookahead_checks if mult == 1.0 else 0
-            cfg = replace(config, costs=config.costs.scaled(mult), lookahead_checks=checks)
-            m = portfolio_months(market, strat, cfg)
-            rows[f"{w} x{mult:g}"] = _summary(m)
-            if mult == 1.0:
-                series[w] = m
-                rows[f"{w} x1 to 2008"] = _summary(m[m.index <= SPLIT])
-                rows[f"{w} x1 from 2009"] = _summary(m[m.index > SPLIT])
-    return pd.DataFrame(rows).T, pd.DataFrame(series)
+    return variants(market, lambda w: CarryPortfolio(dec, monthly_src, cast(Weighting, w)),
+                    WEIGHTINGS, config)  # fmt: skip
 
 
 def fama_results(market: Market, monthly_src: dict[str, pd.Series]) -> pd.DataFrame:
@@ -189,7 +147,7 @@ def run(settings: Settings) -> dict[str, object]:
             "first_date": f"{market.dates[0]:%Y-%m-%d}",
             "config": {"fill": config.fill, "fx_bps": config.costs.bps.get("fx")}}  # fmt: skip
     (out / "fx_meta.json").write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
-    inject_file(settings.root / "README.md", "PILLAR7-SECTION", fx_block(out))
+    inject_file(settings.root / "README.md", "PILLAR7-SECTION", section(out))
     log.info("pillar 7 FX results written to %s", out)
     return {"carry": carry, "fama": fama, "meta": meta}
 

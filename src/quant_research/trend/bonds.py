@@ -18,14 +18,20 @@ FREQ = 2  # Treasury coupons are semiannual
 
 def interpolate(curve: pd.DataFrame, at: float) -> pd.Series:
     """Yield at maturity ``at`` on each date, linear in maturity between the curve's columns
-    (maturities in years). No extrapolation beyond the shortest or longest maturity."""
+    (maturities in years). Missing points are skipped, so a date interpolates between the
+    nearest maturities it has. No extrapolation: NaN where ``at`` is outside the maturities
+    available that day."""
     mats = np.asarray(curve.columns, dtype=float)
     if not np.all(np.diff(mats) > 0):
         raise MisalignedDataError("curve columns must be increasing maturities")
     if not mats[0] <= at <= mats[-1]:
         raise InvalidParameterError(f"maturity {at} outside the curve [{mats[0]}, {mats[-1]}]")
     values = curve.to_numpy(dtype=float)
-    out = np.array([np.interp(at, mats, row) for row in values])
+    out = np.full(len(values), np.nan)
+    for i, row in enumerate(values):
+        ok = ~np.isnan(row)
+        if ok.any() and mats[ok][0] <= at <= mats[ok][-1]:
+            out[i] = np.interp(at, mats[ok], row[ok])
     return pd.Series(out, index=curve.index)
 
 

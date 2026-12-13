@@ -132,7 +132,7 @@ def _fama_text(fama: pd.DataFrame) -> str:
 
 
 def fx_block(out: Path) -> str:
-    """README markdown for the FX results (step 3)."""
+    """README markdown for the FX results (H1, H2)."""
     carry = pd.read_csv(out / "fx_carry.csv", index_col=0)
     fama = pd.read_csv(out / "fama.csv", index_col=0)
     series = pd.read_csv(out / "fx_carry_monthly.csv", index_col=0, parse_dates=True)
@@ -158,12 +158,7 @@ def fx_block(out: Path) -> str:
     fama_tab["Obs."] = fama_tab["Obs."].astype(int).astype(str)
     return "\n\n".join(
         [
-            "## Pillar 7: carry, the forward-premium puzzle and momentum",
-            "Pre-registered in [docs/projects/pillar-7/PREREGISTRATION.md]"
-            "(docs/projects/pillar-7/PREREGISTRATION.md) (tag `pillar7-preregistration`). Pillar 4 "
-            "had already used these currencies, so the full-history results below are not a "
-            "fresh test; the clean test is the forward holdout from 2027-01-01, opened once, not "
-            "before 2029-01-01. p-values are unadjusted until all five headline tests are in.",
+            "### FX carry and the forward-premium puzzle",
             "The carry portfolio is long the three currencies with the highest known interest "
             "differential against the dollar and short the three lowest, rebalanced at each "
             "month end. Its monthly excess return is\n\n"
@@ -197,3 +192,138 @@ def fx_block(out: Path) -> str:
             ),  # fmt: skip
         ]
     )
+
+
+BOND_LABELS = {"top_bottom": "Top - bottom by carry (headline)", "rank": "Rank weights"}
+BOND_ORDER = ("UST2Y_TR", "UST3Y_TR", "UST5Y_TR", "UST7Y_TR", "UST10Y_TR", "UST20Y_TR",
+              "UST30Y_TR")  # fmt: skip
+
+
+def _bond_growth_figure(series: pd.DataFrame, t: Theme) -> plt.Figure:
+    fig, ax = plt.subplots(figsize=(8.2, 4.2))
+    ends: list[tuple[str, pd.Timestamp, float]] = []
+    for i, col in enumerate(["top_bottom", "rank"]):
+        x = series[col].dropna()
+        wealth = (1.0 + x).cumprod()
+        ax.plot(wealth.index, wealth.to_numpy(), color=t.series[i], lw=1.8 if i == 0 else 1.3)
+        ends.append((col, wealth.index[-1], float(wealth.iloc[-1])))
+    ends.sort(key=lambda e: -e[2])
+    lo, hi = ax.get_ylim()
+    gap = 0.05 * (hi - lo)  # labels at least 5% of the axis apart
+    placed: list[float] = []
+    for col, when, level in ends:
+        y = level if not placed else min(level, placed[-1] - gap)
+        placed.append(y)
+        end_label(ax, when, y, BOND_LABELS[col], t)
+    ax.set_ylim(min(lo, placed[-1] - gap), hi)
+    ref_line(ax, y=1.0, t=t, color=t.baseline)
+    ax.set_ylabel("Growth of 1")
+    ax.set_xlim(series.index[0], series.index[-1] + pd.DateOffset(years=12))
+    last_year = series.index[-1].year // 5 * 5
+    first_year = (series.index[0].year + 4) // 5 * 5
+    years = [pd.Timestamp(f"{y}-01-01") for y in range(first_year, last_year + 1, 5)]
+    ax.set_xticks(matplotlib.dates.date2num(years))
+    ax.xaxis.set_major_formatter(matplotlib.dates.DateFormatter("%Y"))
+    sub = "Excess return over fed funds after 2 bp costs, monthly rebalancing"
+    chart_title(ax, "Treasury carry and roll-down, duration-neutral", sub, t)
+    return fig
+
+
+def _bond_positions_figure(pos: pd.DataFrame, t: Theme) -> plt.Figure:
+    fig, ax = plt.subplots(figsize=(7.4, 3.8))
+    x = np.arange(len(pos))
+    width = 0.38
+    ax.bar(x - width / 2, pos["long"], width, color=t.series[0], label="Long")
+    ax.bar(x + width / 2, pos["short"], width, color=t.series[1], label="Short")
+    ax.set_xticks(x, [a.replace("UST", "").replace("_TR", "") for a in pos.index])
+    ax.yaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1.0, decimals=0))
+    ax.set_ylim(0, 1.12)
+    ax.set_ylabel("Share of the months it was eligible")
+    ax.legend(loc="upper left", ncol=2, frameon=False, labelcolor=t.ink2)
+    sub = "Share of months each maturity was held long or short (headline rule)"
+    chart_title(ax, "Where the carry portfolio sits on the curve", sub, t)
+    return fig
+
+
+def _bond_text(bonds: pd.DataFrame, pos: pd.DataFrame, meta: dict[str, object]) -> str:
+    h = "top_bottom x1"
+    p = cell(bonds, h, "p")
+    verdict = "below" if p < ALPHA else "not below"
+    most_long = str(pos["long"].idxmax()).replace("UST", "").replace("_TR", "")
+    most_short = str(pos["short"].idxmax()).replace("UST", "").replace("_TR", "")
+    return (
+        f"**H3, bond carry and roll-down.** The duration-neutral portfolio earned "
+        f"{_pct(cell(bonds, h, 'mean_ann'), 2)} a year over fed funds after costs, with "
+        f"volatility {_pct(cell(bonds, h, 'vol_ann'), 2)} and a Sharpe ratio of "
+        f"{cell(bonds, h, 'sharpe'):.2f}, over {int(cell(bonds, h, 'months'))} months from "
+        f"{int(cell(bonds, h, 'first'))} to {int(cell(bonds, h, 'last'))} (data through "
+        f"{meta['data_through']}). Each leg has one year of duration, so the returns are "
+        f"small in size; the Sharpe ratio is what to compare. The Newey-West t-statistic is "
+        f"{cell(bonds, h, 't'):.2f}; the unadjusted p-value, {p:.4f}, is {verdict} 0.05. It "
+        f"earned {_pct(cell(bonds, 'top_bottom x1 to 2008', 'mean_ann'), 2)} a year to 2008 "
+        f"and {_pct(cell(bonds, 'top_bottom x1 from 2009', 'mean_ann'), 2)} after. Rank "
+        f"weights earned {_pct(cell(bonds, 'rank x1', 'mean_ann'), 2)} (Sharpe "
+        f"{cell(bonds, 'rank x1', 'sharpe'):.2f}). The {most_long} was the maturity most "
+        f"often held long and the {most_short} the one most often short."
+    )
+
+
+def bonds_block(out: Path) -> str:
+    """README markdown for the bond carry results (H3)."""
+    bonds = pd.read_csv(out / "bond_carry.csv", index_col=0)
+    series = pd.read_csv(out / "bond_carry_monthly.csv", index_col=0, parse_dates=True)
+    pos = pd.read_csv(out / "bond_positions.csv", index_col=0).loc[list(BOND_ORDER)]
+    meta = json.loads((out / "bond_meta.json").read_text(encoding="utf-8"))
+    fig_dir = out / "figures"
+    save_light_dark(lambda t: _bond_growth_figure(series, t), fig_dir / "bond_carry_growth.png")
+    save_light_dark(lambda t: _bond_positions_figure(pos, t), fig_dir / "bond_positions.png")
+    rows = ["top_bottom x1", "rank x1", "top_bottom x1 to 2008", "top_bottom x1 from 2009",
+            "top_bottom x3"]  # fmt: skip
+    table = bonds.loc[rows, ["mean_ann", "vol_ann", "sharpe", "max_drawdown", "t", "p"]]
+    table.index = ["Top - bottom (headline)", "Rank weights", "Headline to 2008",
+                   "Headline from 2009", "Headline at 3x costs"]  # fmt: skip
+    table.columns = ["Return a year", "Volatility", "Sharpe", "Worst drawdown", "t (NW)", "p"]
+    pct = "{:.2%}"
+    fmt = {"Return a year": pct, "Volatility": pct, "Worst drawdown": pct, "Sharpe": "{:.2f}",
+           "t (NW)": "{:.2f}", "p": "{:.4f}"}  # fmt: skip
+    return "\n\n".join(
+        [
+            "### Treasury carry and roll-down",
+            "At each month end every maturity $n$ is scored by its carry and roll-down over the "
+            "next month if the curve does not move, per unit of duration (Koijen, Moskowitz, "
+            "Pedersen and Vrugt 2018):\n\n"
+            "$$\\frac{C_n}{D_n} = \\frac{(y_n - r_f)\\,h + D_{n-h}\\,(y_n - y_{n-h})}{D_n},"
+            " \\quad h = \\tfrac{1}{12}.$$\n\n"
+            "The portfolio is long the top three of the seven maturities and short the bottom "
+            "three, each position sized $\\pm 1/(3 D_n)$ so each leg has a duration of one year "
+            "and the whole has none.",
+            _bond_text(bonds, pos, meta),
+            picture_md(
+                "reports/pillar7/figures/bond_carry_growth.png",
+                "Cumulative excess return of the Treasury carry portfolio",
+            ),  # fmt: skip
+            md_table(table, fmt),
+            picture_md(
+                "reports/pillar7/figures/bond_positions.png",
+                "Share of months each Treasury maturity was long or short",
+            ),  # fmt: skip
+        ]
+    )
+
+
+def section(out: Path) -> str:
+    """The whole Pillar 7 README section, from whichever results exist so far."""
+    parts = [
+        "## Pillar 7: carry, the forward-premium puzzle and momentum",
+        "Pre-registered in [docs/projects/pillar-7/PREREGISTRATION.md]"
+        "(docs/projects/pillar-7/PREREGISTRATION.md) (tag `pillar7-preregistration`). Pillar 4 "
+        "had already used these currencies and Treasury indices, so the full-history results "
+        "below are not a fresh test; the clean test is the forward holdout from 2027-01-01, "
+        "opened once, not before 2029-01-01. p-values are unadjusted until all five headline "
+        "tests are in.",
+    ]
+    if (out / "fx_carry.csv").exists():
+        parts.append(fx_block(out))
+    if (out / "bond_carry.csv").exists():
+        parts.append(bonds_block(out))
+    return "\n\n".join(parts)
