@@ -195,3 +195,16 @@ def h6(returns: pd.DataFrame, table: pd.DataFrame) -> dict[str, Any]:
                         "share_improved": float((diff > 0).mean()),
                         "trials": int(len(diff))}  # fmt: skip
     return out
+
+
+def lo_interval(r: pd.Series | np.ndarray, z: float = 1.959964) -> dict[str, float]:
+    """Annualised Sharpe ratio with a 95% interval from Lo (2002), iid case:
+    se(SR) = sqrt((1 + SR^2 / 2) / T) with SR per period."""
+    a = np.asarray(r, dtype=float)
+    a = a[np.isfinite(a)]
+    sd = float(a.std(ddof=1)) if len(a) > 1 else 0.0
+    sr = float(a.mean() / sd) if sd > 0 else 0.0
+    se = float(np.sqrt((1.0 + sr * sr / 2.0) / max(len(a), 1)))
+    k = float(np.sqrt(TRADING_DAYS))
+    return {"sharpe": sr * k, "low": (sr - z * se) * k, "high": (sr + z * se) * k,
+            "days": float(len(a))}  # fmt: skip
