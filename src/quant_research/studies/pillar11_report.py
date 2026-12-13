@@ -228,6 +228,7 @@ def deviation_checks(r: dict[str, pd.DataFrame]) -> list[str]:
     """The two conditions the plan says must be listed as deviations if they occur."""
     out = []
     fr = r["failed_refits"]
+    fr = fr[fr["window"] == "expanding"]  # the registered forecasts
     bad = fr[fr["failed"] > 0.05 * fr["refits"]]
     for _, x in bad.iterrows():
         out.append(f"{x['model']} on {x['series']} ({x['window']} window): {int(x['failed'])} of "
@@ -237,6 +238,61 @@ def deviation_checks(r: dict[str, pd.DataFrame]) -> list[str]:
     for _, x in capped.iterrows():
         out.append(f"{x['strategy']} on {x['series']}: {x['at_cap']:.1%} of days at the 4x cap")
     return out
+
+
+def _counts(r: dict[str, pd.DataFrame], prefix: str) -> dict[str, int]:
+    """The confirmatory headline counts, from one set of tables (registered or sensitivity)."""
+    mcs = r[f"{prefix}mcs"]
+    q = mcs[(mcs["loss"] == "QLIKE") & (mcs["model"] == BENCH)]
+    h2 = _sig(r[f"{prefix}dm"], "H2-QLIKE")
+    h3 = _sig(r[f"{prefix}dm"], "H3-QLIKE")
+    t = r[f"{prefix}vt_tests"]
+    h4 = t[t["test"] == "H4 sharpe"]
+    vv = t[t["test"] == "H5 vol of vol"]
+    w1 = t[t["test"] == "H5 worst 1% (matched)"]
+    return {
+        f"H1: series with {BENCH} in the MCS": int(q["included"].sum()),
+        f"H2: comparisons beating {BENCH} (Holm)": int(h2["better"].sum()),
+        f"H2: comparisons losing to {BENCH} (Holm)": int(h2["worse"].sum()),
+        "H3: series where GJR-t beats GARCH-t (Holm)": int(h3["better"].sum()),
+        "H3: series where GJR-t loses to GARCH-t (Holm)": int(h3["worse"].sum()),
+        "H4: series with a significant Sharpe change (Holm)": int((h4["p_holm"] < ALPHA).sum()),
+        "H4: series with a higher targeted Sharpe": int((h4["diff"] > 0).sum()),
+        "H5: series where volatility of volatility falls": int((vv["diff"] < 0).sum()),
+        "H5: series with a milder worst 1% day": int((w1["diff"] > 0).sum()),
+    }
+
+
+def sensitivity_table(r: dict[str, pd.DataFrame]) -> pd.DataFrame:
+    a, b = _counts(r, ""), _counts(r, "sens_")
+    out = pd.DataFrame({"as registered": a, "boundary fits accepted": b})
+    out.index.name = "count (of 16 series, or 128 comparisons for H2)"
+    return out
+
+
+def _sensitivity_text(r: dict[str, pd.DataFrame]) -> str:
+    if "sens_dm" not in r:
+        return ""
+    tab = sensitivity_table(r)
+    changed = tab[tab["as registered"] != tab["boundary fits accepted"]]
+    fr = r["failed_refits"]
+    left = fr[fr["window"] == "expanding_boundary"]
+    worst = left.assign(share=left["failed"] / left["refits"]).sort_values("share").iloc[-1]
+    verdict = ("No count changes." if changed.empty else
+               f"{len(changed)} of {len(tab)} counts change: "
+               + "; ".join(f"{i} {int(x['as registered'])} to {int(x['boundary fits accepted'])}"
+                           for i, x in changed.iterrows()) + ".")  # fmt: skip
+    return f"""
+**Sensitivity: failed refits** (pre-registration deviation of 2026-12-13). Expanding-window
+GARCH-t and GJR-t fits on GBP and JPY stop on the stationarity bound (integrated GARCH) in
+over a third of refits, which the registered rule counts as failures and replaces with the
+previous parameters. Accepting those boundary fits instead (exploratory):
+
+{md_table(sensitivity_table(r), "{:d}")}
+
+{verdict} With boundary fits accepted, the highest remaining failure share is
+{worst["share"]:.1%} ({worst["model"]} on {worst["series"]}).
+"""
 
 
 def _exploratory(r: dict[str, pd.DataFrame]) -> str:
@@ -320,6 +376,6 @@ Treasuries 0.25 bp of yield times duration):
 **Exploratory** (reported, never called confirmatory):
 
 {_exploratory(r)}
-
+{_sensitivity_text(r)}
 {dev_text}
 """

@@ -193,7 +193,8 @@ def _fake(seed: int = 0) -> dict[str, pd.DataFrame]:
     )
     failed = pd.DataFrame(
         [
-            {"series": s, "window": "expanding", "model": m, "failed": 0, "refits": 500}
+            {"series": s, "window": w, "model": m, "failed": 0, "refits": 500}
+            for w in ("expanding", "expanding_boundary")
             for s in S
             for m in MODELS
         ]
@@ -210,6 +211,9 @@ def _fake(seed: int = 0) -> dict[str, pd.DataFrame]:
         "vt_tests": p11r.vt_holm(tests),
         "failed_refits": failed,
         "rank_link": pd.DataFrame({"series": S, "spearman_low_qlike_high_sharpe": 0.1}),
+        "sens_mcs": mcs,
+        "sens_dm": dm_df,
+        "sens_vt_tests": p11r.vt_holm(tests),
     }
 
 
@@ -247,3 +251,14 @@ def test_deviation_checks_flag_failed_refits_and_time_at_the_cap() -> None:
     ] = 0.2
     found = rep.deviation_checks(r)
     assert len(found) == 2 and "40 of 500" in found[0] and "UST2Y" in found[1]
+
+
+def test_sensitivity_table_compares_registered_and_boundary_counts() -> None:
+    r = _fake()
+    tab = rep.sensitivity_table(r)
+    assert (tab["as registered"] == tab["boundary fits accepted"]).all()
+    assert "No count changes." in rep._sensitivity_text(r)
+    flipped = r["sens_vt_tests"].copy()
+    flipped["diff"] = -flipped["diff"]
+    r["sens_vt_tests"] = flipped
+    assert "counts change" in rep._sensitivity_text(r)
