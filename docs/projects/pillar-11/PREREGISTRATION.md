@@ -142,4 +142,26 @@ date, and this document. Any deviation from this plan goes in a dated "Deviation
 below, with the reason.
 
 ## Deviations
-None yet.
+
+### 2026-12-13: the 30-year index between 2002 and 2006 is left out of scoring
+Written after the plan was approved and tagged (`pillar11-preregistration`, commit 253151e) and
+before any real-data statistic was computed. Only the dates of the series had been looked at.
+
+**What was missed.** From 2002-02-19 to 2006-02-08 the 30-year constant-maturity yield (DGS30)
+is not a market yield: no new 30-year bonds were issued, and the Treasury published the 20-year
+yield plus an extrapolation factor instead. Pillar 6 found this (its pre-registration, section
+2). The UST 30Y index is built from DGS30, so in that window it moves like a 20-year bond.
+
+**Change (owner's decision).** For the UST 30Y series only:
+- The models still run through the window, since its daily changes track the 20-year yield
+  and keep the filters sensible.
+- Origins whose target days (o+1 to o+22) touch 2002-02-19 to 2006-02-08 are dropped from
+  every loss, test and Mincer-Zarnowitz regression, for all horizons, so all horizons keep
+  sharing the same dates.
+- Vol-targeting daily returns dated inside the window are dropped for both the targeted
+  position and buy and hold.
+- The number of series (16) and the Holm families in H2, H3 and H4 do not change.
+
+**Alternatives rejected:** starting the 30Y in 2006 (loses 1977 to 2002); splitting it into
+two series (changes the Holm families); keeping the window (four years of a 20-year bond
+scored as a 30-year one).
