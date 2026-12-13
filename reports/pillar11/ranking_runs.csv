@@ -1,0 +1,2001 @@
+seed,horizon,loss,winner,dm_gjr_better,dm_garch_better,mcs_Oracle,mcs_Oracle x 0.5,mcs_GARCH-t,mcs_GJR-t,mcs_EWMA,mcs_Roll21
+111000,1,MSE,Oracle,False,False,True,False,True,True,True,True
+111000,1,QLIKE,Oracle,True,False,True,False,False,False,False,False
+111000,1,MAE,Oracle x 0.5,False,False,,,,,,
+111000,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111000,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111000,22,MSE,Oracle,False,False,True,False,True,True,False,False
+111000,22,QLIKE,Oracle,True,False,True,False,False,False,False,False
+111000,22,MAE,Oracle,False,False,,,,,,
+111000,22,MSE-log,Oracle,True,False,,,,,,
+111000,22,MSE-SD,Oracle,False,False,,,,,,
+111001,1,MSE,GJR-t,False,False,True,False,True,True,False,False
+111001,1,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111001,1,MAE,Oracle x 0.5,False,False,,,,,,
+111001,1,MSE-log,Oracle x 0.5,True,False,,,,,,
+111001,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111001,22,MSE,GARCH-t,False,False,True,False,True,True,False,False
+111001,22,QLIKE,GJR-t,False,False,True,False,True,True,False,False
+111001,22,MAE,Oracle x 0.5,False,False,,,,,,
+111001,22,MSE-log,GJR-t,False,False,,,,,,
+111001,22,MSE-SD,GJR-t,False,False,,,,,,
+111002,1,MSE,Oracle,False,False,True,False,True,True,False,False
+111002,1,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111002,1,MAE,Oracle x 0.5,True,False,,,,,,
+111002,1,MSE-log,Oracle x 0.5,True,False,,,,,,
+111002,1,MSE-SD,Oracle x 0.5,True,False,,,,,,
+111002,22,MSE,Oracle,False,False,True,False,True,True,True,False
+111002,22,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111002,22,MAE,GJR-t,False,False,,,,,,
+111002,22,MSE-log,GJR-t,False,False,,,,,,
+111002,22,MSE-SD,GJR-t,False,False,,,,,,
+111003,1,MSE,Oracle,False,False,True,False,True,True,True,True
+111003,1,QLIKE,Oracle,True,False,True,False,False,True,False,False
+111003,1,MAE,Oracle x 0.5,False,False,,,,,,
+111003,1,MSE-log,Oracle x 0.5,True,False,,,,,,
+111003,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111003,22,MSE,Oracle,False,False,True,False,False,False,False,False
+111003,22,QLIKE,Oracle,True,False,True,False,False,True,False,False
+111003,22,MAE,Oracle,False,False,,,,,,
+111003,22,MSE-log,Oracle,True,False,,,,,,
+111003,22,MSE-SD,Oracle,False,False,,,,,,
+111004,1,MSE,Oracle,False,False,True,False,True,True,True,True
+111004,1,QLIKE,Oracle,False,False,True,False,False,True,False,False
+111004,1,MAE,Oracle x 0.5,False,False,,,,,,
+111004,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111004,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111004,22,MSE,Oracle,False,False,True,False,True,True,False,False
+111004,22,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111004,22,MAE,GJR-t,False,False,,,,,,
+111004,22,MSE-log,GJR-t,False,False,,,,,,
+111004,22,MSE-SD,Oracle,False,False,,,,,,
+111005,1,MSE,Oracle,False,False,True,True,True,True,True,True
+111005,1,QLIKE,Oracle,False,False,True,False,True,True,True,False
+111005,1,MAE,Oracle x 0.5,False,False,,,,,,
+111005,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111005,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111005,22,MSE,Oracle,False,False,True,True,True,True,True,True
+111005,22,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111005,22,MAE,Oracle,False,False,,,,,,
+111005,22,MSE-log,GJR-t,False,False,,,,,,
+111005,22,MSE-SD,Oracle,False,False,,,,,,
+111006,1,MSE,GJR-t,True,False,True,False,False,True,False,False
+111006,1,QLIKE,GJR-t,True,False,True,False,False,True,False,False
+111006,1,MAE,Oracle x 0.5,True,False,,,,,,
+111006,1,MSE-log,Oracle x 0.5,True,False,,,,,,
+111006,1,MSE-SD,Oracle x 0.5,True,False,,,,,,
+111006,22,MSE,Oracle,False,False,True,False,True,True,False,False
+111006,22,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111006,22,MAE,Oracle,True,False,,,,,,
+111006,22,MSE-log,Oracle,True,False,,,,,,
+111006,22,MSE-SD,Oracle,True,False,,,,,,
+111007,1,MSE,Oracle,False,False,True,True,True,True,False,True
+111007,1,QLIKE,Oracle,False,False,True,False,False,True,False,False
+111007,1,MAE,Oracle x 0.5,False,False,,,,,,
+111007,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111007,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111007,22,MSE,Oracle,False,False,True,False,True,True,False,False
+111007,22,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111007,22,MAE,Oracle,False,False,,,,,,
+111007,22,MSE-log,GJR-t,False,False,,,,,,
+111007,22,MSE-SD,Oracle,False,False,,,,,,
+111008,1,MSE,Oracle,False,False,True,False,True,True,True,False
+111008,1,QLIKE,Oracle,False,False,True,False,False,False,False,False
+111008,1,MAE,Oracle x 0.5,False,False,,,,,,
+111008,1,MSE-log,Oracle x 0.5,True,False,,,,,,
+111008,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111008,22,MSE,Oracle,False,False,True,False,True,True,False,False
+111008,22,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111008,22,MAE,GARCH-t,False,False,,,,,,
+111008,22,MSE-log,GARCH-t,False,False,,,,,,
+111008,22,MSE-SD,Oracle,False,False,,,,,,
+111009,1,MSE,GARCH-t,False,False,True,True,True,True,True,True
+111009,1,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111009,1,MAE,Oracle x 0.5,False,False,,,,,,
+111009,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111009,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111009,22,MSE,Oracle,False,False,True,True,True,True,True,True
+111009,22,QLIKE,GJR-t,False,False,True,False,True,True,False,False
+111009,22,MAE,Oracle,False,False,,,,,,
+111009,22,MSE-log,Oracle,False,False,,,,,,
+111009,22,MSE-SD,Oracle,False,False,,,,,,
+111010,1,MSE,Oracle,True,False,True,False,False,True,False,False
+111010,1,QLIKE,Oracle,True,False,True,False,False,False,False,False
+111010,1,MAE,Oracle x 0.5,True,False,,,,,,
+111010,1,MSE-log,Oracle x 0.5,True,False,,,,,,
+111010,1,MSE-SD,Oracle x 0.5,True,False,,,,,,
+111010,22,MSE,Oracle,True,False,True,False,False,True,False,False
+111010,22,QLIKE,Oracle,True,False,True,False,False,False,False,False
+111010,22,MAE,Oracle,True,False,,,,,,
+111010,22,MSE-log,Oracle,True,False,,,,,,
+111010,22,MSE-SD,Oracle,True,False,,,,,,
+111011,1,MSE,GJR-t,False,False,True,False,True,True,True,True
+111011,1,QLIKE,Oracle,False,False,True,False,False,True,False,False
+111011,1,MAE,Oracle x 0.5,False,False,,,,,,
+111011,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111011,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111011,22,MSE,Oracle,False,False,True,False,True,True,True,True
+111011,22,QLIKE,Oracle,False,False,True,False,False,True,False,False
+111011,22,MAE,Oracle,False,False,,,,,,
+111011,22,MSE-log,Oracle,False,False,,,,,,
+111011,22,MSE-SD,Oracle,False,False,,,,,,
+111012,1,MSE,Oracle,False,False,True,False,True,True,True,False
+111012,1,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111012,1,MAE,Oracle x 0.5,False,False,,,,,,
+111012,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111012,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111012,22,MSE,Oracle,False,False,True,False,True,True,False,False
+111012,22,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111012,22,MAE,GJR-t,False,False,,,,,,
+111012,22,MSE-log,GJR-t,False,False,,,,,,
+111012,22,MSE-SD,GJR-t,False,False,,,,,,
+111013,1,MSE,GJR-t,False,False,True,False,True,True,True,False
+111013,1,QLIKE,Oracle,False,False,True,False,False,False,False,False
+111013,1,MAE,Oracle x 0.5,False,False,,,,,,
+111013,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111013,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111013,22,MSE,GARCH-t,False,False,True,False,True,True,False,False
+111013,22,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111013,22,MAE,Oracle,False,False,,,,,,
+111013,22,MSE-log,Oracle,True,False,,,,,,
+111013,22,MSE-SD,Oracle,False,False,,,,,,
+111014,1,MSE,GARCH-t,False,False,True,False,True,True,True,True
+111014,1,QLIKE,Oracle,False,False,True,False,True,True,True,False
+111014,1,MAE,Oracle x 0.5,False,True,,,,,,
+111014,1,MSE-log,Oracle x 0.5,False,True,,,,,,
+111014,1,MSE-SD,Oracle x 0.5,False,True,,,,,,
+111014,22,MSE,GARCH-t,False,False,True,False,True,True,True,True
+111014,22,QLIKE,GARCH-t,False,False,True,False,True,True,True,False
+111014,22,MAE,GARCH-t,False,False,,,,,,
+111014,22,MSE-log,GARCH-t,False,False,,,,,,
+111014,22,MSE-SD,GARCH-t,False,False,,,,,,
+111015,1,MSE,GJR-t,False,False,False,False,True,True,False,False
+111015,1,QLIKE,Oracle,True,False,True,False,False,True,False,False
+111015,1,MAE,Oracle x 0.5,False,False,,,,,,
+111015,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111015,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111015,22,MSE,GJR-t,False,False,True,False,True,True,False,False
+111015,22,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111015,22,MAE,GJR-t,False,False,,,,,,
+111015,22,MSE-log,Oracle,True,False,,,,,,
+111015,22,MSE-SD,Oracle,False,False,,,,,,
+111016,1,MSE,Oracle,False,False,True,False,True,True,True,False
+111016,1,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111016,1,MAE,Oracle x 0.5,False,True,,,,,,
+111016,1,MSE-log,Oracle x 0.5,False,True,,,,,,
+111016,1,MSE-SD,Oracle x 0.5,False,True,,,,,,
+111016,22,MSE,GARCH-t,False,False,True,False,True,True,True,True
+111016,22,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111016,22,MAE,GARCH-t,False,True,,,,,,
+111016,22,MSE-log,Oracle,False,True,,,,,,
+111016,22,MSE-SD,Oracle,False,False,,,,,,
+111017,1,MSE,Oracle,False,False,True,False,True,True,True,True
+111017,1,QLIKE,Oracle,False,False,True,False,False,True,False,False
+111017,1,MAE,Oracle x 0.5,False,False,,,,,,
+111017,1,MSE-log,Oracle x 0.5,True,False,,,,,,
+111017,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111017,22,MSE,GJR-t,False,False,True,False,True,True,True,True
+111017,22,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111017,22,MAE,GJR-t,False,False,,,,,,
+111017,22,MSE-log,Oracle,False,False,,,,,,
+111017,22,MSE-SD,Oracle,False,False,,,,,,
+111018,1,MSE,Oracle,False,False,True,False,True,True,True,False
+111018,1,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111018,1,MAE,Oracle x 0.5,False,True,,,,,,
+111018,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111018,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111018,22,MSE,GJR-t,False,False,False,False,True,True,False,False
+111018,22,QLIKE,GJR-t,False,False,True,False,True,True,False,False
+111018,22,MAE,GARCH-t,False,True,,,,,,
+111018,22,MSE-log,GARCH-t,False,False,,,,,,
+111018,22,MSE-SD,GARCH-t,False,False,,,,,,
+111019,1,MSE,Oracle,False,False,True,False,True,True,True,True
+111019,1,QLIKE,Oracle,False,False,True,False,False,False,False,False
+111019,1,MAE,Oracle x 0.5,False,False,,,,,,
+111019,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111019,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111019,22,MSE,Oracle,False,False,True,False,True,True,True,True
+111019,22,QLIKE,Oracle,False,False,True,False,False,False,False,False
+111019,22,MAE,Oracle,False,False,,,,,,
+111019,22,MSE-log,Oracle,False,False,,,,,,
+111019,22,MSE-SD,Oracle,False,False,,,,,,
+111020,1,MSE,Oracle,False,False,True,False,True,True,True,False
+111020,1,QLIKE,Oracle,True,False,True,False,False,True,False,False
+111020,1,MAE,Oracle x 0.5,False,False,,,,,,
+111020,1,MSE-log,Oracle x 0.5,True,False,,,,,,
+111020,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111020,22,MSE,Oracle,True,False,True,False,False,True,False,False
+111020,22,QLIKE,Oracle,True,False,True,False,False,True,False,False
+111020,22,MAE,GJR-t,False,False,,,,,,
+111020,22,MSE-log,GJR-t,True,False,,,,,,
+111020,22,MSE-SD,GJR-t,True,False,,,,,,
+111021,1,MSE,Oracle,True,False,True,False,True,True,False,False
+111021,1,QLIKE,Oracle,True,False,True,False,False,False,False,False
+111021,1,MAE,Oracle x 0.5,True,False,,,,,,
+111021,1,MSE-log,Oracle x 0.5,True,False,,,,,,
+111021,1,MSE-SD,Oracle x 0.5,True,False,,,,,,
+111021,22,MSE,Oracle,False,False,True,False,True,True,False,False
+111021,22,QLIKE,Oracle,False,False,True,False,False,True,False,False
+111021,22,MAE,Oracle,False,False,,,,,,
+111021,22,MSE-log,Oracle,False,False,,,,,,
+111021,22,MSE-SD,Oracle,False,False,,,,,,
+111022,1,MSE,Oracle,False,False,True,False,True,True,False,False
+111022,1,QLIKE,GJR-t,False,False,True,False,True,True,False,False
+111022,1,MAE,Oracle x 0.5,False,False,,,,,,
+111022,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111022,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111022,22,MSE,GJR-t,False,False,True,False,True,True,False,False
+111022,22,QLIKE,GJR-t,False,False,True,False,True,True,False,False
+111022,22,MAE,GARCH-t,False,False,,,,,,
+111022,22,MSE-log,GARCH-t,False,False,,,,,,
+111022,22,MSE-SD,GARCH-t,False,False,,,,,,
+111023,1,MSE,Roll21,False,False,True,True,True,True,True,True
+111023,1,QLIKE,GJR-t,False,False,True,False,True,True,False,False
+111023,1,MAE,Oracle x 0.5,False,True,,,,,,
+111023,1,MSE-log,Oracle x 0.5,False,True,,,,,,
+111023,1,MSE-SD,Oracle x 0.5,False,True,,,,,,
+111023,22,MSE,GARCH-t,False,False,True,True,True,True,True,False
+111023,22,QLIKE,GARCH-t,False,False,True,False,True,True,False,False
+111023,22,MAE,GARCH-t,False,True,,,,,,
+111023,22,MSE-log,GARCH-t,False,True,,,,,,
+111023,22,MSE-SD,GARCH-t,False,False,,,,,,
+111024,1,MSE,GARCH-t,False,False,True,False,True,True,False,False
+111024,1,QLIKE,GJR-t,False,False,True,False,True,True,False,False
+111024,1,MAE,Oracle x 0.5,False,False,,,,,,
+111024,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111024,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111024,22,MSE,GARCH-t,False,False,True,False,True,True,False,False
+111024,22,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111024,22,MAE,GJR-t,False,False,,,,,,
+111024,22,MSE-log,Oracle,False,False,,,,,,
+111024,22,MSE-SD,GJR-t,False,False,,,,,,
+111025,1,MSE,Oracle,False,False,True,False,True,True,True,True
+111025,1,QLIKE,Oracle,False,False,True,False,False,True,False,False
+111025,1,MAE,Oracle x 0.5,False,False,,,,,,
+111025,1,MSE-log,Oracle x 0.5,True,False,,,,,,
+111025,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111025,22,MSE,Oracle,False,False,True,False,False,False,False,False
+111025,22,QLIKE,Oracle,False,False,True,False,True,True,True,False
+111025,22,MAE,GJR-t,False,False,,,,,,
+111025,22,MSE-log,GJR-t,False,False,,,,,,
+111025,22,MSE-SD,Oracle,False,False,,,,,,
+111026,1,MSE,GJR-t,True,False,True,False,False,True,False,False
+111026,1,QLIKE,Oracle,True,False,True,False,False,True,False,False
+111026,1,MAE,Oracle x 0.5,True,False,,,,,,
+111026,1,MSE-log,Oracle x 0.5,True,False,,,,,,
+111026,1,MSE-SD,Oracle x 0.5,True,False,,,,,,
+111026,22,MSE,GJR-t,False,False,True,False,True,True,False,False
+111026,22,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111026,22,MAE,GJR-t,True,False,,,,,,
+111026,22,MSE-log,GJR-t,True,False,,,,,,
+111026,22,MSE-SD,GJR-t,False,False,,,,,,
+111027,1,MSE,GJR-t,True,False,True,False,False,True,False,False
+111027,1,QLIKE,Oracle,False,False,True,False,False,False,False,False
+111027,1,MAE,Oracle x 0.5,True,False,,,,,,
+111027,1,MSE-log,Oracle x 0.5,True,False,,,,,,
+111027,1,MSE-SD,Oracle x 0.5,True,False,,,,,,
+111027,22,MSE,Oracle,False,False,True,False,True,True,True,False
+111027,22,QLIKE,Oracle,False,False,True,False,False,False,False,False
+111027,22,MAE,Oracle,False,False,,,,,,
+111027,22,MSE-log,Oracle,False,False,,,,,,
+111027,22,MSE-SD,Oracle,False,False,,,,,,
+111028,1,MSE,Oracle,False,False,True,False,True,True,True,False
+111028,1,QLIKE,Oracle,True,False,True,False,False,False,False,False
+111028,1,MAE,Oracle x 0.5,False,False,,,,,,
+111028,1,MSE-log,Oracle x 0.5,True,False,,,,,,
+111028,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111028,22,MSE,GJR-t,False,False,True,False,True,True,False,False
+111028,22,QLIKE,Oracle,True,False,True,False,False,False,False,False
+111028,22,MAE,Oracle x 0.5,False,False,,,,,,
+111028,22,MSE-log,Oracle,True,False,,,,,,
+111028,22,MSE-SD,Oracle,False,False,,,,,,
+111029,1,MSE,GJR-t,False,False,True,False,True,True,True,False
+111029,1,QLIKE,GJR-t,False,False,True,False,True,True,True,False
+111029,1,MAE,Oracle x 0.5,False,False,,,,,,
+111029,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111029,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111029,22,MSE,GJR-t,False,False,True,False,True,True,True,False
+111029,22,QLIKE,GJR-t,False,False,True,False,True,True,True,False
+111029,22,MAE,GJR-t,False,False,,,,,,
+111029,22,MSE-log,GJR-t,False,False,,,,,,
+111029,22,MSE-SD,GJR-t,False,False,,,,,,
+111030,1,MSE,Oracle,False,False,True,False,True,True,True,True
+111030,1,QLIKE,GARCH-t,False,False,True,False,True,True,False,False
+111030,1,MAE,Oracle x 0.5,True,False,,,,,,
+111030,1,MSE-log,Oracle x 0.5,True,False,,,,,,
+111030,1,MSE-SD,Oracle x 0.5,True,False,,,,,,
+111030,22,MSE,Oracle,False,False,True,False,True,True,True,True
+111030,22,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111030,22,MAE,GJR-t,False,False,,,,,,
+111030,22,MSE-log,GJR-t,False,False,,,,,,
+111030,22,MSE-SD,Oracle,False,False,,,,,,
+111031,1,MSE,GJR-t,False,False,True,True,True,True,True,True
+111031,1,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111031,1,MAE,Oracle x 0.5,False,False,,,,,,
+111031,1,MSE-log,Oracle x 0.5,False,True,,,,,,
+111031,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111031,22,MSE,GJR-t,False,False,True,True,True,True,True,True
+111031,22,QLIKE,GARCH-t,False,False,True,False,True,True,True,False
+111031,22,MAE,Oracle,False,False,,,,,,
+111031,22,MSE-log,Oracle,False,False,,,,,,
+111031,22,MSE-SD,GJR-t,False,False,,,,,,
+111032,1,MSE,GJR-t,False,False,True,False,True,True,True,True
+111032,1,QLIKE,Oracle,True,False,True,False,False,True,False,False
+111032,1,MAE,Oracle x 0.5,False,False,,,,,,
+111032,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111032,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111032,22,MSE,Oracle,False,False,True,False,True,True,True,False
+111032,22,QLIKE,Oracle,True,False,True,False,True,True,False,False
+111032,22,MAE,GJR-t,True,False,,,,,,
+111032,22,MSE-log,GJR-t,False,False,,,,,,
+111032,22,MSE-SD,GJR-t,True,False,,,,,,
+111033,1,MSE,Oracle,False,False,True,True,True,True,True,True
+111033,1,QLIKE,Oracle,False,False,True,False,False,False,False,False
+111033,1,MAE,Oracle x 0.5,False,False,,,,,,
+111033,1,MSE-log,Oracle x 0.5,True,False,,,,,,
+111033,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111033,22,MSE,Oracle,False,False,True,False,False,False,False,False
+111033,22,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111033,22,MAE,Oracle,False,False,,,,,,
+111033,22,MSE-log,Oracle,False,False,,,,,,
+111033,22,MSE-SD,Oracle,False,False,,,,,,
+111034,1,MSE,GJR-t,False,False,True,True,True,True,True,True
+111034,1,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111034,1,MAE,Oracle x 0.5,False,False,,,,,,
+111034,1,MSE-log,Oracle x 0.5,True,False,,,,,,
+111034,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111034,22,MSE,GARCH-t,False,False,True,False,True,True,True,True
+111034,22,QLIKE,Oracle,False,False,True,False,True,True,True,False
+111034,22,MAE,GARCH-t,False,False,,,,,,
+111034,22,MSE-log,GJR-t,False,False,,,,,,
+111034,22,MSE-SD,GJR-t,False,False,,,,,,
+111035,1,MSE,Oracle,False,False,True,False,True,True,True,True
+111035,1,QLIKE,Oracle,False,False,True,False,False,True,False,False
+111035,1,MAE,Oracle x 0.5,False,False,,,,,,
+111035,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111035,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111035,22,MSE,Oracle,False,False,True,False,True,True,True,True
+111035,22,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111035,22,MAE,Oracle,False,False,,,,,,
+111035,22,MSE-log,Oracle,True,False,,,,,,
+111035,22,MSE-SD,Oracle,False,False,,,,,,
+111036,1,MSE,GJR-t,False,False,True,False,True,True,True,True
+111036,1,QLIKE,Oracle,True,False,True,False,False,True,False,False
+111036,1,MAE,Oracle x 0.5,False,False,,,,,,
+111036,1,MSE-log,Oracle x 0.5,True,False,,,,,,
+111036,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111036,22,MSE,Oracle,False,False,True,False,True,True,False,False
+111036,22,QLIKE,Oracle,False,False,True,False,False,False,False,False
+111036,22,MAE,Oracle,False,False,,,,,,
+111036,22,MSE-log,Oracle,True,False,,,,,,
+111036,22,MSE-SD,Oracle,False,False,,,,,,
+111037,1,MSE,Oracle,True,False,True,False,False,True,False,False
+111037,1,QLIKE,Oracle,True,False,True,False,False,True,False,False
+111037,1,MAE,Oracle x 0.5,False,False,,,,,,
+111037,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111037,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111037,22,MSE,GJR-t,False,False,True,False,True,True,False,False
+111037,22,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111037,22,MAE,GJR-t,False,False,,,,,,
+111037,22,MSE-log,GJR-t,False,False,,,,,,
+111037,22,MSE-SD,GJR-t,False,False,,,,,,
+111038,1,MSE,Oracle,True,False,True,False,False,True,False,False
+111038,1,QLIKE,Oracle,True,False,True,False,False,True,False,False
+111038,1,MAE,Oracle x 0.5,True,False,,,,,,
+111038,1,MSE-log,Oracle x 0.5,True,False,,,,,,
+111038,1,MSE-SD,Oracle x 0.5,True,False,,,,,,
+111038,22,MSE,GJR-t,False,False,True,False,False,True,False,False
+111038,22,QLIKE,Oracle,False,False,True,False,False,True,False,False
+111038,22,MAE,GJR-t,True,False,,,,,,
+111038,22,MSE-log,GJR-t,True,False,,,,,,
+111038,22,MSE-SD,GJR-t,True,False,,,,,,
+111039,1,MSE,Oracle,False,False,True,False,True,False,True,False
+111039,1,QLIKE,Oracle,False,False,True,False,False,False,False,False
+111039,1,MAE,Oracle x 0.5,False,False,,,,,,
+111039,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111039,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111039,22,MSE,Oracle,False,False,True,False,True,False,False,False
+111039,22,QLIKE,Oracle,False,False,True,False,True,False,False,False
+111039,22,MAE,GARCH-t,False,True,,,,,,
+111039,22,MSE-log,Oracle,False,False,,,,,,
+111039,22,MSE-SD,Oracle,False,False,,,,,,
+111040,1,MSE,Oracle,False,False,True,False,True,True,True,False
+111040,1,QLIKE,Oracle,True,False,True,False,True,True,False,False
+111040,1,MAE,Oracle x 0.5,False,False,,,,,,
+111040,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111040,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111040,22,MSE,GJR-t,False,False,True,False,True,True,False,False
+111040,22,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111040,22,MAE,Oracle,False,False,,,,,,
+111040,22,MSE-log,Oracle,False,False,,,,,,
+111040,22,MSE-SD,Oracle,False,False,,,,,,
+111041,1,MSE,Oracle,False,False,True,False,True,True,True,True
+111041,1,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111041,1,MAE,Oracle x 0.5,True,False,,,,,,
+111041,1,MSE-log,Oracle x 0.5,True,False,,,,,,
+111041,1,MSE-SD,Oracle x 0.5,True,False,,,,,,
+111041,22,MSE,Oracle,False,False,True,False,True,True,True,True
+111041,22,QLIKE,GJR-t,False,False,True,False,True,True,False,False
+111041,22,MAE,Oracle,True,False,,,,,,
+111041,22,MSE-log,Oracle,True,False,,,,,,
+111041,22,MSE-SD,Oracle,True,False,,,,,,
+111042,1,MSE,Oracle,False,False,True,False,True,True,True,True
+111042,1,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111042,1,MAE,Oracle x 0.5,True,False,,,,,,
+111042,1,MSE-log,Oracle x 0.5,True,False,,,,,,
+111042,1,MSE-SD,Oracle x 0.5,True,False,,,,,,
+111042,22,MSE,Oracle,False,False,True,False,True,True,True,True
+111042,22,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111042,22,MAE,GJR-t,True,False,,,,,,
+111042,22,MSE-log,GJR-t,True,False,,,,,,
+111042,22,MSE-SD,GJR-t,False,False,,,,,,
+111043,1,MSE,Oracle,False,False,True,False,True,True,True,True
+111043,1,QLIKE,Oracle,False,False,True,False,False,False,False,False
+111043,1,MAE,Oracle x 0.5,False,False,,,,,,
+111043,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111043,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111043,22,MSE,Oracle,False,False,True,True,True,True,True,True
+111043,22,QLIKE,Oracle,False,False,True,False,False,False,False,False
+111043,22,MAE,Oracle,False,False,,,,,,
+111043,22,MSE-log,Oracle,False,False,,,,,,
+111043,22,MSE-SD,Oracle,False,False,,,,,,
+111044,1,MSE,Oracle,True,False,True,False,False,True,False,False
+111044,1,QLIKE,Oracle,True,False,True,False,False,False,False,False
+111044,1,MAE,Oracle x 0.5,False,False,,,,,,
+111044,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111044,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111044,22,MSE,Oracle,True,False,True,False,False,False,False,False
+111044,22,QLIKE,Oracle,True,False,True,False,False,False,False,False
+111044,22,MAE,Oracle,True,False,,,,,,
+111044,22,MSE-log,Oracle,False,False,,,,,,
+111044,22,MSE-SD,Oracle,True,False,,,,,,
+111045,1,MSE,Oracle,False,False,True,False,True,True,False,False
+111045,1,QLIKE,Oracle,False,False,True,False,False,True,False,False
+111045,1,MAE,Oracle x 0.5,False,False,,,,,,
+111045,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111045,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111045,22,MSE,Oracle,False,False,True,False,True,True,False,False
+111045,22,QLIKE,GJR-t,False,False,True,False,True,True,False,False
+111045,22,MAE,Oracle,False,False,,,,,,
+111045,22,MSE-log,Oracle,False,False,,,,,,
+111045,22,MSE-SD,Oracle,False,False,,,,,,
+111046,1,MSE,GARCH-t,False,False,False,False,True,True,False,False
+111046,1,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111046,1,MAE,Oracle x 0.5,False,False,,,,,,
+111046,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111046,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111046,22,MSE,GARCH-t,False,False,False,False,True,True,False,False
+111046,22,QLIKE,GJR-t,False,False,True,False,True,True,False,False
+111046,22,MAE,GARCH-t,False,False,,,,,,
+111046,22,MSE-log,Oracle,False,False,,,,,,
+111046,22,MSE-SD,GARCH-t,False,False,,,,,,
+111047,1,MSE,Oracle,False,False,True,False,True,True,True,True
+111047,1,QLIKE,GJR-t,False,False,True,False,False,True,False,False
+111047,1,MAE,Oracle x 0.5,False,False,,,,,,
+111047,1,MSE-log,Oracle x 0.5,True,False,,,,,,
+111047,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111047,22,MSE,GARCH-t,False,False,True,False,True,True,False,True
+111047,22,QLIKE,GARCH-t,False,False,True,False,True,True,True,False
+111047,22,MAE,GARCH-t,False,False,,,,,,
+111047,22,MSE-log,Oracle,False,False,,,,,,
+111047,22,MSE-SD,GARCH-t,False,False,,,,,,
+111048,1,MSE,GJR-t,False,False,True,False,True,True,True,False
+111048,1,QLIKE,GJR-t,True,False,True,False,False,True,False,False
+111048,1,MAE,Oracle x 0.5,True,False,,,,,,
+111048,1,MSE-log,Oracle x 0.5,True,False,,,,,,
+111048,1,MSE-SD,Oracle x 0.5,True,False,,,,,,
+111048,22,MSE,Oracle,True,False,True,False,False,True,False,False
+111048,22,QLIKE,Oracle,True,False,True,False,False,True,False,False
+111048,22,MAE,Oracle,True,False,,,,,,
+111048,22,MSE-log,Oracle,True,False,,,,,,
+111048,22,MSE-SD,Oracle,True,False,,,,,,
+111049,1,MSE,Oracle,False,False,True,False,True,True,True,True
+111049,1,QLIKE,Oracle,False,False,True,False,True,True,True,True
+111049,1,MAE,Oracle x 0.5,False,False,,,,,,
+111049,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111049,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111049,22,MSE,Oracle,False,False,True,False,True,True,True,False
+111049,22,QLIKE,Oracle,False,False,True,False,True,False,False,False
+111049,22,MAE,GARCH-t,False,False,,,,,,
+111049,22,MSE-log,GARCH-t,False,False,,,,,,
+111049,22,MSE-SD,GARCH-t,False,False,,,,,,
+111050,1,MSE,Oracle,False,False,True,False,True,True,True,True
+111050,1,QLIKE,Oracle,False,False,True,False,True,False,False,False
+111050,1,MAE,Oracle x 0.5,False,False,,,,,,
+111050,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111050,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111050,22,MSE,Oracle,False,False,True,True,True,True,True,True
+111050,22,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111050,22,MAE,Oracle,False,False,,,,,,
+111050,22,MSE-log,Oracle,False,False,,,,,,
+111050,22,MSE-SD,Oracle,False,False,,,,,,
+111051,1,MSE,GJR-t,False,False,True,False,True,True,True,True
+111051,1,QLIKE,Oracle,True,False,True,False,False,False,False,False
+111051,1,MAE,Oracle x 0.5,False,False,,,,,,
+111051,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111051,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111051,22,MSE,GJR-t,False,False,True,False,True,True,True,True
+111051,22,QLIKE,Oracle,False,False,True,False,False,True,False,False
+111051,22,MAE,GJR-t,False,False,,,,,,
+111051,22,MSE-log,Oracle,False,False,,,,,,
+111051,22,MSE-SD,Oracle,False,False,,,,,,
+111052,1,MSE,Oracle,False,False,True,False,True,True,False,False
+111052,1,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111052,1,MAE,Oracle x 0.5,False,False,,,,,,
+111052,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111052,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111052,22,MSE,GARCH-t,False,False,True,False,True,True,False,False
+111052,22,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111052,22,MAE,GARCH-t,False,False,,,,,,
+111052,22,MSE-log,GARCH-t,False,False,,,,,,
+111052,22,MSE-SD,GARCH-t,False,False,,,,,,
+111053,1,MSE,Oracle,False,False,True,False,False,False,False,False
+111053,1,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111053,1,MAE,Oracle x 0.5,True,False,,,,,,
+111053,1,MSE-log,Oracle x 0.5,True,False,,,,,,
+111053,1,MSE-SD,Oracle x 0.5,True,False,,,,,,
+111053,22,MSE,Oracle,False,False,True,False,False,False,False,False
+111053,22,QLIKE,Oracle,True,False,True,False,False,True,False,False
+111053,22,MAE,Oracle,False,False,,,,,,
+111053,22,MSE-log,Oracle,True,False,,,,,,
+111053,22,MSE-SD,Oracle,False,False,,,,,,
+111054,1,MSE,Oracle,False,False,True,False,True,True,True,True
+111054,1,QLIKE,Oracle,False,False,True,False,False,False,False,False
+111054,1,MAE,Oracle x 0.5,False,False,,,,,,
+111054,1,MSE-log,Oracle x 0.5,True,False,,,,,,
+111054,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111054,22,MSE,Oracle,False,False,True,False,True,True,True,False
+111054,22,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111054,22,MAE,Oracle,False,False,,,,,,
+111054,22,MSE-log,Oracle,True,False,,,,,,
+111054,22,MSE-SD,Oracle,False,False,,,,,,
+111055,1,MSE,GJR-t,False,False,True,True,True,True,True,True
+111055,1,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111055,1,MAE,Oracle x 0.5,True,False,,,,,,
+111055,1,MSE-log,Oracle x 0.5,True,False,,,,,,
+111055,1,MSE-SD,Oracle x 0.5,True,False,,,,,,
+111055,22,MSE,GJR-t,False,False,True,True,True,True,True,True
+111055,22,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111055,22,MAE,Oracle,True,False,,,,,,
+111055,22,MSE-log,Oracle,True,False,,,,,,
+111055,22,MSE-SD,Oracle,False,False,,,,,,
+111056,1,MSE,GARCH-t,False,False,True,False,True,True,True,False
+111056,1,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111056,1,MAE,Oracle x 0.5,False,False,,,,,,
+111056,1,MSE-log,Oracle x 0.5,True,False,,,,,,
+111056,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111056,22,MSE,Oracle,False,False,True,False,True,True,False,False
+111056,22,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111056,22,MAE,Oracle,False,False,,,,,,
+111056,22,MSE-log,Oracle,False,False,,,,,,
+111056,22,MSE-SD,Oracle,False,False,,,,,,
+111057,1,MSE,Oracle,False,False,True,False,True,True,False,False
+111057,1,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111057,1,MAE,Oracle x 0.5,True,False,,,,,,
+111057,1,MSE-log,Oracle x 0.5,True,False,,,,,,
+111057,1,MSE-SD,Oracle x 0.5,True,False,,,,,,
+111057,22,MSE,Oracle,False,False,True,False,True,True,False,False
+111057,22,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111057,22,MAE,GJR-t,False,False,,,,,,
+111057,22,MSE-log,GJR-t,False,False,,,,,,
+111057,22,MSE-SD,GJR-t,False,False,,,,,,
+111058,1,MSE,Oracle,False,False,True,False,True,True,True,True
+111058,1,QLIKE,Oracle,True,False,True,False,False,True,False,False
+111058,1,MAE,Oracle x 0.5,False,False,,,,,,
+111058,1,MSE-log,Oracle x 0.5,True,False,,,,,,
+111058,1,MSE-SD,Oracle x 0.5,True,False,,,,,,
+111058,22,MSE,Oracle,False,False,True,False,True,True,False,False
+111058,22,QLIKE,GJR-t,True,False,True,False,False,True,False,False
+111058,22,MAE,GJR-t,False,False,,,,,,
+111058,22,MSE-log,GJR-t,True,False,,,,,,
+111058,22,MSE-SD,GJR-t,False,False,,,,,,
+111059,1,MSE,Oracle,False,False,True,False,True,True,False,False
+111059,1,QLIKE,Oracle,True,False,True,False,False,True,False,False
+111059,1,MAE,Oracle x 0.5,False,False,,,,,,
+111059,1,MSE-log,Oracle x 0.5,True,False,,,,,,
+111059,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111059,22,MSE,Oracle,False,False,True,False,False,False,False,False
+111059,22,QLIKE,Oracle,False,False,True,False,False,False,False,False
+111059,22,MAE,Oracle,True,False,,,,,,
+111059,22,MSE-log,Oracle,True,False,,,,,,
+111059,22,MSE-SD,Oracle,False,False,,,,,,
+111060,1,MSE,Oracle,False,False,True,False,True,True,True,False
+111060,1,QLIKE,GARCH-t,False,False,True,False,True,True,True,False
+111060,1,MAE,Oracle x 0.5,False,False,,,,,,
+111060,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111060,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111060,22,MSE,Oracle,False,False,True,False,False,False,True,True
+111060,22,QLIKE,Oracle,False,False,True,False,False,False,False,False
+111060,22,MAE,Oracle,False,False,,,,,,
+111060,22,MSE-log,Oracle,False,False,,,,,,
+111060,22,MSE-SD,Oracle,False,False,,,,,,
+111061,1,MSE,GJR-t,True,False,True,False,False,True,False,False
+111061,1,QLIKE,Oracle,True,False,True,False,False,True,False,False
+111061,1,MAE,Oracle x 0.5,False,False,,,,,,
+111061,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111061,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111061,22,MSE,GJR-t,False,False,True,False,True,True,False,False
+111061,22,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111061,22,MAE,GJR-t,False,False,,,,,,
+111061,22,MSE-log,GJR-t,False,False,,,,,,
+111061,22,MSE-SD,GJR-t,False,False,,,,,,
+111062,1,MSE,Oracle,False,False,True,False,True,True,True,False
+111062,1,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111062,1,MAE,Oracle x 0.5,False,False,,,,,,
+111062,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111062,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111062,22,MSE,GARCH-t,False,False,True,False,True,True,False,False
+111062,22,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111062,22,MAE,Oracle,False,False,,,,,,
+111062,22,MSE-log,Oracle,False,False,,,,,,
+111062,22,MSE-SD,Oracle,False,False,,,,,,
+111063,1,MSE,Oracle,False,False,True,True,True,True,True,True
+111063,1,QLIKE,Oracle,False,False,True,False,False,True,False,False
+111063,1,MAE,Oracle x 0.5,False,False,,,,,,
+111063,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111063,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111063,22,MSE,GARCH-t,False,False,True,True,True,True,True,True
+111063,22,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111063,22,MAE,Oracle,False,False,,,,,,
+111063,22,MSE-log,Oracle,False,False,,,,,,
+111063,22,MSE-SD,Oracle,False,False,,,,,,
+111064,1,MSE,Oracle,False,False,True,False,True,True,False,False
+111064,1,QLIKE,Oracle,False,False,True,False,False,False,False,False
+111064,1,MAE,Oracle x 0.5,False,False,,,,,,
+111064,1,MSE-log,Oracle x 0.5,True,False,,,,,,
+111064,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111064,22,MSE,Oracle,False,False,True,False,True,True,False,False
+111064,22,QLIKE,Oracle,False,False,True,False,False,True,False,False
+111064,22,MAE,GJR-t,False,False,,,,,,
+111064,22,MSE-log,GJR-t,False,False,,,,,,
+111064,22,MSE-SD,Oracle,False,False,,,,,,
+111065,1,MSE,Oracle,False,False,True,False,True,True,False,False
+111065,1,QLIKE,Oracle,True,False,True,False,False,True,False,False
+111065,1,MAE,Oracle x 0.5,False,False,,,,,,
+111065,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111065,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111065,22,MSE,Oracle,False,False,True,False,True,True,False,False
+111065,22,QLIKE,Oracle,True,False,True,False,False,True,False,False
+111065,22,MAE,GJR-t,False,False,,,,,,
+111065,22,MSE-log,GJR-t,False,False,,,,,,
+111065,22,MSE-SD,GJR-t,False,False,,,,,,
+111066,1,MSE,Oracle,False,False,True,False,True,True,False,False
+111066,1,QLIKE,Oracle,True,False,True,False,False,True,False,False
+111066,1,MAE,Oracle x 0.5,False,False,,,,,,
+111066,1,MSE-log,Oracle x 0.5,True,False,,,,,,
+111066,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111066,22,MSE,GJR-t,False,False,True,False,True,True,False,False
+111066,22,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111066,22,MAE,GJR-t,False,False,,,,,,
+111066,22,MSE-log,GJR-t,False,False,,,,,,
+111066,22,MSE-SD,GJR-t,False,False,,,,,,
+111067,1,MSE,Oracle,True,False,True,False,False,True,False,False
+111067,1,QLIKE,Oracle,True,False,True,False,False,False,False,False
+111067,1,MAE,Oracle x 0.5,True,False,,,,,,
+111067,1,MSE-log,Oracle x 0.5,True,False,,,,,,
+111067,1,MSE-SD,Oracle x 0.5,True,False,,,,,,
+111067,22,MSE,Oracle,False,False,True,False,True,True,False,False
+111067,22,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111067,22,MAE,GJR-t,False,False,,,,,,
+111067,22,MSE-log,GJR-t,True,False,,,,,,
+111067,22,MSE-SD,GJR-t,True,False,,,,,,
+111068,1,MSE,GJR-t,False,False,True,False,True,True,True,True
+111068,1,QLIKE,Oracle,False,False,True,False,False,False,False,False
+111068,1,MAE,Oracle x 0.5,False,False,,,,,,
+111068,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111068,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111068,22,MSE,Oracle,False,False,True,False,True,True,True,True
+111068,22,QLIKE,Oracle,False,False,True,False,False,True,False,False
+111068,22,MAE,Oracle,False,False,,,,,,
+111068,22,MSE-log,Oracle,False,False,,,,,,
+111068,22,MSE-SD,Oracle,False,False,,,,,,
+111069,1,MSE,Oracle,False,False,True,False,True,True,True,False
+111069,1,QLIKE,Oracle,False,False,True,False,False,False,False,False
+111069,1,MAE,Oracle x 0.5,False,False,,,,,,
+111069,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111069,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111069,22,MSE,Oracle,True,False,True,False,False,True,False,False
+111069,22,QLIKE,Oracle,True,False,True,False,False,True,False,False
+111069,22,MAE,Oracle,True,False,,,,,,
+111069,22,MSE-log,Oracle,True,False,,,,,,
+111069,22,MSE-SD,Oracle,True,False,,,,,,
+111070,1,MSE,GARCH-t,False,False,True,False,True,True,True,True
+111070,1,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111070,1,MAE,Oracle x 0.5,False,False,,,,,,
+111070,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111070,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111070,22,MSE,GARCH-t,False,False,True,False,True,True,True,False
+111070,22,QLIKE,GARCH-t,False,False,True,False,True,True,False,False
+111070,22,MAE,GARCH-t,False,False,,,,,,
+111070,22,MSE-log,GARCH-t,False,False,,,,,,
+111070,22,MSE-SD,GARCH-t,False,False,,,,,,
+111071,1,MSE,GJR-t,False,False,True,False,True,True,False,False
+111071,1,QLIKE,GJR-t,False,False,True,False,True,True,False,False
+111071,1,MAE,Oracle x 0.5,False,False,,,,,,
+111071,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111071,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111071,22,MSE,GJR-t,False,False,True,False,True,True,False,False
+111071,22,QLIKE,GJR-t,False,False,True,False,True,True,False,False
+111071,22,MAE,GJR-t,False,False,,,,,,
+111071,22,MSE-log,Oracle,False,False,,,,,,
+111071,22,MSE-SD,GJR-t,False,False,,,,,,
+111072,1,MSE,Oracle,True,False,True,False,False,True,False,False
+111072,1,QLIKE,GJR-t,False,False,True,False,True,True,False,False
+111072,1,MAE,Oracle x 0.5,True,False,,,,,,
+111072,1,MSE-log,Oracle x 0.5,True,False,,,,,,
+111072,1,MSE-SD,Oracle x 0.5,True,False,,,,,,
+111072,22,MSE,Oracle,False,False,True,False,True,True,False,False
+111072,22,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111072,22,MAE,Oracle,False,False,,,,,,
+111072,22,MSE-log,Oracle,False,False,,,,,,
+111072,22,MSE-SD,Oracle,False,False,,,,,,
+111073,1,MSE,Oracle,False,False,True,False,True,True,False,False
+111073,1,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111073,1,MAE,Oracle x 0.5,False,False,,,,,,
+111073,1,MSE-log,Oracle x 0.5,True,False,,,,,,
+111073,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111073,22,MSE,GJR-t,False,False,True,False,True,True,False,False
+111073,22,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111073,22,MAE,GJR-t,False,False,,,,,,
+111073,22,MSE-log,GJR-t,False,False,,,,,,
+111073,22,MSE-SD,GJR-t,False,False,,,,,,
+111074,1,MSE,Oracle,False,False,True,False,False,False,False,False
+111074,1,QLIKE,Oracle,True,False,True,False,False,False,False,False
+111074,1,MAE,Oracle x 0.5,False,False,,,,,,
+111074,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111074,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111074,22,MSE,Oracle,False,False,True,False,True,False,False,False
+111074,22,QLIKE,Oracle,False,False,True,False,False,False,False,False
+111074,22,MAE,Oracle,False,False,,,,,,
+111074,22,MSE-log,Oracle,False,False,,,,,,
+111074,22,MSE-SD,Oracle,False,False,,,,,,
+111075,1,MSE,Oracle,True,False,True,False,False,True,False,False
+111075,1,QLIKE,Oracle,True,False,True,False,False,False,False,False
+111075,1,MAE,Oracle x 0.5,False,False,,,,,,
+111075,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111075,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111075,22,MSE,Oracle,True,False,True,False,False,True,True,False
+111075,22,QLIKE,Oracle,True,False,True,False,False,False,False,False
+111075,22,MAE,Oracle,True,False,,,,,,
+111075,22,MSE-log,Oracle,True,False,,,,,,
+111075,22,MSE-SD,Oracle,True,False,,,,,,
+111076,1,MSE,Oracle,True,False,True,True,True,True,True,True
+111076,1,QLIKE,Oracle,True,False,True,False,False,True,False,False
+111076,1,MAE,Oracle x 0.5,False,False,,,,,,
+111076,1,MSE-log,Oracle x 0.5,True,False,,,,,,
+111076,1,MSE-SD,Oracle x 0.5,True,False,,,,,,
+111076,22,MSE,Oracle,True,False,True,False,False,True,False,False
+111076,22,QLIKE,Oracle,True,False,True,False,False,True,False,False
+111076,22,MAE,GJR-t,True,False,,,,,,
+111076,22,MSE-log,GJR-t,True,False,,,,,,
+111076,22,MSE-SD,Oracle,True,False,,,,,,
+111077,1,MSE,Oracle,False,False,True,True,True,True,True,True
+111077,1,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111077,1,MAE,Oracle x 0.5,False,False,,,,,,
+111077,1,MSE-log,Oracle x 0.5,True,False,,,,,,
+111077,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111077,22,MSE,GJR-t,False,False,True,False,True,True,True,True
+111077,22,QLIKE,GARCH-t,False,False,True,False,True,True,False,False
+111077,22,MAE,GJR-t,False,False,,,,,,
+111077,22,MSE-log,Oracle,False,False,,,,,,
+111077,22,MSE-SD,GJR-t,False,False,,,,,,
+111078,1,MSE,Oracle,False,False,True,False,True,True,True,False
+111078,1,QLIKE,Oracle,False,False,True,False,True,True,True,False
+111078,1,MAE,Oracle x 0.5,False,False,,,,,,
+111078,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111078,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111078,22,MSE,Oracle,False,False,True,False,True,True,True,True
+111078,22,QLIKE,Oracle,False,False,True,False,True,True,True,False
+111078,22,MAE,EWMA,False,False,,,,,,
+111078,22,MSE-log,Oracle,False,False,,,,,,
+111078,22,MSE-SD,Oracle,False,False,,,,,,
+111079,1,MSE,Oracle,False,False,True,False,True,True,True,False
+111079,1,QLIKE,Oracle,True,False,True,False,False,True,False,False
+111079,1,MAE,Oracle x 0.5,False,False,,,,,,
+111079,1,MSE-log,Oracle x 0.5,True,False,,,,,,
+111079,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111079,22,MSE,Oracle,False,False,True,False,True,True,False,False
+111079,22,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111079,22,MAE,GJR-t,False,False,,,,,,
+111079,22,MSE-log,GJR-t,False,False,,,,,,
+111079,22,MSE-SD,GJR-t,False,False,,,,,,
+111080,1,MSE,Oracle,False,False,True,False,True,True,True,False
+111080,1,QLIKE,Oracle,False,False,True,False,True,True,True,False
+111080,1,MAE,Oracle x 0.5,False,False,,,,,,
+111080,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111080,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111080,22,MSE,GJR-t,False,False,True,False,True,True,False,False
+111080,22,QLIKE,Oracle,False,False,True,False,False,True,False,False
+111080,22,MAE,GJR-t,False,False,,,,,,
+111080,22,MSE-log,Oracle,False,False,,,,,,
+111080,22,MSE-SD,Oracle,False,False,,,,,,
+111081,1,MSE,GJR-t,False,False,True,True,True,True,True,True
+111081,1,QLIKE,Oracle,False,False,True,False,True,True,True,False
+111081,1,MAE,Oracle x 0.5,False,False,,,,,,
+111081,1,MSE-log,Oracle x 0.5,True,False,,,,,,
+111081,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111081,22,MSE,Oracle,False,False,True,True,True,True,True,True
+111081,22,QLIKE,Oracle,True,False,True,False,False,False,True,False
+111081,22,MAE,Oracle,False,False,,,,,,
+111081,22,MSE-log,Oracle,True,False,,,,,,
+111081,22,MSE-SD,Oracle,False,False,,,,,,
+111082,1,MSE,Oracle,False,False,True,True,True,True,True,True
+111082,1,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111082,1,MAE,Oracle x 0.5,True,False,,,,,,
+111082,1,MSE-log,Oracle x 0.5,True,False,,,,,,
+111082,1,MSE-SD,Oracle x 0.5,True,False,,,,,,
+111082,22,MSE,Oracle,False,False,True,True,True,True,True,True
+111082,22,QLIKE,Oracle,False,False,True,False,True,True,True,False
+111082,22,MAE,GJR-t,False,False,,,,,,
+111082,22,MSE-log,GJR-t,False,False,,,,,,
+111082,22,MSE-SD,GJR-t,False,False,,,,,,
+111083,1,MSE,GARCH-t,False,False,True,False,True,True,True,False
+111083,1,QLIKE,Oracle,False,False,True,False,True,True,True,False
+111083,1,MAE,Oracle x 0.5,False,False,,,,,,
+111083,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111083,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111083,22,MSE,GARCH-t,False,False,True,False,True,True,True,False
+111083,22,QLIKE,GARCH-t,False,False,True,False,True,True,False,False
+111083,22,MAE,GARCH-t,False,False,,,,,,
+111083,22,MSE-log,GARCH-t,False,False,,,,,,
+111083,22,MSE-SD,GARCH-t,False,False,,,,,,
+111084,1,MSE,EWMA,False,False,True,False,True,True,True,True
+111084,1,QLIKE,Oracle,False,False,True,False,False,False,False,False
+111084,1,MAE,Oracle x 0.5,False,True,,,,,,
+111084,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111084,1,MSE-SD,Oracle x 0.5,False,True,,,,,,
+111084,22,MSE,Oracle,False,False,True,False,True,True,True,True
+111084,22,QLIKE,Oracle,False,False,True,False,False,False,False,False
+111084,22,MAE,Oracle,False,True,,,,,,
+111084,22,MSE-log,Oracle,False,True,,,,,,
+111084,22,MSE-SD,Oracle,False,True,,,,,,
+111085,1,MSE,Oracle,True,False,True,False,False,True,False,True
+111085,1,QLIKE,Oracle,True,False,True,False,False,True,False,False
+111085,1,MAE,Oracle x 0.5,True,False,,,,,,
+111085,1,MSE-log,Oracle x 0.5,True,False,,,,,,
+111085,1,MSE-SD,Oracle x 0.5,True,False,,,,,,
+111085,22,MSE,Oracle,True,False,True,False,False,True,False,False
+111085,22,QLIKE,Oracle,True,False,True,False,False,True,False,False
+111085,22,MAE,GJR-t,True,False,,,,,,
+111085,22,MSE-log,GJR-t,True,False,,,,,,
+111085,22,MSE-SD,Oracle,True,False,,,,,,
+111086,1,MSE,Oracle,False,False,True,True,True,True,True,True
+111086,1,QLIKE,Oracle,False,False,True,False,False,False,False,False
+111086,1,MAE,Oracle x 0.5,False,False,,,,,,
+111086,1,MSE-log,Oracle x 0.5,True,False,,,,,,
+111086,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111086,22,MSE,Oracle,False,False,True,True,True,False,True,True
+111086,22,QLIKE,Oracle,False,False,True,False,False,False,False,False
+111086,22,MAE,Oracle,False,False,,,,,,
+111086,22,MSE-log,Oracle,False,False,,,,,,
+111086,22,MSE-SD,Oracle,True,False,,,,,,
+111087,1,MSE,Oracle,False,False,True,False,True,True,True,False
+111087,1,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111087,1,MAE,Oracle x 0.5,False,False,,,,,,
+111087,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111087,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111087,22,MSE,GARCH-t,False,False,True,False,True,True,False,False
+111087,22,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111087,22,MAE,Oracle,False,False,,,,,,
+111087,22,MSE-log,Oracle,False,False,,,,,,
+111087,22,MSE-SD,Oracle,False,False,,,,,,
+111088,1,MSE,Oracle,False,False,True,True,True,True,True,True
+111088,1,QLIKE,Oracle,False,False,True,False,False,False,False,False
+111088,1,MAE,Oracle x 0.5,False,False,,,,,,
+111088,1,MSE-log,Oracle x 0.5,True,False,,,,,,
+111088,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111088,22,MSE,Oracle,False,False,True,False,True,True,True,True
+111088,22,QLIKE,Oracle,True,False,True,False,False,False,False,False
+111088,22,MAE,Oracle,False,False,,,,,,
+111088,22,MSE-log,Oracle,True,False,,,,,,
+111088,22,MSE-SD,Oracle,True,False,,,,,,
+111089,1,MSE,GARCH-t,False,False,True,False,True,True,False,False
+111089,1,QLIKE,Oracle,False,False,True,False,True,False,False,False
+111089,1,MAE,Oracle x 0.5,False,False,,,,,,
+111089,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111089,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111089,22,MSE,GJR-t,False,False,True,False,True,True,False,False
+111089,22,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111089,22,MAE,Oracle,False,False,,,,,,
+111089,22,MSE-log,Oracle,False,False,,,,,,
+111089,22,MSE-SD,Oracle,False,False,,,,,,
+111090,1,MSE,GJR-t,False,False,True,True,True,True,True,True
+111090,1,QLIKE,Oracle,False,False,True,False,True,True,True,False
+111090,1,MAE,Oracle x 0.5,False,True,,,,,,
+111090,1,MSE-log,Oracle x 0.5,False,True,,,,,,
+111090,1,MSE-SD,Oracle x 0.5,False,True,,,,,,
+111090,22,MSE,GJR-t,False,False,True,True,True,True,True,True
+111090,22,QLIKE,Oracle,False,False,True,False,True,True,True,False
+111090,22,MAE,GJR-t,False,False,,,,,,
+111090,22,MSE-log,Oracle,False,False,,,,,,
+111090,22,MSE-SD,Oracle,False,False,,,,,,
+111091,1,MSE,Oracle,False,False,True,False,True,True,False,False
+111091,1,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111091,1,MAE,Oracle x 0.5,False,False,,,,,,
+111091,1,MSE-log,Oracle x 0.5,True,False,,,,,,
+111091,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111091,22,MSE,Oracle,False,False,True,False,True,True,False,False
+111091,22,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111091,22,MAE,Oracle,False,False,,,,,,
+111091,22,MSE-log,Oracle,False,False,,,,,,
+111091,22,MSE-SD,Oracle,False,False,,,,,,
+111092,1,MSE,GARCH-t,False,False,True,False,True,True,True,True
+111092,1,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111092,1,MAE,Oracle x 0.5,False,False,,,,,,
+111092,1,MSE-log,Oracle x 0.5,True,False,,,,,,
+111092,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111092,22,MSE,Oracle,False,False,True,False,True,True,False,False
+111092,22,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111092,22,MAE,GJR-t,False,False,,,,,,
+111092,22,MSE-log,GJR-t,False,False,,,,,,
+111092,22,MSE-SD,GJR-t,False,False,,,,,,
+111093,1,MSE,Oracle,False,False,True,True,True,True,True,True
+111093,1,QLIKE,Oracle,True,False,True,False,False,False,False,False
+111093,1,MAE,Oracle x 0.5,False,False,,,,,,
+111093,1,MSE-log,Oracle x 0.5,True,False,,,,,,
+111093,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111093,22,MSE,Oracle,False,False,True,True,True,True,True,True
+111093,22,QLIKE,Oracle,True,False,True,False,False,True,False,False
+111093,22,MAE,Oracle,False,False,,,,,,
+111093,22,MSE-log,Oracle,True,False,,,,,,
+111093,22,MSE-SD,Oracle,False,False,,,,,,
+111094,1,MSE,GJR-t,False,False,True,False,True,True,True,True
+111094,1,QLIKE,Oracle,True,False,True,False,False,True,False,False
+111094,1,MAE,Oracle x 0.5,False,False,,,,,,
+111094,1,MSE-log,Oracle x 0.5,True,False,,,,,,
+111094,1,MSE-SD,Oracle x 0.5,True,False,,,,,,
+111094,22,MSE,GJR-t,False,False,True,False,True,True,True,False
+111094,22,QLIKE,Oracle,False,False,True,False,False,False,False,False
+111094,22,MAE,Oracle,False,False,,,,,,
+111094,22,MSE-log,Oracle,False,False,,,,,,
+111094,22,MSE-SD,Oracle,False,False,,,,,,
+111095,1,MSE,Oracle,False,False,True,False,True,False,True,False
+111095,1,QLIKE,Oracle,False,False,True,False,False,False,False,False
+111095,1,MAE,Oracle x 0.5,False,False,,,,,,
+111095,1,MSE-log,Oracle x 0.5,True,False,,,,,,
+111095,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111095,22,MSE,Oracle,False,False,True,False,True,False,False,False
+111095,22,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111095,22,MAE,Oracle,False,False,,,,,,
+111095,22,MSE-log,Oracle,False,False,,,,,,
+111095,22,MSE-SD,Oracle,False,False,,,,,,
+111096,1,MSE,Oracle,False,False,True,False,False,True,False,False
+111096,1,QLIKE,Oracle,False,False,True,False,False,True,False,False
+111096,1,MAE,Oracle x 0.5,False,False,,,,,,
+111096,1,MSE-log,Oracle x 0.5,True,False,,,,,,
+111096,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111096,22,MSE,Oracle,False,True,True,False,True,False,True,False
+111096,22,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111096,22,MAE,Oracle,False,False,,,,,,
+111096,22,MSE-log,Oracle,False,False,,,,,,
+111096,22,MSE-SD,Oracle,False,False,,,,,,
+111097,1,MSE,Oracle,False,False,True,False,True,True,False,False
+111097,1,QLIKE,Oracle,True,False,True,False,False,True,False,False
+111097,1,MAE,Oracle x 0.5,False,False,,,,,,
+111097,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111097,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111097,22,MSE,Oracle,False,False,True,False,True,True,False,False
+111097,22,QLIKE,GARCH-t,False,False,True,False,True,True,False,False
+111097,22,MAE,GARCH-t,False,False,,,,,,
+111097,22,MSE-log,GARCH-t,False,False,,,,,,
+111097,22,MSE-SD,GARCH-t,False,False,,,,,,
+111098,1,MSE,Oracle,True,False,True,False,False,True,False,False
+111098,1,QLIKE,Oracle,True,False,True,False,False,False,False,False
+111098,1,MAE,Oracle x 0.5,True,False,,,,,,
+111098,1,MSE-log,Oracle x 0.5,True,False,,,,,,
+111098,1,MSE-SD,Oracle x 0.5,True,False,,,,,,
+111098,22,MSE,Oracle,True,False,True,False,False,True,False,False
+111098,22,QLIKE,Oracle,True,False,True,False,False,True,False,False
+111098,22,MAE,GJR-t,False,False,,,,,,
+111098,22,MSE-log,GJR-t,True,False,,,,,,
+111098,22,MSE-SD,Oracle,True,False,,,,,,
+111099,1,MSE,Oracle,True,False,True,False,False,True,False,False
+111099,1,QLIKE,Oracle,True,False,True,False,False,True,False,False
+111099,1,MAE,Oracle x 0.5,True,False,,,,,,
+111099,1,MSE-log,Oracle x 0.5,True,False,,,,,,
+111099,1,MSE-SD,Oracle x 0.5,True,False,,,,,,
+111099,22,MSE,Oracle,True,False,True,False,False,False,False,False
+111099,22,QLIKE,Oracle,False,False,True,False,False,True,False,False
+111099,22,MAE,Oracle,True,False,,,,,,
+111099,22,MSE-log,Oracle,True,False,,,,,,
+111099,22,MSE-SD,Oracle,True,False,,,,,,
+111100,1,MSE,Oracle,False,False,True,True,True,True,True,True
+111100,1,QLIKE,Oracle,True,False,True,False,False,True,False,False
+111100,1,MAE,Oracle x 0.5,False,False,,,,,,
+111100,1,MSE-log,Oracle x 0.5,True,False,,,,,,
+111100,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111100,22,MSE,Oracle,False,False,True,True,True,True,True,False
+111100,22,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111100,22,MAE,GJR-t,False,False,,,,,,
+111100,22,MSE-log,GJR-t,True,False,,,,,,
+111100,22,MSE-SD,Oracle,False,False,,,,,,
+111101,1,MSE,GJR-t,False,False,True,True,True,True,True,True
+111101,1,QLIKE,Oracle,False,False,True,False,True,False,False,False
+111101,1,MAE,Oracle x 0.5,False,False,,,,,,
+111101,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111101,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111101,22,MSE,GJR-t,False,False,True,False,True,True,True,True
+111101,22,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111101,22,MAE,GARCH-t,False,False,,,,,,
+111101,22,MSE-log,Oracle,False,False,,,,,,
+111101,22,MSE-SD,Oracle,False,False,,,,,,
+111102,1,MSE,Oracle,False,False,True,False,True,True,True,True
+111102,1,QLIKE,Oracle,True,False,True,False,False,True,False,False
+111102,1,MAE,Oracle x 0.5,False,False,,,,,,
+111102,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111102,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111102,22,MSE,Oracle,False,False,True,False,True,True,False,False
+111102,22,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111102,22,MAE,Oracle,False,False,,,,,,
+111102,22,MSE-log,Oracle,False,False,,,,,,
+111102,22,MSE-SD,Oracle,False,False,,,,,,
+111103,1,MSE,GJR-t,False,False,True,False,False,True,True,True
+111103,1,QLIKE,Oracle,False,False,True,False,False,True,False,False
+111103,1,MAE,Oracle x 0.5,False,False,,,,,,
+111103,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111103,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111103,22,MSE,Oracle,False,False,True,False,True,True,True,True
+111103,22,QLIKE,Oracle,False,False,True,False,False,True,False,False
+111103,22,MAE,Oracle,False,False,,,,,,
+111103,22,MSE-log,Oracle,False,False,,,,,,
+111103,22,MSE-SD,Oracle,False,False,,,,,,
+111104,1,MSE,Oracle,False,False,True,False,False,False,False,False
+111104,1,QLIKE,Oracle,False,False,True,False,False,False,False,False
+111104,1,MAE,Oracle x 0.5,False,False,,,,,,
+111104,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111104,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111104,22,MSE,Oracle,False,False,True,False,False,False,False,False
+111104,22,QLIKE,Oracle,False,False,True,False,False,False,False,False
+111104,22,MAE,Oracle,False,False,,,,,,
+111104,22,MSE-log,Oracle,False,False,,,,,,
+111104,22,MSE-SD,Oracle,False,False,,,,,,
+111105,1,MSE,Oracle,False,False,True,False,True,True,False,False
+111105,1,QLIKE,Oracle,True,False,True,False,False,True,False,False
+111105,1,MAE,Oracle x 0.5,False,False,,,,,,
+111105,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111105,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111105,22,MSE,GJR-t,False,False,True,False,True,True,False,False
+111105,22,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111105,22,MAE,GARCH-t,False,False,,,,,,
+111105,22,MSE-log,GJR-t,False,False,,,,,,
+111105,22,MSE-SD,GJR-t,False,False,,,,,,
+111106,1,MSE,GJR-t,False,False,False,False,True,True,False,False
+111106,1,QLIKE,GJR-t,False,False,True,False,True,True,False,False
+111106,1,MAE,Oracle x 0.5,False,False,,,,,,
+111106,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111106,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111106,22,MSE,GJR-t,False,False,False,False,True,True,False,False
+111106,22,QLIKE,GJR-t,False,False,False,False,True,True,False,False
+111106,22,MAE,GJR-t,False,False,,,,,,
+111106,22,MSE-log,GARCH-t,False,False,,,,,,
+111106,22,MSE-SD,GJR-t,False,False,,,,,,
+111107,1,MSE,Oracle,False,False,True,False,True,False,True,True
+111107,1,QLIKE,Oracle,False,False,True,False,False,False,False,False
+111107,1,MAE,Oracle x 0.5,False,False,,,,,,
+111107,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111107,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111107,22,MSE,Oracle,False,False,True,False,True,True,True,True
+111107,22,QLIKE,Oracle,False,False,True,False,True,False,False,False
+111107,22,MAE,Oracle,False,False,,,,,,
+111107,22,MSE-log,Oracle,True,False,,,,,,
+111107,22,MSE-SD,Oracle,False,False,,,,,,
+111108,1,MSE,Oracle,False,False,True,False,True,True,True,True
+111108,1,QLIKE,Oracle,True,False,True,False,False,False,False,False
+111108,1,MAE,Oracle x 0.5,False,True,,,,,,
+111108,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111108,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111108,22,MSE,GARCH-t,False,False,True,False,True,True,False,False
+111108,22,QLIKE,GARCH-t,False,False,True,False,True,True,True,False
+111108,22,MAE,GARCH-t,False,False,,,,,,
+111108,22,MSE-log,Oracle,False,False,,,,,,
+111108,22,MSE-SD,GARCH-t,False,False,,,,,,
+111109,1,MSE,Oracle,False,False,True,True,True,True,True,True
+111109,1,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111109,1,MAE,Oracle x 0.5,False,False,,,,,,
+111109,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111109,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111109,22,MSE,GJR-t,False,False,True,True,True,True,True,True
+111109,22,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111109,22,MAE,Oracle,False,False,,,,,,
+111109,22,MSE-log,Oracle,False,False,,,,,,
+111109,22,MSE-SD,Oracle,False,False,,,,,,
+111110,1,MSE,GJR-t,False,False,True,False,True,True,False,False
+111110,1,QLIKE,Oracle,False,False,True,False,False,False,False,False
+111110,1,MAE,Oracle x 0.5,False,False,,,,,,
+111110,1,MSE-log,Oracle x 0.5,True,False,,,,,,
+111110,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111110,22,MSE,GJR-t,False,False,True,False,True,True,False,False
+111110,22,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111110,22,MAE,GJR-t,False,False,,,,,,
+111110,22,MSE-log,GJR-t,False,False,,,,,,
+111110,22,MSE-SD,GJR-t,False,False,,,,,,
+111111,1,MSE,Oracle,False,False,True,False,True,True,True,True
+111111,1,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111111,1,MAE,Oracle x 0.5,False,False,,,,,,
+111111,1,MSE-log,Oracle x 0.5,True,False,,,,,,
+111111,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111111,22,MSE,Oracle,False,False,True,False,True,True,False,False
+111111,22,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111111,22,MAE,GARCH-t,False,False,,,,,,
+111111,22,MSE-log,Oracle,False,False,,,,,,
+111111,22,MSE-SD,Oracle,False,False,,,,,,
+111112,1,MSE,Oracle,False,False,True,False,True,True,True,False
+111112,1,QLIKE,Oracle,True,False,True,False,False,True,False,False
+111112,1,MAE,Oracle x 0.5,False,False,,,,,,
+111112,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111112,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111112,22,MSE,Oracle,False,False,True,False,True,True,False,False
+111112,22,QLIKE,Oracle,False,False,True,False,False,False,False,False
+111112,22,MAE,Oracle,False,False,,,,,,
+111112,22,MSE-log,Oracle,False,False,,,,,,
+111112,22,MSE-SD,Oracle,False,False,,,,,,
+111113,1,MSE,Oracle,False,False,True,False,False,False,False,False
+111113,1,QLIKE,Oracle,True,False,True,False,False,True,False,False
+111113,1,MAE,Oracle x 0.5,False,False,,,,,,
+111113,1,MSE-log,Oracle x 0.5,True,False,,,,,,
+111113,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111113,22,MSE,GARCH-t,False,False,True,False,True,True,True,True
+111113,22,QLIKE,GJR-t,False,False,True,False,True,True,False,False
+111113,22,MAE,Oracle,False,False,,,,,,
+111113,22,MSE-log,Oracle,False,False,,,,,,
+111113,22,MSE-SD,Oracle,False,False,,,,,,
+111114,1,MSE,GJR-t,False,False,True,False,True,True,False,False
+111114,1,QLIKE,Oracle,False,False,True,False,False,True,False,False
+111114,1,MAE,Oracle x 0.5,True,False,,,,,,
+111114,1,MSE-log,Oracle x 0.5,True,False,,,,,,
+111114,1,MSE-SD,Oracle x 0.5,True,False,,,,,,
+111114,22,MSE,GJR-t,False,False,True,False,True,True,False,False
+111114,22,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111114,22,MAE,GJR-t,True,False,,,,,,
+111114,22,MSE-log,GJR-t,True,False,,,,,,
+111114,22,MSE-SD,GJR-t,False,False,,,,,,
+111115,1,MSE,Oracle,False,False,True,True,True,True,True,True
+111115,1,QLIKE,Oracle,False,False,True,False,True,True,True,False
+111115,1,MAE,Oracle x 0.5,False,False,,,,,,
+111115,1,MSE-log,Oracle x 0.5,True,False,,,,,,
+111115,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111115,22,MSE,Oracle,False,False,True,True,True,True,True,True
+111115,22,QLIKE,Oracle,False,False,True,False,True,False,True,False
+111115,22,MAE,Oracle,False,False,,,,,,
+111115,22,MSE-log,Oracle,False,False,,,,,,
+111115,22,MSE-SD,Oracle,False,False,,,,,,
+111116,1,MSE,Oracle,False,False,True,False,True,True,True,True
+111116,1,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111116,1,MAE,Oracle x 0.5,True,False,,,,,,
+111116,1,MSE-log,Oracle x 0.5,True,False,,,,,,
+111116,1,MSE-SD,Oracle x 0.5,True,False,,,,,,
+111116,22,MSE,Oracle,False,False,True,False,True,True,True,True
+111116,22,QLIKE,GJR-t,False,False,True,False,True,True,False,False
+111116,22,MAE,GJR-t,False,False,,,,,,
+111116,22,MSE-log,GJR-t,False,False,,,,,,
+111116,22,MSE-SD,GJR-t,False,False,,,,,,
+111117,1,MSE,GJR-t,False,False,True,False,True,True,True,False
+111117,1,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111117,1,MAE,Oracle x 0.5,False,False,,,,,,
+111117,1,MSE-log,Oracle x 0.5,True,False,,,,,,
+111117,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111117,22,MSE,Oracle,False,False,True,False,True,True,False,False
+111117,22,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111117,22,MAE,GJR-t,False,False,,,,,,
+111117,22,MSE-log,GJR-t,False,False,,,,,,
+111117,22,MSE-SD,GJR-t,False,False,,,,,,
+111118,1,MSE,Oracle,False,False,True,False,True,True,False,False
+111118,1,QLIKE,Oracle,False,False,True,False,False,True,False,False
+111118,1,MAE,Oracle x 0.5,False,False,,,,,,
+111118,1,MSE-log,Oracle x 0.5,True,False,,,,,,
+111118,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111118,22,MSE,Oracle,False,False,True,False,True,True,False,False
+111118,22,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111118,22,MAE,Oracle,False,False,,,,,,
+111118,22,MSE-log,Oracle,False,False,,,,,,
+111118,22,MSE-SD,Oracle,False,False,,,,,,
+111119,1,MSE,Oracle,False,False,True,True,True,True,True,True
+111119,1,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111119,1,MAE,Oracle x 0.5,False,False,,,,,,
+111119,1,MSE-log,Oracle x 0.5,True,False,,,,,,
+111119,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111119,22,MSE,GJR-t,False,False,True,True,True,True,True,True
+111119,22,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111119,22,MAE,Oracle,False,False,,,,,,
+111119,22,MSE-log,GJR-t,True,False,,,,,,
+111119,22,MSE-SD,Oracle,False,False,,,,,,
+111120,1,MSE,GJR-t,False,False,True,False,True,True,False,False
+111120,1,QLIKE,Oracle,True,False,True,False,False,True,False,False
+111120,1,MAE,Oracle x 0.5,False,False,,,,,,
+111120,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111120,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111120,22,MSE,GJR-t,False,False,True,False,True,True,False,False
+111120,22,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111120,22,MAE,GJR-t,False,False,,,,,,
+111120,22,MSE-log,GJR-t,False,False,,,,,,
+111120,22,MSE-SD,GJR-t,False,False,,,,,,
+111121,1,MSE,Oracle,False,False,True,False,True,True,True,False
+111121,1,QLIKE,Oracle,True,False,True,False,False,True,False,False
+111121,1,MAE,Oracle x 0.5,True,False,,,,,,
+111121,1,MSE-log,Oracle x 0.5,True,False,,,,,,
+111121,1,MSE-SD,Oracle x 0.5,True,False,,,,,,
+111121,22,MSE,Oracle,False,False,True,False,True,True,False,False
+111121,22,QLIKE,Oracle,True,False,True,False,False,True,False,False
+111121,22,MAE,Oracle,True,False,,,,,,
+111121,22,MSE-log,Oracle,True,False,,,,,,
+111121,22,MSE-SD,Oracle,False,False,,,,,,
+111122,1,MSE,Oracle,False,False,True,False,True,True,False,False
+111122,1,QLIKE,Oracle,False,False,True,False,False,True,False,False
+111122,1,MAE,Oracle x 0.5,False,False,,,,,,
+111122,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111122,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111122,22,MSE,GJR-t,False,False,True,False,True,True,False,False
+111122,22,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111122,22,MAE,GARCH-t,False,False,,,,,,
+111122,22,MSE-log,Oracle,False,False,,,,,,
+111122,22,MSE-SD,GARCH-t,False,False,,,,,,
+111123,1,MSE,Oracle,False,False,True,True,True,True,True,True
+111123,1,QLIKE,Oracle,False,False,True,False,False,False,False,False
+111123,1,MAE,Oracle x 0.5,False,False,,,,,,
+111123,1,MSE-log,Oracle x 0.5,True,False,,,,,,
+111123,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111123,22,MSE,GJR-t,False,False,True,True,True,True,True,True
+111123,22,QLIKE,Oracle,True,False,True,False,False,False,False,False
+111123,22,MAE,Oracle,False,False,,,,,,
+111123,22,MSE-log,Oracle,True,False,,,,,,
+111123,22,MSE-SD,Oracle,False,False,,,,,,
+111124,1,MSE,GJR-t,False,False,True,False,False,True,False,False
+111124,1,QLIKE,Oracle,True,False,True,False,False,True,False,False
+111124,1,MAE,Oracle x 0.5,True,False,,,,,,
+111124,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111124,1,MSE-SD,Oracle x 0.5,True,False,,,,,,
+111124,22,MSE,Oracle,False,False,True,False,False,True,False,False
+111124,22,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111124,22,MAE,Oracle,False,False,,,,,,
+111124,22,MSE-log,Oracle,False,False,,,,,,
+111124,22,MSE-SD,Oracle,False,False,,,,,,
+111125,1,MSE,Oracle,False,False,True,False,True,True,False,False
+111125,1,QLIKE,Oracle,True,False,True,False,False,True,False,False
+111125,1,MAE,Oracle x 0.5,False,False,,,,,,
+111125,1,MSE-log,Oracle x 0.5,True,False,,,,,,
+111125,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111125,22,MSE,Oracle,False,False,True,False,True,True,False,True
+111125,22,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111125,22,MAE,Oracle,False,False,,,,,,
+111125,22,MSE-log,Oracle,True,False,,,,,,
+111125,22,MSE-SD,Oracle,False,False,,,,,,
+111126,1,MSE,Oracle,False,False,True,False,True,True,True,True
+111126,1,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111126,1,MAE,Oracle x 0.5,False,False,,,,,,
+111126,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111126,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111126,22,MSE,Oracle,False,False,True,False,True,True,True,True
+111126,22,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111126,22,MAE,Oracle,False,False,,,,,,
+111126,22,MSE-log,Oracle,False,False,,,,,,
+111126,22,MSE-SD,Oracle,False,False,,,,,,
+111127,1,MSE,Oracle,False,False,True,True,True,True,True,True
+111127,1,QLIKE,Oracle,False,False,True,False,False,True,False,False
+111127,1,MAE,Oracle x 0.5,False,False,,,,,,
+111127,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111127,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111127,22,MSE,Oracle,False,False,True,True,True,True,True,True
+111127,22,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111127,22,MAE,Oracle,False,False,,,,,,
+111127,22,MSE-log,Oracle,False,False,,,,,,
+111127,22,MSE-SD,Oracle,False,False,,,,,,
+111128,1,MSE,GARCH-t,False,False,True,False,True,False,True,False
+111128,1,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111128,1,MAE,Oracle x 0.5,False,False,,,,,,
+111128,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111128,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111128,22,MSE,Oracle,False,False,True,False,True,False,False,False
+111128,22,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111128,22,MAE,Oracle x 0.5,False,False,,,,,,
+111128,22,MSE-log,Oracle,False,False,,,,,,
+111128,22,MSE-SD,Oracle,False,False,,,,,,
+111129,1,MSE,Oracle,False,False,True,False,True,True,False,False
+111129,1,QLIKE,Oracle,False,False,True,False,False,True,False,False
+111129,1,MAE,Oracle x 0.5,False,False,,,,,,
+111129,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111129,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111129,22,MSE,Oracle,False,False,True,False,False,True,False,False
+111129,22,QLIKE,Oracle,False,False,True,False,False,True,False,False
+111129,22,MAE,Oracle,False,False,,,,,,
+111129,22,MSE-log,Oracle,True,False,,,,,,
+111129,22,MSE-SD,Oracle,False,False,,,,,,
+111130,1,MSE,GJR-t,False,False,True,False,True,True,False,False
+111130,1,QLIKE,GJR-t,False,False,True,False,True,True,False,False
+111130,1,MAE,Oracle x 0.5,False,False,,,,,,
+111130,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111130,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111130,22,MSE,GJR-t,False,False,False,False,True,True,False,False
+111130,22,QLIKE,GJR-t,False,False,True,False,True,True,False,False
+111130,22,MAE,GJR-t,False,False,,,,,,
+111130,22,MSE-log,GJR-t,False,False,,,,,,
+111130,22,MSE-SD,GJR-t,False,False,,,,,,
+111131,1,MSE,Oracle,False,False,True,False,True,True,True,True
+111131,1,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111131,1,MAE,Oracle x 0.5,False,False,,,,,,
+111131,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111131,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111131,22,MSE,GARCH-t,False,False,True,False,True,True,True,True
+111131,22,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111131,22,MAE,GARCH-t,False,False,,,,,,
+111131,22,MSE-log,GARCH-t,False,False,,,,,,
+111131,22,MSE-SD,GARCH-t,False,False,,,,,,
+111132,1,MSE,Oracle,False,False,True,False,True,True,True,False
+111132,1,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111132,1,MAE,Oracle x 0.5,False,False,,,,,,
+111132,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111132,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111132,22,MSE,Oracle,False,False,True,False,True,True,False,False
+111132,22,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111132,22,MAE,GARCH-t,False,False,,,,,,
+111132,22,MSE-log,Oracle,False,False,,,,,,
+111132,22,MSE-SD,Oracle,False,False,,,,,,
+111133,1,MSE,Oracle,False,False,True,False,False,False,False,False
+111133,1,QLIKE,Oracle,True,False,True,False,False,False,False,False
+111133,1,MAE,Oracle x 0.5,False,False,,,,,,
+111133,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111133,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111133,22,MSE,Oracle,False,False,True,False,True,True,False,False
+111133,22,QLIKE,Oracle,True,False,True,False,False,True,False,False
+111133,22,MAE,Oracle,False,False,,,,,,
+111133,22,MSE-log,Oracle,True,False,,,,,,
+111133,22,MSE-SD,Oracle,True,False,,,,,,
+111134,1,MSE,GARCH-t,False,False,True,False,True,True,True,True
+111134,1,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111134,1,MAE,Oracle x 0.5,False,True,,,,,,
+111134,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111134,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111134,22,MSE,GARCH-t,False,False,True,False,True,True,False,False
+111134,22,QLIKE,GJR-t,False,False,True,False,True,True,False,False
+111134,22,MAE,Oracle,False,False,,,,,,
+111134,22,MSE-log,Oracle,False,False,,,,,,
+111134,22,MSE-SD,Oracle,False,False,,,,,,
+111135,1,MSE,GJR-t,True,False,True,False,False,True,False,False
+111135,1,QLIKE,Oracle,True,False,True,False,False,True,False,False
+111135,1,MAE,Oracle x 0.5,False,False,,,,,,
+111135,1,MSE-log,Oracle x 0.5,True,False,,,,,,
+111135,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111135,22,MSE,Oracle,False,False,True,False,True,True,True,True
+111135,22,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111135,22,MAE,GJR-t,False,False,,,,,,
+111135,22,MSE-log,Oracle,False,False,,,,,,
+111135,22,MSE-SD,Oracle,False,False,,,,,,
+111136,1,MSE,Oracle,True,False,True,False,False,True,False,False
+111136,1,QLIKE,Oracle,True,False,True,False,False,False,False,False
+111136,1,MAE,Oracle x 0.5,False,False,,,,,,
+111136,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111136,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111136,22,MSE,Oracle,False,False,True,False,True,False,False,False
+111136,22,QLIKE,Oracle,False,False,True,False,True,False,False,False
+111136,22,MAE,Oracle,False,False,,,,,,
+111136,22,MSE-log,Oracle,False,False,,,,,,
+111136,22,MSE-SD,Oracle,False,False,,,,,,
+111137,1,MSE,Oracle,False,False,True,False,True,True,True,True
+111137,1,QLIKE,Oracle,False,False,True,False,False,False,False,False
+111137,1,MAE,Oracle x 0.5,False,True,,,,,,
+111137,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111137,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111137,22,MSE,GARCH-t,False,False,True,False,True,True,False,False
+111137,22,QLIKE,Oracle,False,False,True,False,False,False,False,False
+111137,22,MAE,GARCH-t,False,False,,,,,,
+111137,22,MSE-log,Oracle,False,False,,,,,,
+111137,22,MSE-SD,Oracle,False,False,,,,,,
+111138,1,MSE,Oracle,False,False,True,False,True,True,True,True
+111138,1,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111138,1,MAE,Oracle x 0.5,False,False,,,,,,
+111138,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111138,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111138,22,MSE,GJR-t,False,False,True,False,True,True,True,False
+111138,22,QLIKE,GJR-t,False,False,True,False,True,True,False,False
+111138,22,MAE,Oracle,False,False,,,,,,
+111138,22,MSE-log,Oracle,False,False,,,,,,
+111138,22,MSE-SD,Oracle,False,False,,,,,,
+111139,1,MSE,GJR-t,False,False,True,False,True,True,True,False
+111139,1,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111139,1,MAE,Oracle x 0.5,False,False,,,,,,
+111139,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111139,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111139,22,MSE,GARCH-t,False,False,True,False,True,True,True,False
+111139,22,QLIKE,Oracle,False,False,True,False,True,True,True,False
+111139,22,MAE,GARCH-t,False,False,,,,,,
+111139,22,MSE-log,GJR-t,False,False,,,,,,
+111139,22,MSE-SD,GJR-t,False,False,,,,,,
+111140,1,MSE,Oracle,False,False,True,True,True,True,True,True
+111140,1,QLIKE,Oracle,True,False,True,False,False,True,False,False
+111140,1,MAE,Oracle x 0.5,True,False,,,,,,
+111140,1,MSE-log,Oracle x 0.5,True,False,,,,,,
+111140,1,MSE-SD,Oracle x 0.5,True,False,,,,,,
+111140,22,MSE,Oracle,False,False,True,True,True,True,True,True
+111140,22,QLIKE,Oracle,True,False,True,False,False,True,False,False
+111140,22,MAE,Oracle,True,False,,,,,,
+111140,22,MSE-log,Oracle,True,False,,,,,,
+111140,22,MSE-SD,Oracle,True,False,,,,,,
+111141,1,MSE,Oracle,False,False,True,False,True,False,True,False
+111141,1,QLIKE,Oracle,False,False,True,False,False,True,False,False
+111141,1,MAE,Oracle x 0.5,False,False,,,,,,
+111141,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111141,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111141,22,MSE,Oracle,False,False,True,False,True,False,False,False
+111141,22,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111141,22,MAE,Oracle,False,False,,,,,,
+111141,22,MSE-log,Oracle,False,False,,,,,,
+111141,22,MSE-SD,Oracle,False,False,,,,,,
+111142,1,MSE,GJR-t,False,False,True,True,True,True,True,True
+111142,1,QLIKE,Oracle,True,False,True,False,False,True,False,False
+111142,1,MAE,Oracle x 0.5,True,False,,,,,,
+111142,1,MSE-log,Oracle x 0.5,True,False,,,,,,
+111142,1,MSE-SD,Oracle x 0.5,True,False,,,,,,
+111142,22,MSE,Oracle,False,False,True,True,True,True,True,True
+111142,22,QLIKE,GJR-t,False,False,True,False,True,True,False,False
+111142,22,MAE,Oracle,False,False,,,,,,
+111142,22,MSE-log,Oracle,True,False,,,,,,
+111142,22,MSE-SD,Oracle,False,False,,,,,,
+111143,1,MSE,GJR-t,True,False,True,False,False,True,False,False
+111143,1,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111143,1,MAE,Oracle x 0.5,False,False,,,,,,
+111143,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111143,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111143,22,MSE,GJR-t,False,False,True,False,True,True,False,False
+111143,22,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111143,22,MAE,GJR-t,False,False,,,,,,
+111143,22,MSE-log,GJR-t,False,False,,,,,,
+111143,22,MSE-SD,GJR-t,False,False,,,,,,
+111144,1,MSE,Oracle,True,False,True,False,False,True,False,False
+111144,1,QLIKE,Oracle,False,False,True,False,False,True,False,False
+111144,1,MAE,Oracle x 0.5,True,False,,,,,,
+111144,1,MSE-log,Oracle x 0.5,True,False,,,,,,
+111144,1,MSE-SD,Oracle x 0.5,True,False,,,,,,
+111144,22,MSE,Oracle,True,False,True,False,False,True,False,False
+111144,22,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111144,22,MAE,GJR-t,True,False,,,,,,
+111144,22,MSE-log,GJR-t,False,False,,,,,,
+111144,22,MSE-SD,GJR-t,True,False,,,,,,
+111145,1,MSE,Roll21,False,False,True,False,True,True,True,True
+111145,1,QLIKE,Oracle,False,False,True,False,True,True,True,True
+111145,1,MAE,Oracle x 0.5,False,False,,,,,,
+111145,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111145,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111145,22,MSE,Oracle,False,False,True,False,True,True,True,True
+111145,22,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111145,22,MAE,Oracle,True,False,,,,,,
+111145,22,MSE-log,Oracle,False,False,,,,,,
+111145,22,MSE-SD,Oracle,False,False,,,,,,
+111146,1,MSE,GJR-t,False,False,True,False,True,True,True,False
+111146,1,QLIKE,Oracle,False,False,True,False,True,True,True,False
+111146,1,MAE,Oracle x 0.5,True,False,,,,,,
+111146,1,MSE-log,Oracle x 0.5,True,False,,,,,,
+111146,1,MSE-SD,Oracle x 0.5,True,False,,,,,,
+111146,22,MSE,Oracle,False,False,True,False,True,True,False,False
+111146,22,QLIKE,Oracle,False,False,True,False,False,False,False,False
+111146,22,MAE,Oracle,True,False,,,,,,
+111146,22,MSE-log,Oracle,True,False,,,,,,
+111146,22,MSE-SD,Oracle,False,False,,,,,,
+111147,1,MSE,Oracle,False,False,True,True,True,True,True,True
+111147,1,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111147,1,MAE,Oracle x 0.5,False,False,,,,,,
+111147,1,MSE-log,Oracle x 0.5,True,False,,,,,,
+111147,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111147,22,MSE,Oracle,False,False,True,True,True,True,True,True
+111147,22,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111147,22,MAE,Oracle,False,False,,,,,,
+111147,22,MSE-log,Oracle,True,False,,,,,,
+111147,22,MSE-SD,Oracle,False,False,,,,,,
+111148,1,MSE,Oracle,False,False,True,True,True,True,True,True
+111148,1,QLIKE,Oracle,True,False,True,False,False,False,False,False
+111148,1,MAE,Oracle x 0.5,True,False,,,,,,
+111148,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111148,1,MSE-SD,Oracle x 0.5,True,False,,,,,,
+111148,22,MSE,Oracle,False,False,True,True,True,True,True,True
+111148,22,QLIKE,Oracle,True,False,True,False,False,False,False,False
+111148,22,MAE,Oracle,True,False,,,,,,
+111148,22,MSE-log,Oracle,True,False,,,,,,
+111148,22,MSE-SD,Oracle,True,False,,,,,,
+111149,1,MSE,Oracle,False,False,True,False,True,True,True,True
+111149,1,QLIKE,Oracle,True,False,True,False,False,True,False,False
+111149,1,MAE,Oracle x 0.5,False,False,,,,,,
+111149,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111149,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111149,22,MSE,Oracle,False,False,True,False,True,True,True,True
+111149,22,QLIKE,Oracle,False,False,True,False,False,True,False,False
+111149,22,MAE,Oracle,False,False,,,,,,
+111149,22,MSE-log,Oracle,False,False,,,,,,
+111149,22,MSE-SD,Oracle,False,False,,,,,,
+111150,1,MSE,Oracle,False,False,True,True,True,True,True,True
+111150,1,QLIKE,Oracle,False,False,True,False,False,False,False,False
+111150,1,MAE,Oracle x 0.5,False,False,,,,,,
+111150,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111150,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111150,22,MSE,Oracle,False,False,True,True,True,True,True,True
+111150,22,QLIKE,Oracle,False,False,True,False,False,False,False,False
+111150,22,MAE,Oracle,False,False,,,,,,
+111150,22,MSE-log,Oracle,False,False,,,,,,
+111150,22,MSE-SD,Oracle,False,False,,,,,,
+111151,1,MSE,Oracle,False,False,True,False,True,True,False,False
+111151,1,QLIKE,Oracle,False,False,True,False,False,True,False,False
+111151,1,MAE,Oracle x 0.5,False,False,,,,,,
+111151,1,MSE-log,Oracle x 0.5,True,False,,,,,,
+111151,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111151,22,MSE,GARCH-t,False,False,True,False,True,True,False,False
+111151,22,QLIKE,GARCH-t,False,False,True,False,True,True,False,False
+111151,22,MAE,GARCH-t,False,False,,,,,,
+111151,22,MSE-log,GARCH-t,False,False,,,,,,
+111151,22,MSE-SD,GARCH-t,False,False,,,,,,
+111152,1,MSE,GJR-t,False,False,True,False,True,True,False,False
+111152,1,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111152,1,MAE,Oracle x 0.5,False,False,,,,,,
+111152,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111152,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111152,22,MSE,GARCH-t,False,False,True,False,True,True,False,False
+111152,22,QLIKE,GARCH-t,False,False,True,False,True,True,False,False
+111152,22,MAE,GARCH-t,False,False,,,,,,
+111152,22,MSE-log,GARCH-t,False,False,,,,,,
+111152,22,MSE-SD,GARCH-t,False,False,,,,,,
+111153,1,MSE,GJR-t,True,False,True,False,False,True,False,False
+111153,1,QLIKE,GJR-t,False,False,True,False,True,True,False,False
+111153,1,MAE,Oracle x 0.5,True,False,,,,,,
+111153,1,MSE-log,Oracle x 0.5,True,False,,,,,,
+111153,1,MSE-SD,Oracle x 0.5,True,False,,,,,,
+111153,22,MSE,GJR-t,True,False,True,False,False,True,False,False
+111153,22,QLIKE,GJR-t,True,False,True,False,False,True,False,False
+111153,22,MAE,Oracle,True,False,,,,,,
+111153,22,MSE-log,Oracle,True,False,,,,,,
+111153,22,MSE-SD,Oracle,True,False,,,,,,
+111154,1,MSE,GJR-t,False,False,True,False,True,True,False,False
+111154,1,QLIKE,Oracle,True,False,True,False,False,True,False,False
+111154,1,MAE,Oracle x 0.5,False,False,,,,,,
+111154,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111154,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111154,22,MSE,GARCH-t,False,False,True,False,True,True,False,False
+111154,22,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111154,22,MAE,GARCH-t,False,False,,,,,,
+111154,22,MSE-log,Oracle,False,False,,,,,,
+111154,22,MSE-SD,Oracle,False,False,,,,,,
+111155,1,MSE,Oracle,False,False,True,True,True,True,True,True
+111155,1,QLIKE,Oracle,False,False,True,False,True,False,False,False
+111155,1,MAE,Oracle x 0.5,False,False,,,,,,
+111155,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111155,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111155,22,MSE,GARCH-t,False,False,True,True,True,True,False,True
+111155,22,QLIKE,Oracle,False,False,True,False,True,False,False,False
+111155,22,MAE,GJR-t,False,False,,,,,,
+111155,22,MSE-log,Oracle,False,False,,,,,,
+111155,22,MSE-SD,Oracle,False,False,,,,,,
+111156,1,MSE,Oracle,False,False,True,False,True,True,False,False
+111156,1,QLIKE,Oracle,False,False,True,False,False,False,False,False
+111156,1,MAE,Oracle x 0.5,False,False,,,,,,
+111156,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111156,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111156,22,MSE,GJR-t,False,False,True,False,True,True,False,False
+111156,22,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111156,22,MAE,GJR-t,False,False,,,,,,
+111156,22,MSE-log,GARCH-t,False,False,,,,,,
+111156,22,MSE-SD,GJR-t,False,False,,,,,,
+111157,1,MSE,GARCH-t,False,False,True,True,True,True,True,True
+111157,1,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111157,1,MAE,Oracle x 0.5,False,True,,,,,,
+111157,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111157,1,MSE-SD,Oracle x 0.5,False,True,,,,,,
+111157,22,MSE,GARCH-t,False,False,True,False,True,True,True,True
+111157,22,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111157,22,MAE,GARCH-t,False,False,,,,,,
+111157,22,MSE-log,GJR-t,False,False,,,,,,
+111157,22,MSE-SD,GJR-t,False,False,,,,,,
+111158,1,MSE,Oracle,True,False,True,False,False,False,False,False
+111158,1,QLIKE,Oracle,True,False,True,False,False,False,False,False
+111158,1,MAE,Oracle x 0.5,False,False,,,,,,
+111158,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111158,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111158,22,MSE,Oracle,False,False,True,True,True,True,True,True
+111158,22,QLIKE,Oracle,False,False,True,False,False,False,False,False
+111158,22,MAE,Oracle,False,False,,,,,,
+111158,22,MSE-log,Oracle,False,False,,,,,,
+111158,22,MSE-SD,Oracle,False,False,,,,,,
+111159,1,MSE,Oracle,False,False,True,False,True,True,False,False
+111159,1,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111159,1,MAE,Oracle x 0.5,False,False,,,,,,
+111159,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111159,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111159,22,MSE,Oracle,False,False,True,False,True,True,False,False
+111159,22,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111159,22,MAE,Oracle,False,False,,,,,,
+111159,22,MSE-log,Oracle,False,False,,,,,,
+111159,22,MSE-SD,Oracle,False,False,,,,,,
+111160,1,MSE,GARCH-t,False,False,True,False,True,True,True,False
+111160,1,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111160,1,MAE,Oracle x 0.5,False,True,,,,,,
+111160,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111160,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111160,22,MSE,Oracle,False,False,True,False,True,True,False,False
+111160,22,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111160,22,MAE,Oracle,False,False,,,,,,
+111160,22,MSE-log,Oracle,False,False,,,,,,
+111160,22,MSE-SD,Oracle,False,False,,,,,,
+111161,1,MSE,Oracle,False,False,True,True,True,True,True,True
+111161,1,QLIKE,Oracle,False,False,True,False,False,False,False,False
+111161,1,MAE,Oracle x 0.5,False,False,,,,,,
+111161,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111161,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111161,22,MSE,GARCH-t,False,False,True,True,True,True,True,True
+111161,22,QLIKE,Oracle,False,False,True,False,False,False,False,False
+111161,22,MAE,Oracle,False,False,,,,,,
+111161,22,MSE-log,Oracle,False,False,,,,,,
+111161,22,MSE-SD,Oracle,False,False,,,,,,
+111162,1,MSE,GARCH-t,False,False,True,False,True,True,False,True
+111162,1,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111162,1,MAE,Oracle x 0.5,False,False,,,,,,
+111162,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111162,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111162,22,MSE,GARCH-t,False,False,True,False,True,True,False,False
+111162,22,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111162,22,MAE,GJR-t,False,False,,,,,,
+111162,22,MSE-log,GJR-t,False,False,,,,,,
+111162,22,MSE-SD,GARCH-t,False,False,,,,,,
+111163,1,MSE,Oracle,False,False,True,False,True,True,False,False
+111163,1,QLIKE,Oracle,False,False,True,False,False,False,False,False
+111163,1,MAE,Oracle x 0.5,True,False,,,,,,
+111163,1,MSE-log,Oracle x 0.5,True,False,,,,,,
+111163,1,MSE-SD,Oracle x 0.5,True,False,,,,,,
+111163,22,MSE,Oracle,False,False,True,False,True,True,False,False
+111163,22,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111163,22,MAE,GJR-t,False,False,,,,,,
+111163,22,MSE-log,GJR-t,False,False,,,,,,
+111163,22,MSE-SD,Oracle,False,False,,,,,,
+111164,1,MSE,GARCH-t,False,False,True,False,True,True,True,False
+111164,1,QLIKE,Oracle,False,False,True,False,True,False,False,False
+111164,1,MAE,Oracle x 0.5,False,True,,,,,,
+111164,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111164,1,MSE-SD,Oracle x 0.5,False,True,,,,,,
+111164,22,MSE,GARCH-t,False,False,True,False,True,True,True,False
+111164,22,QLIKE,Oracle,False,False,True,False,True,False,False,False
+111164,22,MAE,GARCH-t,False,True,,,,,,
+111164,22,MSE-log,Oracle,False,True,,,,,,
+111164,22,MSE-SD,Oracle,False,False,,,,,,
+111165,1,MSE,Oracle,False,False,True,True,True,True,True,True
+111165,1,QLIKE,GJR-t,True,False,True,False,False,True,False,False
+111165,1,MAE,Oracle x 0.5,False,False,,,,,,
+111165,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111165,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111165,22,MSE,Oracle,False,False,True,False,True,True,True,True
+111165,22,QLIKE,Oracle,True,False,True,False,False,True,False,False
+111165,22,MAE,GJR-t,False,False,,,,,,
+111165,22,MSE-log,GJR-t,False,False,,,,,,
+111165,22,MSE-SD,Oracle,True,False,,,,,,
+111166,1,MSE,Oracle,False,False,True,True,True,True,True,True
+111166,1,QLIKE,GJR-t,True,False,True,False,False,True,False,False
+111166,1,MAE,Oracle x 0.5,True,False,,,,,,
+111166,1,MSE-log,Oracle x 0.5,True,False,,,,,,
+111166,1,MSE-SD,Oracle x 0.5,True,False,,,,,,
+111166,22,MSE,Oracle,False,False,True,True,True,True,True,True
+111166,22,QLIKE,Oracle,True,False,True,False,False,True,False,False
+111166,22,MAE,GJR-t,True,False,,,,,,
+111166,22,MSE-log,GJR-t,True,False,,,,,,
+111166,22,MSE-SD,Oracle,True,False,,,,,,
+111167,1,MSE,Oracle,True,False,True,False,False,True,False,False
+111167,1,QLIKE,GJR-t,True,False,True,False,False,True,False,False
+111167,1,MAE,Oracle x 0.5,True,False,,,,,,
+111167,1,MSE-log,Oracle x 0.5,True,False,,,,,,
+111167,1,MSE-SD,Oracle x 0.5,True,False,,,,,,
+111167,22,MSE,Oracle,False,False,True,False,False,False,False,False
+111167,22,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111167,22,MAE,Oracle x 0.5,True,False,,,,,,
+111167,22,MSE-log,GJR-t,True,False,,,,,,
+111167,22,MSE-SD,Oracle,False,False,,,,,,
+111168,1,MSE,GJR-t,False,False,True,False,True,True,False,True
+111168,1,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111168,1,MAE,Oracle x 0.5,False,False,,,,,,
+111168,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111168,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111168,22,MSE,GJR-t,False,False,True,False,True,True,False,False
+111168,22,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111168,22,MAE,GJR-t,True,False,,,,,,
+111168,22,MSE-log,GJR-t,True,False,,,,,,
+111168,22,MSE-SD,GJR-t,False,False,,,,,,
+111169,1,MSE,Oracle,False,False,True,False,True,True,True,True
+111169,1,QLIKE,Oracle,False,False,True,False,True,True,True,False
+111169,1,MAE,Oracle x 0.5,False,False,,,,,,
+111169,1,MSE-log,Oracle x 0.5,True,False,,,,,,
+111169,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111169,22,MSE,Oracle,False,False,True,False,True,True,True,True
+111169,22,QLIKE,Oracle,False,False,True,False,False,False,False,False
+111169,22,MAE,Oracle,False,False,,,,,,
+111169,22,MSE-log,Oracle,False,False,,,,,,
+111169,22,MSE-SD,Oracle,False,False,,,,,,
+111170,1,MSE,GJR-t,False,False,True,False,True,True,True,False
+111170,1,QLIKE,GJR-t,False,False,True,False,True,True,True,False
+111170,1,MAE,Oracle x 0.5,True,False,,,,,,
+111170,1,MSE-log,Oracle x 0.5,True,False,,,,,,
+111170,1,MSE-SD,Oracle x 0.5,True,False,,,,,,
+111170,22,MSE,GJR-t,True,False,True,False,False,True,False,False
+111170,22,QLIKE,GJR-t,True,False,True,False,False,True,False,False
+111170,22,MAE,GJR-t,True,False,,,,,,
+111170,22,MSE-log,EWMA,True,False,,,,,,
+111170,22,MSE-SD,GJR-t,True,False,,,,,,
+111171,1,MSE,Oracle,True,False,True,False,False,True,False,False
+111171,1,QLIKE,Oracle,True,False,True,False,False,True,False,False
+111171,1,MAE,Oracle x 0.5,True,False,,,,,,
+111171,1,MSE-log,Oracle x 0.5,True,False,,,,,,
+111171,1,MSE-SD,Oracle x 0.5,True,False,,,,,,
+111171,22,MSE,Oracle,False,False,True,False,False,False,False,False
+111171,22,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111171,22,MAE,Oracle,False,False,,,,,,
+111171,22,MSE-log,Oracle,False,False,,,,,,
+111171,22,MSE-SD,Oracle,False,False,,,,,,
+111172,1,MSE,GJR-t,False,False,True,False,True,True,True,True
+111172,1,QLIKE,Oracle,False,False,True,False,True,True,True,False
+111172,1,MAE,Oracle x 0.5,False,False,,,,,,
+111172,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111172,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111172,22,MSE,Oracle,False,False,True,False,False,True,True,True
+111172,22,QLIKE,Oracle,False,False,True,False,False,False,False,False
+111172,22,MAE,Oracle,False,False,,,,,,
+111172,22,MSE-log,Oracle,False,False,,,,,,
+111172,22,MSE-SD,Oracle,False,False,,,,,,
+111173,1,MSE,GJR-t,False,False,True,False,True,True,True,False
+111173,1,QLIKE,Oracle,True,False,True,False,False,True,False,False
+111173,1,MAE,Oracle x 0.5,False,False,,,,,,
+111173,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111173,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111173,22,MSE,GJR-t,False,False,True,False,True,True,False,False
+111173,22,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111173,22,MAE,GJR-t,False,False,,,,,,
+111173,22,MSE-log,GJR-t,False,False,,,,,,
+111173,22,MSE-SD,GJR-t,False,False,,,,,,
+111174,1,MSE,GJR-t,False,False,True,False,True,True,True,False
+111174,1,QLIKE,Oracle,True,False,True,False,False,True,False,False
+111174,1,MAE,Oracle x 0.5,False,False,,,,,,
+111174,1,MSE-log,Oracle x 0.5,True,False,,,,,,
+111174,1,MSE-SD,Oracle x 0.5,True,False,,,,,,
+111174,22,MSE,Oracle,False,False,True,True,True,True,True,True
+111174,22,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111174,22,MAE,GJR-t,False,False,,,,,,
+111174,22,MSE-log,GJR-t,False,False,,,,,,
+111174,22,MSE-SD,GJR-t,False,False,,,,,,
+111175,1,MSE,Oracle,False,False,True,False,True,True,True,True
+111175,1,QLIKE,Oracle,True,False,True,False,False,False,False,False
+111175,1,MAE,Oracle x 0.5,False,False,,,,,,
+111175,1,MSE-log,Oracle x 0.5,True,False,,,,,,
+111175,1,MSE-SD,Oracle x 0.5,True,False,,,,,,
+111175,22,MSE,Oracle,False,False,True,False,True,True,True,False
+111175,22,QLIKE,Oracle,False,False,True,False,False,False,False,False
+111175,22,MAE,Oracle,False,False,,,,,,
+111175,22,MSE-log,Oracle,False,False,,,,,,
+111175,22,MSE-SD,Oracle,False,False,,,,,,
+111176,1,MSE,Oracle,False,False,True,False,True,True,True,False
+111176,1,QLIKE,Oracle,False,False,True,False,True,True,True,False
+111176,1,MAE,Oracle x 0.5,False,False,,,,,,
+111176,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111176,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111176,22,MSE,Oracle,False,False,True,False,False,True,False,False
+111176,22,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111176,22,MAE,Oracle,False,False,,,,,,
+111176,22,MSE-log,Oracle,False,False,,,,,,
+111176,22,MSE-SD,Oracle,False,False,,,,,,
+111177,1,MSE,Oracle,False,False,True,False,True,True,True,True
+111177,1,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111177,1,MAE,Oracle x 0.5,False,False,,,,,,
+111177,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111177,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111177,22,MSE,Oracle,False,False,True,False,True,True,False,False
+111177,22,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111177,22,MAE,GJR-t,False,False,,,,,,
+111177,22,MSE-log,GJR-t,False,False,,,,,,
+111177,22,MSE-SD,GJR-t,False,False,,,,,,
+111178,1,MSE,Oracle,False,False,True,False,True,True,True,False
+111178,1,QLIKE,Oracle,False,False,True,False,True,True,True,False
+111178,1,MAE,Oracle x 0.5,True,False,,,,,,
+111178,1,MSE-log,Oracle x 0.5,True,False,,,,,,
+111178,1,MSE-SD,Oracle x 0.5,True,False,,,,,,
+111178,22,MSE,GARCH-t,False,False,True,False,True,True,False,False
+111178,22,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111178,22,MAE,GARCH-t,False,False,,,,,,
+111178,22,MSE-log,GARCH-t,False,False,,,,,,
+111178,22,MSE-SD,GARCH-t,False,False,,,,,,
+111179,1,MSE,Oracle,False,False,True,False,True,True,False,False
+111179,1,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111179,1,MAE,Oracle x 0.5,True,False,,,,,,
+111179,1,MSE-log,Oracle x 0.5,True,False,,,,,,
+111179,1,MSE-SD,Oracle x 0.5,True,False,,,,,,
+111179,22,MSE,GJR-t,False,False,True,False,True,True,False,False
+111179,22,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111179,22,MAE,GJR-t,False,False,,,,,,
+111179,22,MSE-log,GJR-t,True,False,,,,,,
+111179,22,MSE-SD,GJR-t,True,False,,,,,,
+111180,1,MSE,Oracle,False,False,True,True,True,True,True,True
+111180,1,QLIKE,Oracle,True,False,True,False,False,False,False,False
+111180,1,MAE,Oracle x 0.5,True,False,,,,,,
+111180,1,MSE-log,Oracle x 0.5,True,False,,,,,,
+111180,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111180,22,MSE,GJR-t,False,False,True,True,True,True,True,True
+111180,22,QLIKE,Oracle,True,False,True,False,False,False,False,False
+111180,22,MAE,GJR-t,True,False,,,,,,
+111180,22,MSE-log,Oracle,True,False,,,,,,
+111180,22,MSE-SD,GJR-t,True,False,,,,,,
+111181,1,MSE,GJR-t,False,False,True,False,True,True,False,False
+111181,1,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111181,1,MAE,Oracle x 0.5,False,False,,,,,,
+111181,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111181,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111181,22,MSE,GJR-t,False,False,False,False,True,True,False,False
+111181,22,QLIKE,GARCH-t,False,False,True,False,True,True,False,False
+111181,22,MAE,GJR-t,False,False,,,,,,
+111181,22,MSE-log,GARCH-t,False,False,,,,,,
+111181,22,MSE-SD,GARCH-t,False,False,,,,,,
+111182,1,MSE,Oracle,False,False,True,False,True,True,True,True
+111182,1,QLIKE,Oracle,False,False,True,False,False,False,False,False
+111182,1,MAE,Oracle x 0.5,False,False,,,,,,
+111182,1,MSE-log,Oracle x 0.5,True,False,,,,,,
+111182,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111182,22,MSE,Oracle,False,False,True,False,True,True,True,True
+111182,22,QLIKE,Oracle,False,False,True,False,False,False,False,False
+111182,22,MAE,Oracle,False,False,,,,,,
+111182,22,MSE-log,Oracle,False,False,,,,,,
+111182,22,MSE-SD,Oracle,False,False,,,,,,
+111183,1,MSE,EWMA,False,False,True,False,True,True,True,True
+111183,1,QLIKE,Oracle,True,False,True,False,False,False,False,False
+111183,1,MAE,Oracle x 0.5,False,True,,,,,,
+111183,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111183,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111183,22,MSE,Oracle,True,False,True,False,True,True,True,True
+111183,22,QLIKE,Oracle,True,False,True,False,False,False,False,False
+111183,22,MAE,Oracle,False,False,,,,,,
+111183,22,MSE-log,Oracle,False,False,,,,,,
+111183,22,MSE-SD,Oracle,True,False,,,,,,
+111184,1,MSE,Oracle,True,False,True,False,False,False,False,False
+111184,1,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111184,1,MAE,Oracle x 0.5,True,False,,,,,,
+111184,1,MSE-log,Oracle x 0.5,True,False,,,,,,
+111184,1,MSE-SD,Oracle x 0.5,True,False,,,,,,
+111184,22,MSE,Oracle,False,False,True,False,True,True,False,False
+111184,22,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111184,22,MAE,Oracle,False,False,,,,,,
+111184,22,MSE-log,Oracle,False,False,,,,,,
+111184,22,MSE-SD,Oracle,False,False,,,,,,
+111185,1,MSE,Oracle,False,False,True,True,True,True,True,True
+111185,1,QLIKE,Oracle,False,False,True,False,False,True,False,False
+111185,1,MAE,Oracle x 0.5,False,False,,,,,,
+111185,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111185,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111185,22,MSE,Oracle,False,False,True,False,True,True,True,True
+111185,22,QLIKE,Oracle,True,False,True,False,False,True,False,False
+111185,22,MAE,GJR-t,False,False,,,,,,
+111185,22,MSE-log,GJR-t,True,False,,,,,,
+111185,22,MSE-SD,GJR-t,True,False,,,,,,
+111186,1,MSE,GJR-t,False,False,True,False,True,True,True,True
+111186,1,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111186,1,MAE,Oracle x 0.5,False,False,,,,,,
+111186,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111186,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111186,22,MSE,GARCH-t,False,False,True,False,True,True,True,True
+111186,22,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111186,22,MAE,GARCH-t,False,False,,,,,,
+111186,22,MSE-log,GJR-t,False,False,,,,,,
+111186,22,MSE-SD,GJR-t,False,False,,,,,,
+111187,1,MSE,Oracle,False,False,True,True,True,True,True,True
+111187,1,QLIKE,Oracle,True,False,True,False,False,True,False,False
+111187,1,MAE,Oracle x 0.5,False,False,,,,,,
+111187,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111187,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111187,22,MSE,Oracle,False,False,True,True,True,True,True,True
+111187,22,QLIKE,Oracle,True,False,True,False,False,True,False,False
+111187,22,MAE,Oracle x 0.5,False,False,,,,,,
+111187,22,MSE-log,Oracle,True,False,,,,,,
+111187,22,MSE-SD,Oracle,False,False,,,,,,
+111188,1,MSE,GJR-t,False,False,True,False,True,True,True,False
+111188,1,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111188,1,MAE,Oracle x 0.5,True,False,,,,,,
+111188,1,MSE-log,Oracle x 0.5,True,False,,,,,,
+111188,1,MSE-SD,Oracle x 0.5,True,False,,,,,,
+111188,22,MSE,Oracle,True,False,True,True,True,True,False,False
+111188,22,QLIKE,Oracle,True,False,True,False,False,True,False,False
+111188,22,MAE,GJR-t,True,False,,,,,,
+111188,22,MSE-log,GJR-t,True,False,,,,,,
+111188,22,MSE-SD,Oracle,True,False,,,,,,
+111189,1,MSE,Oracle,False,False,True,False,True,True,False,True
+111189,1,QLIKE,Oracle,True,False,True,False,False,True,False,False
+111189,1,MAE,Oracle x 0.5,False,False,,,,,,
+111189,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111189,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111189,22,MSE,GJR-t,False,False,True,True,True,True,True,True
+111189,22,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111189,22,MAE,Oracle,False,False,,,,,,
+111189,22,MSE-log,Oracle,False,False,,,,,,
+111189,22,MSE-SD,Oracle,False,False,,,,,,
+111190,1,MSE,Oracle,False,False,True,False,True,True,True,False
+111190,1,QLIKE,Oracle,True,False,True,False,False,True,False,False
+111190,1,MAE,Oracle x 0.5,False,False,,,,,,
+111190,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111190,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111190,22,MSE,Oracle,False,False,True,False,True,True,True,True
+111190,22,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111190,22,MAE,Oracle,False,False,,,,,,
+111190,22,MSE-log,Oracle,False,False,,,,,,
+111190,22,MSE-SD,Oracle,False,False,,,,,,
+111191,1,MSE,Oracle,False,False,True,False,True,True,True,True
+111191,1,QLIKE,Oracle,False,False,True,False,False,True,False,False
+111191,1,MAE,Oracle x 0.5,True,False,,,,,,
+111191,1,MSE-log,Oracle x 0.5,True,False,,,,,,
+111191,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111191,22,MSE,Oracle,False,False,True,False,True,True,True,True
+111191,22,QLIKE,Oracle,False,False,True,False,True,True,True,True
+111191,22,MAE,GJR-t,False,False,,,,,,
+111191,22,MSE-log,Oracle,False,False,,,,,,
+111191,22,MSE-SD,Oracle,False,False,,,,,,
+111192,1,MSE,Oracle,False,False,True,False,False,False,False,False
+111192,1,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111192,1,MAE,Oracle x 0.5,True,False,,,,,,
+111192,1,MSE-log,Oracle x 0.5,True,False,,,,,,
+111192,1,MSE-SD,Oracle x 0.5,True,False,,,,,,
+111192,22,MSE,Oracle,False,False,True,False,False,False,False,False
+111192,22,QLIKE,Oracle,False,False,True,False,False,False,False,False
+111192,22,MAE,Oracle,False,False,,,,,,
+111192,22,MSE-log,Oracle,False,False,,,,,,
+111192,22,MSE-SD,Oracle,False,False,,,,,,
+111193,1,MSE,GARCH-t,False,False,True,True,True,True,True,True
+111193,1,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111193,1,MAE,Oracle x 0.5,False,False,,,,,,
+111193,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111193,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111193,22,MSE,Oracle,False,False,True,True,True,True,False,False
+111193,22,QLIKE,GJR-t,False,False,True,False,True,True,False,False
+111193,22,MAE,Oracle,False,False,,,,,,
+111193,22,MSE-log,Oracle,False,False,,,,,,
+111193,22,MSE-SD,Oracle,False,False,,,,,,
+111194,1,MSE,GJR-t,False,False,True,False,True,True,False,True
+111194,1,QLIKE,GJR-t,False,False,True,False,True,True,True,False
+111194,1,MAE,Oracle x 0.5,False,False,,,,,,
+111194,1,MSE-log,Oracle x 0.5,False,False,,,,,,
+111194,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111194,22,MSE,Oracle,False,False,True,False,True,False,False,False
+111194,22,QLIKE,Oracle,False,False,True,False,False,True,False,False
+111194,22,MAE,Oracle,False,False,,,,,,
+111194,22,MSE-log,Oracle,False,False,,,,,,
+111194,22,MSE-SD,Oracle,False,False,,,,,,
+111195,1,MSE,Oracle,False,False,True,False,False,True,False,False
+111195,1,QLIKE,Oracle,True,False,True,False,False,False,False,False
+111195,1,MAE,Oracle x 0.5,True,False,,,,,,
+111195,1,MSE-log,Oracle x 0.5,True,False,,,,,,
+111195,1,MSE-SD,Oracle x 0.5,True,False,,,,,,
+111195,22,MSE,Oracle,True,False,True,False,False,False,False,False
+111195,22,QLIKE,Oracle,True,False,True,False,False,False,False,False
+111195,22,MAE,Oracle,True,False,,,,,,
+111195,22,MSE-log,Oracle,True,False,,,,,,
+111195,22,MSE-SD,Oracle,True,False,,,,,,
+111196,1,MSE,EWMA,False,False,True,True,True,True,True,True
+111196,1,QLIKE,Oracle,False,False,True,False,False,False,False,False
+111196,1,MAE,Oracle x 0.5,False,False,,,,,,
+111196,1,MSE-log,Oracle x 0.5,True,False,,,,,,
+111196,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111196,22,MSE,Oracle,False,False,True,True,True,True,True,True
+111196,22,QLIKE,Oracle,False,False,True,False,False,False,False,False
+111196,22,MAE,Oracle,False,False,,,,,,
+111196,22,MSE-log,Oracle,True,False,,,,,,
+111196,22,MSE-SD,Oracle,False,False,,,,,,
+111197,1,MSE,Oracle,True,False,True,False,False,True,False,False
+111197,1,QLIKE,Oracle,True,False,True,False,False,True,False,False
+111197,1,MAE,Oracle x 0.5,True,False,,,,,,
+111197,1,MSE-log,Oracle x 0.5,True,False,,,,,,
+111197,1,MSE-SD,Oracle x 0.5,True,False,,,,,,
+111197,22,MSE,Oracle,False,False,True,False,False,True,False,False
+111197,22,QLIKE,Oracle,True,False,True,False,False,True,False,False
+111197,22,MAE,GJR-t,True,False,,,,,,
+111197,22,MSE-log,Oracle,True,False,,,,,,
+111197,22,MSE-SD,Oracle,True,False,,,,,,
+111198,1,MSE,GARCH-t,False,False,True,False,True,True,True,False
+111198,1,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111198,1,MAE,Oracle x 0.5,False,False,,,,,,
+111198,1,MSE-log,Oracle x 0.5,True,False,,,,,,
+111198,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111198,22,MSE,GJR-t,False,False,True,False,True,True,False,False
+111198,22,QLIKE,Oracle,False,False,True,False,True,True,False,False
+111198,22,MAE,GJR-t,False,False,,,,,,
+111198,22,MSE-log,GJR-t,True,False,,,,,,
+111198,22,MSE-SD,GJR-t,False,False,,,,,,
+111199,1,MSE,GARCH-t,False,False,True,True,True,True,True,True
+111199,1,QLIKE,Oracle,False,False,True,False,False,True,False,False
+111199,1,MAE,Oracle x 0.5,False,False,,,,,,
+111199,1,MSE-log,Oracle x 0.5,True,False,,,,,,
+111199,1,MSE-SD,Oracle x 0.5,False,False,,,,,,
+111199,22,MSE,Oracle,True,False,True,False,False,True,False,True
+111199,22,QLIKE,Oracle,True,False,True,False,False,True,False,False
+111199,22,MAE,Oracle,True,False,,,,,,
+111199,22,MSE-log,Oracle,True,False,,,,,,
+111199,22,MSE-SD,Oracle,True,False,,,,,,
