@@ -1,0 +1,22 @@
+{
+  "created_utc": "2026-12-13T17:18:29+00:00",
+  "git_commit": "ff0a1c48bb39664c308be627dfc3e02c803ca6b2",
+  "uncommitted_files": [],
+  "data_through": "2026-12-09",
+  "data_sha256": {
+    "observations.parquet": "fa8123b2b499ab3fe97fb0855b8d34e1b620b47c0da826ea4baa576bf1deb556",
+    "prices.parquet": "04fa6b028e5a82d2b35c2ebcbf603394ccebb1281c82b3c61ce97c2691a6ef33",
+    "series.parquet": "1dccf9761326554c8e61f5a05e662266e40c98bab8a237787be31a25bbc48f1f"
+  },
+  "python": "3.12.16",
+  "packages": {
+    "numpy": "2.5.5",
+    "pandas": "3.1.1",
+    "scipy": "1.18.1",
+    "statsmodels": "0.15.0",
+    "arch": "9.0.0",
+    "duckdb": "2.0.1"
+  },
+  "stage": "development",
+  "period_end": "2019-12-31"
+}
