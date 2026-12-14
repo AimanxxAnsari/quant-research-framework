@@ -13,6 +13,8 @@ Design docs describe how each component works. Decision records (in
 | Backtester: two engines, look-ahead check, comparison | [backtester.md](backtester.md) | 4 |
 | Streamlit app: engine lab with the engine toggle, study explorer | [app.md](app.md) | 4 |
 | Pairs and stat arb: simulated markets, pair tests, hedge ratios, PCA, copulas | [pairs.md](pairs.md) | 6 |
+| Carry, the forward-premium regression, momentum and trend portfolios | [trend-carry.md](trend-carry.md) | 7 |
+| Volatility models, forecast evaluation against a noisy proxy, volatility targeting | [volatility.md](volatility.md) | 11 |
 
 ## Key decisions and trade-offs
 
@@ -44,4 +46,7 @@ Design docs describe how each component works. Decision records (in
 | [0024](../decisions/ADR-0024-cftc-and-eia-collectors.md) | CFTC (public API) and EIA (keyless survey spreadsheets) collectors; publication-dated access; open-interest identity check | Yearly CFTC zips; EIA API (needs a registered key) |
 | [0025](../decisions/ADR-0025-pillar6-on-public-data.md) | Pillar 6 on public data: Treasury curve butterflies, FX pairs, a simulated stock panel; 3, 7 and 20-year indices added; pre-registered, judged with the Pillar 4 toolkit | Real stock pairs rejected (no reusable public prices); dropping copulas rejected (user choice, trial count capped instead) |
 | [0026](../decisions/ADR-0026-johansen-restricted-constant.md) | Own Johansen trace test, constant restricted to the cointegrating relation (Osterwald-Lenum Table 1*) | statsmodels' default (unrestricted constant) rejected: 12% false positives on driftless walks at a nominal 5% |
+| [0030](../decisions/ADR-0030-pillar7-design.md) | Pillar 7: FX carry, bond carry and roll-down, the Fama regression and momentum; monthly at month ends with OECD rates lagged a month; terciles headline; one pre-registered spec per study and a forward holdout | Daily rebalancing rejected (monthly rates, more cost); a development and holdout split rejected (no unseen past period for the currencies) |
+| [0060](../decisions/ADR-0060-pillar11-scope-on-public-data.md) | Pillar 11: volatility targeting in place of the variance risk premium; HAR on daily squared returns | VRP rejected (implied volatility is not public); VRP on simulated data only rejected (no real result) |
+| [0061](../decisions/ADR-0061-volatility-forecast-conventions.md) | Forecast = expected sum of squared daily returns over h days; zero mean; fit on percent returns; refit every 21 days; EGARCH by fixed antithetic simulation | Annualised vol rejected (hides the horizon); daily refits rejected (cost); arch's simulation rejected (rows change with the sample cut) |
 | [0090](../decisions/ADR-0090-multi-session-workflow.md) | One coordinator and parallel worker sessions in worktrees; studies and series registered per pillar, ADR blocks per pillar | Workers merging their own PRs rejected (shared files drift); one sequential session rejected (slow) |
