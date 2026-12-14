@@ -109,3 +109,19 @@ def test_refuses_to_run_without_the_registration_tag(tmp_path) -> None:
 
     with pytest.raises(ConfigError, match="not tagged"):
         P.guard(Fake())  # type: ignore[arg-type]
+
+
+def test_family_matrix_uses_only_that_familys_trading_days() -> None:
+    idx = pd.bdate_range("2000-01-03", periods=10)
+    ret = pd.DataFrame(
+        {
+            "curve|a|r|plain": [0.01] * 10,
+            "fx-short|b|r|plain": [np.nan] * 4 + [0.02] * 6,
+            "fx-short|c|r|plain": [np.nan] * 6 + [0.03] * 4,
+        },
+        index=idx,
+    )
+    m = S.family_matrix(ret, "fx-short")
+    assert m.index[0] == idx[4] and len(m) == 6  # not the curve's earlier days
+    assert m.iloc[0].tolist() == [0.02, 0.0]  # a trial not yet trading counts as cash
+    assert len(S.family_matrix(ret, "curve")) == 10

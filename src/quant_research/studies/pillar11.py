@@ -160,7 +160,21 @@ def run(settings: Settings) -> str:
     rank.to_csv(out / "ranking_runs.csv", index=False)
     size.to_csv(out / "dm_size.csv")
     save_light_dark(lambda t: _scale_figure(scale, t), settings.root / FIG)
+    return compose(settings)
+
+
+def compose(settings: Settings) -> str:
+    """The whole README section from saved results: real data first (if run), then simulation."""
+    out = settings.root / "reports" / "pillar11"
+    scale = pd.read_csv(out / "loss_optimal_scale.csv")
+    rank = pd.read_csv(out / "ranking_runs.csv")
+    size = pd.read_csv(out / "dm_size.csv", index_col=0)
     text = block(scale, rank, size)
+    real = out / "real"
+    if (real / "manifest.json").exists():
+        from quant_research.studies import pillar11_report
+
+        text = pillar11_report.block(settings, real) + "\n" + text
     inject_file(settings.root / "README.md", "PILLAR11-SECTION", text)
     return text
 

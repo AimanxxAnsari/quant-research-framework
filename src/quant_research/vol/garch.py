@@ -44,6 +44,8 @@ SCALE = 100.0  # estimate on percent returns
 LOG_SCALE2 = math.log(SCALE**2)
 E_ABS_Z = math.sqrt(2.0 / math.pi)  # arch uses the normal value of E|z| for every error law
 CHUNK = 512  # origins simulated at once, to bound memory
+BOUNDARY_FLAG = 8  # SLSQP "positive directional derivative in line search"
+BOUNDARY_PERSISTENCE = 0.999
 
 
 def _arch_spec(returns_pct: FloatArray, kind: GarchKind, dist: Dist) -> Any:
@@ -55,13 +57,20 @@ def _arch_spec(returns_pct: FloatArray, kind: GarchKind, dist: Dist) -> Any:
 
 @dataclass(frozen=True)
 class Garch:
-    """One member of the GARCH family. ``simulations`` and ``seed`` only matter for EGARCH."""
+    """One member of the GARCH family. ``simulations`` and ``seed`` only matter for EGARCH.
+
+    ``accept_boundary`` (off by default, as registered) treats an optimiser stop with flag 8
+    as a valid fit when persistence is at least ``BOUNDARY_PERSISTENCE``: the likelihood then
+    peaks on the stationarity bound (integrated GARCH), which is an answer, not a failure.
+    Used only for the Pillar 11 sensitivity run (pre-registration deviation of 2026-12-13).
+    """
 
     kind: GarchKind = "garch"
     dist: Dist = "t"
     simulations: int = 2000
     seed: int = 0
     min_obs: int = 250
+    accept_boundary: bool = False
 
     def __post_init__(self) -> None:
         if self.kind not in ("garch", "gjr", "egarch"):
@@ -79,13 +88,15 @@ class Garch:
         """Quasi-maximum likelihood on the training returns (zero mean)."""
         x = check_returns(returns, self.min_obs)
         res = _arch_spec(x * SCALE, self.kind, self.dist).fit(disp="off", show_warning=False)
-        if res.convergence_flag != 0:
-            raise VolatilityEstimationError(
-                f"{self.name} did not converge on {x.size} returns "
-                f"(optimiser flag {res.convergence_flag})"
-            )
         raw = np.asarray(res.params, dtype=np.float64)
-        return FittedGarch(self, raw, float(res.loglikelihood), x.size)
+        fitted = FittedGarch(self, raw, float(res.loglikelihood), x.size)
+        flag = int(res.convergence_flag)
+        on_bound = flag == BOUNDARY_FLAG and fitted.persistence >= BOUNDARY_PERSISTENCE
+        if flag != 0 and not (self.accept_boundary and on_bound):
+            raise VolatilityEstimationError(
+                f"{self.name} did not converge on {x.size} returns (optimiser flag {flag})"
+            )
+        return fitted
 
 
 @dataclass(frozen=True)

@@ -107,3 +107,27 @@ def test_descriptives_and_all_tests_present(result) -> None:
     for fam in ("curve", "fx-short", "fx-screen"):
         assert 0 <= summary["h1_h2"][fam]["spa_p_holm"] <= 1
         assert 0 <= summary["h6"][fam]["p_holm"] <= 1
+
+
+def test_report_renders_from_the_results(result, tmp_path) -> None:
+    import json
+
+    from quant_research.data.settings import Settings
+    from quant_research.studies import pillar6_real_report as Rep
+
+    col, _, _, table, summary = result
+    s = Settings(root=tmp_path, data_dir=tmp_path / "data", config_dir=tmp_path)
+    dev = P.report_dir(s)
+    dev.mkdir(parents=True)
+    table.to_csv(dev / "trials.csv")
+    (dev / "summary.json").write_text(json.dumps(summary, default=str))
+    P.cache_dir(s).mkdir(parents=True)
+    col.frames(1.0).to_parquet(P.cache_dir(s) / "returns_x1.parquet")
+    text = Rep.block(s)
+    assert "Tests per family" in text and "Engine check" in text
+    for f in ("real_trials", "real_cumulative"):
+        assert (tmp_path / Rep.FIG / f"{f}.png").exists()
+        assert (tmp_path / Rep.FIG / f"{f}-dark.png").exists()
+    rejected = [f for f in ("curve", "fx-short", "fx-screen")
+                if summary["h1_h2"][f]["reject_no_skill"]]  # fmt: skip
+    assert ("no family passes the SPA test" in text) == (not rejected)

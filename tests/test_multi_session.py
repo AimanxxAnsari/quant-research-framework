@@ -17,6 +17,7 @@ EXPECTED = {
     "pillar6",
     "pillar6-holdout",
     "pillar6-real",
+    "pillar6-report",
     "positioning",
     "prices",
 }

@@ -55,8 +55,12 @@ def split_id(tid: str) -> dict[str, str]:
 
 
 def family_matrix(returns: pd.DataFrame, family: str, variant: str = "plain") -> pd.DataFrame:
+    """The family's trials on the union of their own trading days (section 9, item 4); a day
+    outside one trial's half-years is cash. Days on which no trial of the family trades are
+    dropped, even if another family trades then."""
     cols = [c for c in returns.columns if c.startswith(f"{family}|") and c.endswith(f"|{variant}")]
-    return returns[cols].sort_index().fillna(0.0)
+    m = returns[cols].sort_index()
+    return m.loc[m.notna().any(axis=1)].fillna(0.0)
 
 
 def trial_table(by_cost: dict[float, pd.DataFrame],

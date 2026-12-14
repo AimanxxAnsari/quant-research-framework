@@ -31,9 +31,13 @@ __all__ = [
 ]
 
 
-def core_models(horizons: tuple[int, ...] = (1, 5, 22)) -> list[VolatilityModel]:
+def core_models(
+    horizons: tuple[int, ...] = (1, 5, 22), accept_boundary: bool = False
+) -> list[VolatilityModel]:
     """The nine models agreed for the Pillar 11 comparison, in reporting order."""
     garch: list[VolatilityModel] = [
-        Garch(kind, dist) for kind in ("garch", "gjr", "egarch") for dist in ("normal", "t")
+        Garch(kind, dist, accept_boundary=accept_boundary)
+        for kind in ("garch", "gjr", "egarch")
+        for dist in ("normal", "t")
     ]
     return [*garch, Har(horizons), Ewma(), RollingMean()]

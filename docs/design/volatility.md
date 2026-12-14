@@ -12,10 +12,10 @@ the forecasts through the `VolatilityModel` interface.
 ## Steps
 | Step | Content | Status |
 |---|---|---|
-| 11.1 | `VolatilityModel` interface, the nine models, rolling forecaster, simulator, known-answer tests | PR #18 |
-| 11.2 | Evaluation: QLIKE and MSE, Mincer-Zarnowitz with HAC errors, Diebold-Mariano, Model Confidence Set; simulation study reproducing Patton (2011) | stacked on 11.1 |
-| 11.3 | Pre-registration of the real-data comparison (owner approval needed) | planned |
-| 11.4 | Real-data study, volatility targeting, README section | planned |
+| 11.1 | `VolatilityModel` interface, the nine models, rolling forecaster, simulator, known-answer tests | merged (#18) |
+| 11.2 | Evaluation: QLIKE and MSE, Mincer-Zarnowitz with HAC errors, Diebold-Mariano, Model Confidence Set; simulation study reproducing Patton (2011) | merged (#24) |
+| 11.3 | Pre-registration of the real-data comparison | merged and tagged (#22); 30Y deviation (#27) |
+| 11.4 | Real-data study, volatility targeting, README section | this PR |
 
 ## Units
 Inputs are daily log returns as decimals. A forecast for horizon $h$ made at the close of day
@@ -34,6 +34,7 @@ All models assume a zero mean, so this is also the variance of the $h$-day retur
 | `baselines.py` | `Ewma` (RiskMetrics, lambda 0.94) and `RollingMean` (21 days) |
 | `rolling.py` | `rolling_forecasts(model, returns, RollingSpec)`: refit on a schedule, forecast daily |
 | `simulate.py` | `GarchSpec`, `simulate_garch`: returns with a known true variance; `oracle(spec)`: a fitted model holding the true parameters |
+| `targeting.py` | `target_weights`, `run_targeting`, `par_bond_duration`, `treasury_cost`, scale-free `metrics`, `bootstrap_difference` and `sharpe_difference` (paired stationary bootstrap) |
 | `evaluate.py` | Losses (MSE, QLIKE robust; MAE, MSE-log, MSE-SD not), `optimal_scale`, `realised_target`, `mincer_zarnowitz`, `diebold_mariano`, `model_confidence_set` |
 
 ## Models
@@ -114,6 +115,31 @@ independent losses; the MCS keeps the truth and drops half of it.
 Known weakness: with overlapping 22-day losses, DM with Newey-West errors rejects 10 to 13% of
 the time at a nominal 5% (more lags help only a little). The study measures this and the
 real-data comparison has to read 22-day DM p-values with it in mind.
+
+## Volatility targeting (step 11.4)
+Weight set at the close of day $t$ and earned on day $t+1$:
+
+$$w_t = \min\Big(4,\ \frac{\sigma^*}{\sqrt{252\, \hat V_{t,1}}}\Big),\qquad
+r^{\text{net}}_{t+1} = w_t\, r^{\text{ex}}_{t+1} - c_t\, |w_t - w_{t-1}|$$
+
+with $\sigma^*$ the series' annualised volatility over its first 1,000 returns and $c_t$ the
+one-way cost: 1 bp for FX, and for Treasuries 0.25 bp of yield times the par-bond modified
+duration $D = (1 - (1 + y/2)^{-2T})/y$. Excess returns: FX spot plus the foreign short rate
+minus the dollar rate (ADR-0008); Treasuries total return minus the dollar rate.
+
+Known answers (tested): the duration equals the numerical price derivative of a par bond to
+1e-6 at three yields and three maturities and tends to $T$ at zero yield; targeting with the
+true GARCH variance gives a realised volatility within 3% of the target and less than half the
+volatility of volatility; Sharpe, skewness and volatility of volatility are unchanged by
+leverage; the paired bootstrap finds a clearly better strategy and rarely rejects equal ones.
+
+## Real-data study (step 11.4)
+`studies/pillar11_real_data.py` holds the registered constants (float dates, horizons, refit
+schedule, costs, seeds, the constructed 30Y window). `pillar11_real_run.py` does one series in
+its own process; forecasts are cached under the data folder, keyed by the series' last date
+and length. `pillar11_real.py` refuses to run before the `pillar11-preregistration` tag,
+applies Holm within the registered families and saves the tables. `pillar11_report.py` turns
+the saved tables into the README text and charts.
 
 ## Rejected alternatives
 - **Our own GARCH likelihood code.** `arch` is tested, fast (six fits on 2,000 days in about
