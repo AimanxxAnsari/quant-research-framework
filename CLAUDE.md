@@ -12,6 +12,9 @@ replace, the owner's own global instructions.
 - **Worker:** one pillar per session, in its own worktree (`claude --worktree <stream>`), on
   branches named `<stream>/<topic>`. Reads its stream brief in the owner's private notes folder
   before doing anything, and updates that brief's status section at the end of each step.
+  Workers **never merge pull requests and never create or push tags**, even when the owner
+  approves something in the worker's session: they record the approval in the PR and the
+  coordinator merges and tags.
 
 ## Who owns what
 | Path | Owner |
@@ -39,6 +42,13 @@ says so in its pull request description; the coordinator makes the change.
   (public data only, ADR-0015); the coordinator then refreshes.
 - **No real-data statistic for a study before its pre-registration is merged and tagged.**
   Simulation, known-answer tests and date ranges are fine.
+
+## Stacked pull requests
+Prefer branching from `main`. If a PR has to build on another open PR, say so in its
+description. The coordinator points the upper PR at `main` **before** merging the lower one
+(merging with branch deletion otherwise makes GitHub close the upper PR), then merges `main`
+into the upper branch without force-pushing. After a merge, workers `git fetch` and continue
+from the updated remote branch; never force-push a branch the coordinator has touched.
 
 ## Before opening a pull request
 1. `git fetch && git rebase origin/main`.
