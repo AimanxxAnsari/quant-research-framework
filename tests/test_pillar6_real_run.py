@@ -68,6 +68,22 @@ def test_half_years_skip_incomplete_and_blocked_windows() -> None:
     assert ws[0].label not in labels
 
 
+def test_pair_calendar_keeps_only_days_with_both_fixings() -> None:
+    def one(ccy: str, idx: pd.DatetimeIndex, rate: float) -> Market:
+        c = pd.DataFrame({ccy: np.linspace(1.0, 1.1, len(idx))}, index=idx)
+        return Market(open=c.copy(), close=c, asset_class={ccy: "fx"},
+                      asset_rate=pd.DataFrame(rate, index=idx, columns=[ccy]),
+                      asset_day_count={ccy: 365}, cash_rate=pd.Series(1.0, index=idx),
+                      high_prices=c.copy(), low_prices=c.copy())  # fmt: skip
+
+    idx = _dates(10)
+    a, b = one("AUD", idx, 3.0), one("NZD", idx.delete(4), 2.0)  # NZD misses one day
+    m = D.combine_pair(a, b)
+    assert len(m.dates) == 9 and idx[4] not in m.dates
+    assert m.assets == ["AUD", "NZD"] and m.close.notna().all().all()
+    assert m.asset_day_count == {"AUD": 365, "NZD": 365}
+
+
 def test_screen_universe_is_36_pairs_in_registered_order() -> None:
     assert len(D.SCREEN) == 36
     assert ("EUR", "GBP") in D.SCREEN and ("GBP", "EUR") not in D.SCREEN

@@ -197,4 +197,32 @@ are fixed here; none was chosen after seeing a real-data statistic.
 10. **Engine check:** 10% of 73 rounds to 7 trials and 7 twins.
 
 ## Deviations
-None yet.
+
+### 2026-12-13, before the development run: pair calendar
+The first development run stopped while loading data, before any return or statistic was
+computed: a two-currency market built on the union of both currencies' fixing dates had a gap
+on the few days the H.10 release has one currency but not the other (AUD/NZD 9 days, AUD/CAD
+13, NZD/CAD 22, NOK/SEK 2, EUR pairs none; almost all in 1971 to 1973, before any of these
+pairs can trade). A pair's calendar is now the days on which both currencies have a fixing,
+which is what section 2's "complete data for every leg" already requires. No rule, setting,
+period or test changes.
+
+### 2026-12-13, after the first development run: family matrices
+The development results committed in `e95a811` were produced by the registered code, but that
+code broke section 9, item 4: each family's daily matrix ran over the trading days of all three
+families, not its own. The curve family starts in 1973 and was unaffected; the FX short list
+(first trading day 1978-07-03) and the FX screen (1977-01-03) got about five years of leading
+zero days. That changes the inputs of SPA/StepM (H1, H2), the effective number of trials in H3,
+PBO (H4) and the family averages in H6 for the two FX families. Per-trial Sharpe ratios, BHY,
+the best trial and H5 use each trial's own days and are unaffected.
+
+I found it after seeing the first results, by checking the reported family start dates
+against the trading dates in `trials.csv`; it is a bug against the written plan, not a choice.
+The code now follows item 4, a test checks it, and the development run is repeated with no
+other change. Both sets of results stay in the git history, and the README shows the headline
+test results from both runs side by side.
+
+Correction, same day, after the rerun: the curve family was affected too, though only a little.
+The all-families calendar also held FX fixing days on which the bond market was closed, so
+the curve matrix had some extra zero days; its SPA p-value moved from 0.126 to 0.139. The
+statement above that it was unaffected was wrong.

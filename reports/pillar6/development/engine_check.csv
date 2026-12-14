@@ -1,0 +1,15 @@
+,max relative NAV gap
+curve|10-20-30|distance|plain,2.886579864025407e-15
+curve|10-20-30|distance|stop,2.886579864025407e-15
+curve|2-10-30|distance|stop,1.1102230246251565e-14
+curve|2-3-5|sscore 1.25|plain,6.5503158452884236e-15
+curve|3-5-7|sscore 2|plain,5.551115123125783e-15
+curve|5-7-10|sscore 1.25|stop,7.771561172376096e-15
+fx-screen|screen|sscore kalman 1.25|stop,1.5543122344752192e-15
+fx-short|AUD/CAD|sscore static 2|plain,3.3306690738754696e-15
+fx-short|AUD/NZD|sscore static 1.25|plain,5.440092820663267e-15
+fx-short|EUR/CHF|sscore static 1.25|stop,3.9968028886505635e-15
+fx-short|EUR/GBP|copula 0.05|plain,2.9976021664879227e-15
+fx-short|NOK/SEK|sscore kalman 2|stop,2.7755575615628914e-15
+fx-short|NOK/SEK|sscore static 1.25|stop,5.773159728050814e-15
+fx-short|NZD/CAD|copula 0.1|plain,2.6645352591003757e-15

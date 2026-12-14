@@ -1,0 +1,165 @@
+{
+  "period_end": "2019-12-31",
+  "trials": 73,
+  "twins": 73,
+  "h1_h2": {
+    "curve": {
+      "start": "1973-01-02",
+      "end": "2019-12-31",
+      "trials": 24,
+      "never traded": 0,
+      "spa_p": 0.139,
+      "reality_check_p": 0.364,
+      "stepm_survivors": [],
+      "bhy_survivors": [],
+      "spa_p_holm": 0.41700000000000004,
+      "reject_no_skill": false
+    },
+    "fx-short": {
+      "start": "1978-07-03",
+      "end": "2019-12-31",
+      "trials": 42,
+      "never traded": 0,
+      "spa_p": 0.652,
+      "reality_check_p": 0.652,
+      "stepm_survivors": [],
+      "bhy_survivors": [],
+      "spa_p_holm": 1.0,
+      "reject_no_skill": false
+    },
+    "fx-screen": {
+      "start": "1977-01-03",
+      "end": "2019-12-31",
+      "trials": 7,
+      "never traded": 0,
+      "spa_p": 0.885,
+      "reality_check_p": 0.885,
+      "stepm_survivors": [],
+      "bhy_survivors": [],
+      "spa_p_holm": 1.0,
+      "reject_no_skill": false
+    }
+  },
+  "h3": {
+    "curve": {
+      "best": "curve|2-10-30|distance|plain",
+      "best_sharpe": 0.5031638352762307,
+      "n_effective": 17.864523603295606,
+      "dsr": 3.6632449699691105e-07,
+      "threshold_annual": 2.0109062608724084,
+      "passes": false
+    },
+    "fx-short": {
+      "best": "fx-short|AUD/CAD|distance|plain",
+      "best_sharpe": 0.3461824373445368,
+      "n_effective": 28.38229777256009,
+      "dsr": 0.4190524328657935,
+      "threshold_annual": 0.38604296308764713,
+      "passes": false
+    },
+    "fx-screen": {
+      "best": "fx-screen|screen|sscore static 1.25|plain",
+      "best_sharpe": 0.12564622842472992,
+      "n_effective": 5.826640443766003,
+      "dsr": 0.37760358364837343,
+      "threshold_annual": 0.17242242210962072,
+      "passes": false
+    }
+  },
+  "h4": {
+    "curve": {
+      "pbo": 0.01351981351981352,
+      "degradation_slope": -0.6158392367146595,
+      "prob_oos_loss": 0.2651903651903652
+    },
+    "fx-short": {
+      "pbo": 0.4535353535353535,
+      "degradation_slope": -0.9461056802989677,
+      "prob_oos_loss": 0.432012432012432
+    },
+    "fx-screen": {
+      "pbo": 0.7387723387723387,
+      "degradation_slope": -0.07116617397241502,
+      "prob_oos_loss": 0.7683760683760684
+    }
+  },
+  "h5": {
+    "curve|plain": {
+      "sharpe x0": 0.9583333333333334,
+      "sharpe x1": 0.25,
+      "sharpe x2": 0.08333333333333333,
+      "sharpe x3": 0.041666666666666664
+    },
+    "curve|stop": {
+      "sharpe x0": 0.9583333333333334,
+      "sharpe x1": 0.20833333333333334,
+      "sharpe x2": 0.08333333333333333,
+      "sharpe x3": 0.041666666666666664
+    },
+    "fx-screen|plain": {
+      "sharpe x0": 0.42857142857142855,
+      "sharpe x1": 0.42857142857142855,
+      "sharpe x2": 0.42857142857142855,
+      "sharpe x3": 0.42857142857142855
+    },
+    "fx-screen|stop": {
+      "sharpe x0": 0.42857142857142855,
+      "sharpe x1": 0.42857142857142855,
+      "sharpe x2": 0.2857142857142857,
+      "sharpe x3": 0.2857142857142857
+    },
+    "fx-short|plain": {
+      "sharpe x0": 0.7142857142857143,
+      "sharpe x1": 0.47619047619047616,
+      "sharpe x2": 0.19047619047619047,
+      "sharpe x3": 0.14285714285714285
+    },
+    "fx-short|stop": {
+      "sharpe x0": 0.7380952380952381,
+      "sharpe x1": 0.5,
+      "sharpe x2": 0.21428571428571427,
+      "sharpe x3": 0.14285714285714285
+    }
+  },
+  "h6": {
+    "curve": {
+      "sharpe_stop": -1.8669461493624218,
+      "sharpe_plain": -1.669160110221908,
+      "difference": -0.1977860391405169,
+      "p": 0.000999000999000999,
+      "max_drawdown_stop": -0.0733686165715095,
+      "max_drawdown_plain": -0.07165224081890653,
+      "p_holm": 0.002997002997002997,
+      "stop_changes_sharpe": true
+    },
+    "fx-short": {
+      "sharpe_stop": 0.037951990156104946,
+      "sharpe_plain": 0.021290287673436523,
+      "difference": 0.016661702482668135,
+      "p": 0.6783216783216783,
+      "max_drawdown_stop": -0.01683140128031757,
+      "max_drawdown_plain": -0.020856663192414304,
+      "p_holm": 1.0,
+      "stop_changes_sharpe": false
+    },
+    "fx-screen": {
+      "sharpe_stop": -0.05703312290123101,
+      "sharpe_plain": -0.06317382240057354,
+      "difference": 0.0061406994993424314,
+      "p": 0.9000999000999002,
+      "max_drawdown_stop": -0.014149704852083556,
+      "max_drawdown_plain": -0.014903107323037568,
+      "p_holm": 1.0,
+      "stop_changes_sharpe": false
+    },
+    "per_trial": {
+      "median_difference": 0.0,
+      "share_improved": 0.3150684931506849,
+      "trials": 73
+    }
+  },
+  "engine_check": {
+    "trials": 14,
+    "max_gap": 1.1102230246251565e-14
+  }
+}
