@@ -303,3 +303,43 @@ def test_every_model_rejects_bad_returns(model) -> None:  # type: ignore[no-unty
             fit.forecast(good, 900, bad)
     with pytest.raises(InvalidParameterError):
         fit.forecast(good, 1000, (1,))
+
+
+# ---------------------------------------------------------------- boundary fits
+
+
+class _FakeResult:
+    def __init__(self, params: list[float], flag: int) -> None:
+        self.params = np.array(params)
+        self.convergence_flag = flag
+        self.loglikelihood = 0.0
+
+
+class _FakeSpec:
+    def __init__(self, res: _FakeResult) -> None:
+        self.res = res
+
+    def fit(self, **_: object) -> _FakeResult:
+        return self.res
+
+
+@pytest.mark.parametrize(
+    ("params", "accepted"),
+    [([0.001, 0.0645, 0.9355, 5.4], True), ([0.02, 0.05, 0.90, 5.4], False)],
+)
+def test_flag_8_on_the_boundary_is_accepted_only_when_asked(
+    monkeypatch: pytest.MonkeyPatch, params: list[float], accepted: bool
+) -> None:
+    import quant_research.vol.garch as g
+    from quant_research.vol import VolatilityEstimationError
+
+    monkeypatch.setattr(g, "_arch_spec", lambda *a: _FakeSpec(_FakeResult(params, 8)))
+    r = simulate_garch(GarchSpec(), 500, rng(30))[0]
+    with pytest.raises(VolatilityEstimationError):
+        Garch("garch", "t").fit(r)  # the registered rule: any flag is a failure
+    lenient = Garch("garch", "t", accept_boundary=True)
+    if accepted:
+        assert lenient.fit(r).persistence == pytest.approx(1.0)
+    else:
+        with pytest.raises(VolatilityEstimationError):
+            lenient.fit(r)
