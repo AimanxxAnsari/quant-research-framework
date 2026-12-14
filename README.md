@@ -839,6 +839,36 @@ The portfolio is long the top three of the seven maturities and short the bottom
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="reports/pillar7/figures/bond_positions-dark.png"><img src="reports/pillar7/figures/bond_positions.png" alt="Share of months each Treasury maturity was long or short" width="100%"></picture>
 
+### Momentum
+
+Cross-sectional momentum ranks the nine currencies on their excess return from twelve month ends ago to one month end ago and holds the top three against the bottom three. The trend portfolio (Moskowitz, Ooi and Pedersen 2012) holds each of up to sixteen series long or short by the sign of its 12-month excess return, with weight
+
+$$w_{i,t} = \operatorname{sign}(r_{i,t-12:t})\,\frac{0.40}{N_t\,\hat\sigma_{i,t}},$$
+
+where $\hat\sigma$ is an exponentially weighted volatility of daily excess returns (centre of mass 60 days).
+
+**H4a, cross-sectional currency momentum.** The portfolio earned 1.1% a year after costs, with volatility 7.8% and a Sharpe ratio of 0.14, over 482 months from 1986 to 2026. The Newey-West t-statistic is 0.94; the unadjusted p-value, 0.3488, is not below 0.05. Without the skip month it earned 0.2% a year.
+
+**H4b, volatility-scaled trend** (partly a replication: Pillar 4 already ran single-asset trend rules on most of these series, against buy-and-hold). The portfolio earned 8.1% a year after costs, with volatility 15.7% and a Sharpe ratio of 0.52, over 764 months from 1963 to 2026. The Newey-West t-statistic is 4.35; the unadjusted p-value, below 0.0001, is below 0.05. Currencies alone earned 11.8% a year (Sharpe 0.46); Treasury indices alone 7.0% (Sharpe 0.38). Data through 2026-10-01.
+
+Three facts shape this result. First, the leverage cap of 4 scaled the portfolio down at 757 of 766 decisions: without it the median gross weight would have been 8.0, so in practice the portfolio runs at a gross weight of 4. Second, low-volatility Treasury indices get the largest weights: on average 73% of the gross weight sat in them. Third, the return came mostly before 2010: 10.0% a year to 2009 and 2.8% from 2010. The rule and the cap were fixed in advance and are reported as run.
+
+*Exploratory, not pre-registered.* A trend rule can earn an asset's own premium just by being long most of the time. Holding the same position sizes always long earned 1.3% a year (Sharpe 0.07), against 8.1% for the trend rule. The difference is what the timing added, before any allowance for having looked at it.
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="reports/pillar7/figures/fx_momentum_growth-dark.png"><img src="reports/pillar7/figures/fx_momentum_growth.png" alt="Cumulative excess return of currency momentum portfolios" width="100%"></picture>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="reports/pillar7/figures/trend_growth-dark.png"><img src="reports/pillar7/figures/trend_growth.png" alt="Cumulative excess return of volatility-scaled trend portfolios" width="100%"></picture>
+
+|  | Return a year | Volatility | Sharpe | Worst drawdown | t (NW) | p |
+|---|---|---|---|---|---|---|
+| Currency momentum (headline) | 1.1% | 7.8% | 0.14 | -35.2% | 0.94 | 0.3488 |
+| Currency momentum, rank weights | 0.9% | 8.1% | 0.11 | -33.7% | 0.77 | 0.4416 |
+| Currency momentum, no skip | 0.2% | 7.7% | 0.03 | -44.3% | 0.18 | 0.8586 |
+| Trend, 16 series (headline) | 8.1% | 15.7% | 0.52 | -33.6% | 4.35 | 0.0000 |
+| Trend, currencies only | 11.8% | 25.5% | 0.46 | -70.7% | 3.43 | 0.0006 |
+| Trend, Treasury indices only | 7.0% | 18.2% | 0.38 | -43.5% | 3.12 | 0.0018 |
+| Same sizes, always long (exploratory) | 1.3% | 17.4% | 0.07 | -87.7% | 0.53 | 0.5934 |
+
 <!-- PILLAR7-SECTION:END -->
 
 <!-- PILLAR9-SECTION:START -->

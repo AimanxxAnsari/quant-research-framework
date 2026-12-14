@@ -14,6 +14,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import Literal
 
+import numpy as np
 import pandas as pd
 
 from quant_research.backtest.market import Market
@@ -21,6 +22,7 @@ from quant_research.errors import ConfigError, MisalignedDataError
 from quant_research.trend.bonds import carry_rolldown, par_duration
 from quant_research.trend.calendar import hold
 from quant_research.trend.carry import differentials, known_rate
+from quant_research.trend.momentum import VOL_TARGET, ewma_vol, trailing_returns, tsmom_weights
 from quant_research.trend.portfolios import equal_weights, rank_weights, top_bottom_weights
 
 Weighting = Literal["top_bottom", "rank", "dollar"]
@@ -170,6 +172,105 @@ class BondCarryPortfolio:
         signal, duration = self.signals(market)
         w = duration_neutral_weights(signal, duration, self.weighting)
         return w.reindex(columns=market.assets, fill_value=0.0)
+
+    def target_weights(self, market: Market) -> pd.DataFrame:
+        return hold(self.decision_weights(market), market.dates)
+
+
+def excess_log_index(market: Market) -> pd.DataFrame:
+    """Cumulative log excess return of one unit of each asset over USD cash, accrued as the
+    engine accrues it (price change times the asset's own interest, over cash growth). NaN
+    before an asset's first price; days carried forward add no price change."""
+    cash, assets = market.accrual_factors()
+    close = market.close
+    px = close.to_numpy(dtype=float)
+    ratio = np.full_like(px, np.nan)
+    ratio[1:] = px[1:] / px[:-1]
+    daily = pd.DataFrame(np.log(ratio * assets / cash[:, None]), index=close.index,
+                         columns=close.columns)  # fmt: skip
+    return daily.fillna(0.0).cumsum().where(close.notna())
+
+
+def _inside(decisions: pd.DatetimeIndex, market: Market) -> pd.DatetimeIndex:
+    keep = (decisions >= market.dates[0]) & (decisions <= market.dates[-1])
+    return pd.DatetimeIndex(decisions[keep])
+
+
+@dataclass(frozen=True)
+class MomentumPortfolio:
+    """Currencies ranked on their trailing excess return (pre-registration H4a): the index at
+    decision t - ``skip`` minus its value at t - ``skip`` - ``months``. The headline is
+    months=11, skip=1 (decision t-12 to t-1); the no-skip version is months=12, skip=0."""
+
+    decisions: pd.DatetimeIndex
+    weighting: Literal["top_bottom", "rank"] = "top_bottom"
+    months: int = 11
+    skip: int = 1
+
+    @property
+    def name(self) -> str:
+        return f"FX momentum ({self.weighting}, {self.months}+{self.skip})"
+
+    def signals(self, market: Market) -> pd.DataFrame:
+        inside = _inside(self.decisions, market)
+        trailing = trailing_returns(excess_log_index(market), inside, self.months, self.skip)
+        return trailing.where(market.close.reindex(inside).notna())
+
+    def decision_weights(self, market: Market) -> pd.DataFrame:
+        signal = self.signals(market)
+        enough = signal.notna().sum(axis=1) >= MIN_CURRENCIES
+        signal = signal.where(enough, axis=0)
+        if self.weighting == "rank":
+            return rank_weights(signal)
+        return top_bottom_weights(signal, LEG, MIN_CURRENCIES)
+
+    def target_weights(self, market: Market) -> pd.DataFrame:
+        return hold(self.decision_weights(market), market.dates)
+
+
+@dataclass(frozen=True)
+class TrendPortfolio:
+    """Volatility-scaled time-series momentum (Moskowitz, Ooi and Pedersen 2012; H4b): weight
+    sign(12-month excess return) x target / (N x EWMA volatility), scaled down as a whole
+    when the gross weight would exceed ``max_gross``."""
+
+    decisions: pd.DatetimeIndex
+    target: float = VOL_TARGET
+    max_gross: float = 4.0
+    assets: tuple[str, ...] = ()  # a subset to trade (reported alongside); empty means all
+    always_long: bool = False  # exploratory benchmark: same sizes, sign always +1
+
+    @property
+    def name(self) -> str:
+        side = ", always long" if self.always_long else ""
+        return f"Trend ({self.target:.0%} per asset{side})"
+
+    def uncapped(self, market: Market) -> pd.DataFrame:
+        cols = list(self.assets) or market.assets
+        missing = sorted(set(cols) - set(market.assets))
+        if missing:
+            raise ConfigError(f"assets not in the market: {missing}")
+        inside = _inside(self.decisions, market)
+        index = excess_log_index(market)[cols]
+        trailing = trailing_returns(index, inside, 12, 0)
+        trailing = trailing.where(market.close[cols].reindex(inside).notna())
+        if self.always_long:
+            trailing = trailing.where(trailing.isna(), 1.0)
+        daily = pd.DataFrame(np.expm1(index.diff().to_numpy(dtype=float)), index=index.index,
+                             columns=index.columns)  # fmt: skip
+        vol = ewma_vol(daily).reindex(inside)
+        w = tsmom_weights(trailing, vol, self.target)
+        return w.reindex(columns=market.assets, fill_value=0.0)
+
+    def decision_weights(self, market: Market) -> pd.DataFrame:
+        w = self.uncapped(market)
+        gross = w.abs().sum(axis=1)
+        scale = (self.max_gross / gross).clip(upper=1.0).fillna(1.0)
+        return w.mul(scale, axis=0)
+
+    def capped_decisions(self, market: Market) -> int:
+        """How many decisions the leverage cap scaled down."""
+        return int((self.uncapped(market).abs().sum(axis=1) > self.max_gross).sum())
 
     def target_weights(self, market: Market) -> pd.DataFrame:
         return hold(self.decision_weights(market), market.dates)

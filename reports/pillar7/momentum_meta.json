@@ -1,0 +1,14 @@
+{
+  "data_through": "2026-10-01",
+  "trend_capped_decisions": 757,
+  "trend_decisions_held": 766,
+  "trend_uncapped_gross_median": 7.983368278843942,
+  "trend_bond_share_of_gross": 0.7264518903838878,
+  "trend_return_to_2009": 0.10048007137855941,
+  "trend_return_from_2010": 0.027503233087168642,
+  "config": {
+    "fill": "next_open",
+    "fx_bps": 1.0,
+    "bond_bps": 2.0
+  }
+}

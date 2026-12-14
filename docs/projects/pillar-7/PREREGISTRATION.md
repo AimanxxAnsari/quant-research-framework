@@ -232,3 +232,27 @@ looked at. No carry signal had been computed on real data.
 6. **Rank weights (reported alongside).** Rank weights on all eligible maturities with the
    longs summing to 1 and the shorts to -1, each divided by its $D_n$, so each leg has a
    duration of 1 year.
+
+### 2026-12-13 (c): clarifications made before H4a or H4b was run
+These were written before any momentum statistic was computed. Only date ranges, already
+reported above, had been looked at.
+
+1. **Excess-return index.** For each asset, the daily log growth of one unit held, minus the
+   log growth of USD cash, accrued as the engine accrues it (currencies earn their own short
+   rate; Treasury indices are total returns). Cumulated from the asset's first date. Trailing
+   returns, volatility and the H4b signal all use this index.
+2. **H4a lookback.** The index at decision t-1 minus its value at decision t-12 (eleven months
+   of returns), as written in section 5 and in clarification 5 of 2026-12-13. A currency is
+   eligible when it has a price at t and an index value at t-12. The no-skip version reported
+   alongside uses t-12 to t.
+3. **H4b market.** The nine currencies and seven indices share one calendar (the union of their
+   dates); a value missing on a date others have is carried for at most 5 days. The market ends
+   with the FX market on 2026-10-01, when the OECD rates stop, so the bond indices also lose
+   October and November 2026.
+4. **H4b eligibility and volatility.** An asset is eligible at t when it has a price, an index
+   value at t-12 and at least 60 daily returns for the EWMA volatility. $N_t$ counts eligible
+   assets. The volatility uses daily excess returns over the market's calendar, including days
+   carried forward (zero return on those days).
+5. **H4b leverage.** When the gross weight exceeds 4 at a decision, every weight is multiplied by
+   4 / gross. The number of decisions where this happens is reported.
+6. **Costs.** Currencies 1 bp and indices 2 bp a side, as in H1 and H3.

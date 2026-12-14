@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import json
 import logging
+from collections.abc import Sequence
 from pathlib import Path
 from typing import cast
 
@@ -60,32 +61,47 @@ def monthly_flags(settings: Settings, days: pd.DatetimeIndex) -> dict[str, pd.Se
     return out
 
 
-def fx_market(settings: Settings) -> Market:
-    """All nine currencies on one calendar. Each currency starts trading on the first date it
-    has both a fixing and a short rate; the market ends on the first date any rate stops, or
-    at the end of the pre-registered full history, whichever is earlier."""
+def fx_market(settings: Settings, bonds: Sequence[str] = ()) -> Market:
+    """All nine currencies on one calendar, plus any ``bonds`` (par-bond indices, ADR-0017).
+
+    Each currency starts trading on the first date it has both a fixing and a short rate; the
+    market ends on the first date any rate stops, or at the end of the pre-registered full
+    history, whichever is earlier. With bonds the calendar is the union of fixing and index
+    dates, and a value missing on a date the others have is carried for at most
+    ``PRICE_FILL_DAYS`` days. Without bonds the market is exactly the FX market of H1."""
     ids = fx_series_ids(settings)
     spot = access.fx_usd_per_foreign(settings, [ids[c] for c in CURRENCIES])
     spot.columns = list(CURRENCIES)
     short = {c: rates.short_rates(settings, [c])[c] for c in ("USD", *CURRENCIES)}
     end = min(HISTORY_END, *(s.index[-1] for s in short.values()))
     spot = spot.loc[:end].dropna(how="all")
+    if bonds:
+        px = access.prices(settings, list(bonds)).loc[:end]
+        px.index = pd.DatetimeIndex(px.index)
+        calendar = pd.DatetimeIndex(spot.index).union(pd.DatetimeIndex(px.dropna(how="all").index))
+        spot = pd.concat([spot.reindex(calendar), px.reindex(calendar)], axis=1)
     dates = pd.DatetimeIndex(spot.index)
     for c in CURRENCIES:
         first = max(pd.Timestamp(short[c].dropna().index[0]),
                     pd.Timestamp(spot[c].dropna().index[0]))  # fmt: skip
         filled = spot[c].ffill(limit=PRICE_FILL_DAYS)
         spot[c] = filled.where(dates >= first)
-    asset_rate = pd.DataFrame(
-        {c: short[c].reindex(dates).where(spot[c].notna()).fillna(0.0) for c in CURRENCIES}
-    )
+    for b in bonds:
+        filled = spot[b].ffill(limit=PRICE_FILL_DAYS)
+        spot[b] = filled.where(dates >= pd.Timestamp(spot[b].dropna().index[0]))
+    asset_rate = pd.DataFrame(0.0, index=dates, columns=spot.columns)
+    for c in CURRENCIES:
+        asset_rate[c] = short[c].reindex(dates).where(spot[c].notna()).fillna(0.0)
     cash = short["USD"].reindex(dates)
     return Market(
         open=spot,
         close=spot,
-        asset_class={c: "fx" for c in CURRENCIES},
+        asset_class={**{c: "fx" for c in CURRENCIES}, **{b: "etf" for b in bonds}},
         asset_rate=asset_rate,
-        asset_day_count={c: rates.day_count(settings, c) for c in CURRENCIES},
+        asset_day_count={
+            **{c: rates.day_count(settings, c) for c in CURRENCIES},
+            **{b: 360 for b in bonds},
+        },  # fmt: skip
         cash_rate=cash,
         cash_day_count=rates.day_count(settings, "USD"),
     )
