@@ -774,7 +774,9 @@ Share of samples where AIC picks the true family:
 
 ## Pillar 7: carry, the forward-premium puzzle and momentum
 
-Pre-registered in [docs/projects/pillar-7/PREREGISTRATION.md](docs/projects/pillar-7/PREREGISTRATION.md) (tag `pillar7-preregistration`). Pillar 4 had already used these currencies, so the full-history results below are not a fresh test; the clean test is the forward holdout from 2027-01-01, opened once, not before 2029-01-01. p-values are unadjusted until all five headline tests are in.
+Pre-registered in [docs/projects/pillar-7/PREREGISTRATION.md](docs/projects/pillar-7/PREREGISTRATION.md) (tag `pillar7-preregistration`). Pillar 4 had already used these currencies and Treasury indices, so the full-history results below are not a fresh test; the clean test is the forward holdout from 2027-01-01, opened once, not before 2029-01-01. p-values are unadjusted until all five headline tests are in.
+
+### FX carry and the forward-premium puzzle
 
 The carry portfolio is long the three currencies with the highest known interest differential against the dollar and short the three lowest, rebalanced at each month end. Its monthly excess return is
 
@@ -814,6 +816,28 @@ The Fama regression is $\Delta q_{t+1} = a_i + b\,fp_t + e_{t+1}$ with $fp_t = (
 | CAD | 0.02 | 0.33 | -2.92 | 0.0035 | 620 |
 | NOK | 0.33 | 0.57 | -1.19 | 0.2353 | 536 |
 | SEK | 0.41 | 1.18 | -0.50 | 0.6166 | 536 |
+
+### Treasury carry and roll-down
+
+At each month end every maturity $n$ is scored by its carry and roll-down over the next month if the curve does not move, per unit of duration (Koijen, Moskowitz, Pedersen and Vrugt 2018):
+
+$$\frac{C_n}{D_n} = \frac{(y_n - r_f)\,h + D_{n-h}\,(y_n - y_{n-h})}{D_n}, \quad h = \tfrac{1}{12}.$$
+
+The portfolio is long the top three of the seven maturities and short the bottom three, each position sized $\pm 1/(3 D_n)$ so each leg has a duration of one year and the whole has none.
+
+**H3, bond carry and roll-down.** The duration-neutral portfolio earned -0.04% a year over fed funds after costs, with volatility 0.57% and a Sharpe ratio of -0.07, over 688 months from 1969 to 2026 (data through 2026-12-09). Each leg has one year of duration, so the returns are small in size; the Sharpe ratio is what to compare. The Newey-West t-statistic is -0.55; the unadjusted p-value, 0.5793, is not below 0.05. It earned 0.01% a year to 2008 and -0.15% after. Rank weights earned -0.06% (Sharpe -0.10). The 2Y was the maturity most often held long and the 30Y the one most often short.
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="reports/pillar7/figures/bond_carry_growth-dark.png"><img src="reports/pillar7/figures/bond_carry_growth.png" alt="Cumulative excess return of the Treasury carry portfolio" width="100%"></picture>
+
+|  | Return a year | Volatility | Sharpe | Worst drawdown | t (NW) | p |
+|---|---|---|---|---|---|---|
+| Top - bottom (headline) | -0.04% | 0.57% | -0.07 | -7.01% | -0.55 | 0.5793 |
+| Rank weights | -0.06% | 0.62% | -0.10 | -8.00% | -0.76 | 0.4486 |
+| Headline to 2008 | 0.01% | 0.64% | 0.01 | -4.89% | 0.07 | 0.9430 |
+| Headline from 2009 | -0.15% | 0.41% | -0.37 | -3.79% | -1.68 | 0.0923 |
+| Headline at 3x costs | -0.12% | 0.58% | -0.21 | -10.10% | -1.64 | 0.1002 |
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="reports/pillar7/figures/bond_positions-dark.png"><img src="reports/pillar7/figures/bond_positions.png" alt="Share of months each Treasury maturity was long or short" width="100%"></picture>
 
 <!-- PILLAR7-SECTION:END -->
 

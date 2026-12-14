@@ -18,6 +18,7 @@ import pandas as pd
 
 from quant_research.backtest.market import Market
 from quant_research.errors import ConfigError, MisalignedDataError
+from quant_research.trend.bonds import carry_rolldown, par_duration
 from quant_research.trend.calendar import hold
 from quant_research.trend.carry import differentials, known_rate
 from quant_research.trend.portfolios import equal_weights, rank_weights, top_bottom_weights
@@ -85,6 +86,90 @@ class CarryPortfolio:
         if self.weighting == "rank":
             return rank_weights(signal)
         return equal_weights(signal)
+
+    def target_weights(self, market: Market) -> pd.DataFrame:
+        return hold(self.decision_weights(market), market.dates)
+
+
+BondWeighting = Literal["top_bottom", "rank"]
+HORIZON = 1.0 / 12.0  # pre-registration H3: carry and roll-down over one month
+MIN_MATURITIES = 3  # k = (n - 1) // 2 needs n >= 3 for one bond a side
+
+
+def duration_neutral_weights(signal: pd.DataFrame, duration: pd.DataFrame,
+                             weighting: BondWeighting) -> pd.DataFrame:  # fmt: skip
+    """Long the highest signals and short the lowest, each position divided by its duration
+    so each leg has a duration of 1 year and the portfolio's is zero.
+
+    ``top_bottom``: with n eligible, k = (n - 1) // 2 a side at +-1/(k D). ``rank``: rank
+    weights (longs sum to 1, shorts to -1) divided by D. Dates with fewer than
+    ``MIN_MATURITIES`` signals are flat."""
+    if not signal.index.equals(duration.index) or list(signal.columns) != list(duration.columns):
+        raise MisalignedDataError("signal and duration must be aligned")
+    live = signal.notna() & duration.notna()
+    enough = live.sum(axis=1) >= MIN_MATURITIES
+    sig = signal.where(live).where(enough, axis=0)
+    if weighting == "rank":
+        base = rank_weights(sig)
+    else:
+        base = pd.DataFrame(0.0, index=sig.index, columns=sig.columns)
+        for date, row in sig.iterrows():
+            ranked = row.dropna().sort_values(kind="stable")
+            k = (len(ranked) - 1) // 2
+            if k < 1:
+                continue
+            base.loc[date, ranked.index[-k:]] = 1.0 / k
+            base.loc[date, ranked.index[:k]] = -1.0 / k
+    return (base / duration.where(live)).fillna(0.0)
+
+
+@dataclass(frozen=True)
+class BondCarryPortfolio:
+    """Treasury maturities ranked on carry and roll-down per unit of duration at each month
+    end, duration-neutral (pre-registration H3).
+
+    ``curve`` holds daily constant-maturity yields in percent, one column per maturity in
+    years. It is cut at the market's last date, so the engine's look-ahead check covers it.
+    ``maturities`` maps each asset (a par-bond index) to its maturity, which must be a curve
+    column: a maturity is eligible only where its own yield exists.
+    """
+
+    decisions: pd.DatetimeIndex
+    curve: pd.DataFrame = field(repr=False)
+    maturities: Mapping[str, float] = field(default_factory=dict)
+    weighting: BondWeighting = "top_bottom"
+
+    @property
+    def name(self) -> str:
+        return f"Bond carry ({self.weighting})"
+
+    def signals(self, market: Market) -> tuple[pd.DataFrame, pd.DataFrame]:
+        """Carry and roll-down per unit of duration, and the duration, at each decision."""
+        missing = sorted(set(self.maturities) - set(market.assets))
+        if missing:
+            raise ConfigError(f"assets not in the market: {missing}")
+        inside = pd.DatetimeIndex(
+            self.decisions[
+                (self.decisions >= market.dates[0]) & (self.decisions <= market.dates[-1])
+            ]
+        )
+        curve = self.curve.loc[: market.dates[-1]].reindex(inside) / 100.0
+        rf = market.cash_rate.reindex(inside) / 100.0
+        sig, dur = {}, {}
+        for asset, n in self.maturities.items():
+            if n not in curve.columns:
+                raise ConfigError(f"maturity {n} of {asset} is not a curve column")
+            y_n = curve[n]
+            d_n = pd.Series(par_duration(y_n.to_numpy(), n), index=inside)
+            c = carry_rolldown(curve, n, rf, HORIZON)
+            ok = y_n.notna() & c.notna() & market.close[asset].reindex(inside).notna()
+            sig[asset], dur[asset] = (c / d_n).where(ok), d_n.where(ok)
+        return pd.DataFrame(sig), pd.DataFrame(dur)
+
+    def decision_weights(self, market: Market) -> pd.DataFrame:
+        signal, duration = self.signals(market)
+        w = duration_neutral_weights(signal, duration, self.weighting)
+        return w.reindex(columns=market.assets, fill_value=0.0)
 
     def target_weights(self, market: Market) -> pd.DataFrame:
         return hold(self.decision_weights(market), market.dates)

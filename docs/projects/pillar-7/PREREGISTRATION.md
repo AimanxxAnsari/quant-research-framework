@@ -209,3 +209,26 @@ had been looked at, and the code had been run on simulated data only.
    missing on a date others have is carried forward for at most 5 days.
 5. **Momentum lookback (H4a), for step 5.** "Decision t-12 to decision t-1" is applied as
    written: the log excess-return index at decision t-1 minus its value at decision t-12.
+
+### 2026-12-13 (b): clarifications made before H3 was run
+These were written before any H3 statistic was computed. Before writing them, only the first
+and last dates of the Treasury indices and yields, and whether the indices have gaps, had been
+looked at. No carry signal had been computed on real data.
+
+1. **Curve.** The constant-maturity yields at 3 months and at 2, 3, 5, 7, 10, 20 and 30 years,
+   on the decision date. A missing point is skipped: $y_{n-h}$ is interpolated linearly
+   between the nearest maturities that day has, and never extrapolated.
+2. **Eligibility.** A maturity enters a decision when its index has a price, its own yield
+   exists, and $y_{n-h}$ can be interpolated. So the 2-year needs the 3-month yield (from
+   1981-09-01) and the 20-year needs its index (from 1993-10-01).
+3. **Durations.** $D_n$ (signal and weights) is the par-bond modified duration of maturity $n$
+   at $y_n$. $D_{n-h}$ in the roll-down is that of maturity $n - h$ at $y_{n-h}$, as in
+   `trend.bonds.carry_rolldown`.
+4. **Start.** The portfolio holds positions on decisions with at least three eligible
+   maturities ($k \ge 1$); other months are excluded from the test.
+5. **Costs and rates.** Treasury indices pay 2 bp a side (the `etf` rate in
+   `config/backtest.yaml`, as in Pillar 4). $r_f$ is fed funds on the decision date. Both
+   yields and $r_f$ are used as decimals per annum.
+6. **Rank weights (reported alongside).** Rank weights on all eligible maturities with the
+   longs summing to 1 and the shorts to -1, each divided by its $D_n$, so each leg has a
+   duration of 1 year.
