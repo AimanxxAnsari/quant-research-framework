@@ -142,4 +142,72 @@ date, and this document. Any deviation from this plan goes in a dated "Deviation
 below, with the reason.
 
 ## Deviations
-None yet.
+
+### 2026-12-13: the 30-year index between 2002 and 2006 is left out of scoring
+Written after the plan was approved and tagged (`pillar11-preregistration`, commit 253151e) and
+before any real-data statistic was computed. Only the dates of the series had been looked at.
+
+**What was missed.** From 2002-02-19 to 2006-02-08 the 30-year constant-maturity yield (DGS30)
+is not a market yield: no new 30-year bonds were issued, and the Treasury published the 20-year
+yield plus an extrapolation factor instead. Pillar 6 found this (its pre-registration, section
+2). The UST 30Y index is built from DGS30, so in that window it moves like a 20-year bond.
+
+**Change (owner's decision).** For the UST 30Y series only:
+- The models still run through the window, since its daily changes track the 20-year yield
+  and keep the filters sensible.
+- Origins whose target days (o+1 to o+22) touch 2002-02-19 to 2006-02-08 are dropped from
+  every loss, test and Mincer-Zarnowitz regression, for all horizons, so all horizons keep
+  sharing the same dates.
+- Vol-targeting daily returns dated inside the window are dropped for both the targeted
+  position and buy and hold.
+- The number of series (16) and the Holm families in H2, H3 and H4 do not change.
+
+**Alternatives rejected:** starting the 30Y in 2006 (loses 1977 to 2002); splitting it into
+two series (changes the Holm families); keeping the window (four years of a 20-year bond
+scored as a 30-year one).
+
+### 2026-12-13: failed refits above the 5% trigger
+Written after the forecasts were computed and **before any loss, test or vol-targeting result
+was looked at**. Only the failed-refit counts and the fitted parameters of the failing
+windows were examined.
+
+**What happened.** Section 3 says a failed refit keeps the previous parameters and that more
+than 5% failures for a model on a series is listed here. With the expanding window, these
+exceed 5%:
+
+| Series | Model | Failed refits |
+|---|---|---|
+| GBP | GJR-t | 252 of 595 (42%) |
+| JPY | GJR-t | 234 of 595 (39%) |
+| GBP | GARCH-t | 224 of 595 (38%) |
+| JPY | GARCH-t | 215 of 595 (36%) |
+| UST30Y | GJR-t | 46 of 546 (8%) |
+| UST10Y | GJR-t | 57 of 725 (8%) |
+| UST30Y | GARCH-t | 31 of 546 (6%) |
+
+The ten-year rolling window (exploratory) stays below 5% everywhere.
+
+**Cause.** Every failure is optimiser flag 8. On GBP and JPY the failing fits sit on the
+stationarity boundary: omega near zero and alpha + beta = 1.000 (integrated GARCH, close to an
+EWMA). Long samples that span regime changes push estimated persistence to one (Lamoureux and
+Lastrapes 1990), and `arch` stops at its bound with flag 8. Restarting from the last good
+parameters does not change the fit. Failures alternate with successes; the longest streak is
+9 refits (about 9 months), so the reused parameters are never older than that and are
+themselves near the boundary.
+
+**What is done (owner's decision).**
+- The confirmatory results (H1 to H5) are reported exactly as registered: a failed refit keeps
+  the previous parameters.
+- One exploratory sensitivity run accepts boundary fits as valid (flag 8 with persistence of
+  at least 0.999) and repeats H1 to H5. The README says whether any conclusion changes.
+
+**Rejected:** making the boundary rule the confirmatory method (it would change the plan after
+the forecasts exist, even though no result had been seen).
+
+### 2026-12-13: days at the leverage cap above 5% (reported, no change)
+Section 5 says a series with more than 5% of days at the 4x leverage cap is listed here. This
+happens on the UST 2Y only, and only for models outside the confirmatory tests (1x costs):
+EGARCH-N 9.2%, EGARCH-t 9.0%, EWMA 11.9%, 21-day mean 13.6%, and the exploratory
+Harvey-style EWMA 11.1%. GARCH-t, the model fixed for H4 and H5, is at the cap on no day of
+any series. Nothing is changed; the README table reports the share of days at the cap for
+every series.
