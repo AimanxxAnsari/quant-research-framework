@@ -127,7 +127,9 @@ def _setup(tmp_path, monkeypatch, collect) -> object:
     monkeypatch.setattr(
         P, "_git", lambda _root, *a: "x" if a[0] in ("ls-files", "rev-parse") else ""
     )
-    monkeypatch.setattr(H, "run_manifest", lambda _s, extra=None: dict(extra or {}))
+    monkeypatch.setattr(
+        H, "run_manifest", lambda _s, extra=None: {"data_through": "2021-12-31", **(extra or {})}
+    )
     monkeypatch.setattr(P, "collect", lambda _end: collect(full))
     return settings
 
@@ -175,3 +177,18 @@ def test_a_failed_consistency_check_still_records_the_gaps(tmp_path, monkeypatch
     gaps = pd.read_csv(out / H.GAPS, index_col="trial")
     assert gaps["sharpe gap"].iloc[0] > H.CONSISTENCY_TOL
     assert not (out / "summary.json").exists()
+
+
+def test_holdout_report_renders_from_the_files(tmp_path, monkeypatch) -> None:
+    from quant_research.studies import pillar6_real_holdout_report as R
+
+    settings = _setup(tmp_path, monkeypatch, lambda full: (_Col(full), None, None))
+    assert R.block(settings) == ""  # not opened yet
+    res = H.run_holdout(settings)
+    text = R.block(settings)
+    assert "holdout A (opened once)" in text and "p (Holm)" in text
+    for name in ("real_holdout.png", "real_holdout-dark.png"):
+        assert (tmp_path / R.FIG / name).exists()
+    adj = R.h6_holm(res)
+    raw = [res["holdout_a"][f]["h6"]["p"] for f in S.FAMILIES]
+    assert all(a >= r for a, r in zip(adj.values(), raw, strict=True))
