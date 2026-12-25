@@ -1,7 +1,8 @@
 # Forecast ledger and calibration (Pillar 12)
 
 Package: `src/quant_research/forecast/`. Decisions: [ADR-0070](../decisions/ADR-0070-pillar12-forecast-ledger-scope.md)
-(scope), [ADR-0071](../decisions/ADR-0071-forecast-record-format.md) (record format).
+(scope), [ADR-0071](../decisions/ADR-0071-forecast-record-format.md) (record format),
+[ADR-0072](../decisions/ADR-0072-scoring-conventions.md) (scoring conventions).
 
 ## Purpose
 Keep an honest public track record of forecasts. Each forecast is logged when it is made,
@@ -12,8 +13,8 @@ charts and scores then come from the ledger alone.
 ## Steps
 | Step | Content | Status |
 |---|---|---|
-| 12.1 | Record format, hash chain, append-only ledger with sealed entries, first-published resolution; ADR-0070, ADR-0071 | this PR |
-| 12.2 | Proper scores and calibration: Brier with CORP reliability and MCB/DSC/UNC, log score, PIT and Berkowitz, pinball, FZ0; seeded simulation study | next |
+| 12.1 | Record format, hash chain, append-only ledger with sealed entries, first-published resolution; ADR-0070, ADR-0071 | PR #42 |
+| 12.2 | Proper scores and calibration: Brier with CORP reliability and MCB/DSC/UNC, log score, PIT and Berkowitz, pinball, FZ0; seeded simulation study; ADR-0072 | this PR (stacked on #42) |
 | 12.3 | Coordinator's weekly logging command (below); Pillar 11 forecasts first | coordinator |
 | 12.4 | Pre-registration of what is scored and when (or ADR-0070 serves; owner to decide) | owner |
 | 12.5 | First calibration write-up, generated from the ledger, after 3 to 6 months of resolved forecasts | later |
@@ -26,6 +27,10 @@ charts and scores then come from the ledger alone.
 | `chain.py` | `canonical`, `entry_hash`, `Entry`, `verify_lines(lines, expected_head)`, `assert_append_only(old, new)` |
 | `ledger.py` | `Ledger(path)`: `state`, `append_forecast`, `append_resolution`, `resolved_pairs(today)`; `ensure_open`, the one sealed-date guard |
 | `resolve.py` | `VintageSnapshot`, `SnapshotSource` protocol, `first_published`, `resolve` |
+| `scores.py` | `brier`, `log_score_binary`, `log_score_normal`, `log_score_t`, `pinball`, `fz0`, `normal_var_es` (known answer) |
+| `calibration.py` | `reliability` (CORP curve), `decompose` (MCB, DSC, UNC for Brier or log score), `mcb_test` (resampling p-value) |
+| `pit.py` | `pit_normal`, `pit_t`, `z_normal`, `z_t` (normal scores without float saturation), `berkowitz`, `berkowitz_z` |
+| `evaluate.py` | `score_ledger(ledger, today)`: one scored row per resolved, open forecast; the only path from ledger to scores |
 
 ## The chain
 Entry $n$ stores the hash of entry $n-1$ and its own hash
@@ -58,6 +63,24 @@ contains the observation date, and returns its value, retrieval time and SHA-256
 revisions are ignored. The raw store keeps every download (ADR-0003), so this works for
 revised series such as CPI without a new data source. It is the first value our downloads
 saw, so the retrieval time is an upper bound on the release time (ADR-0070).
+
+## Scoring (step 12.2)
+All scores are lower-is-better and returned per forecast (ADR-0072).
+
+| Forecast | Score | Calibration check |
+|---|---|---|
+| Yes/no probability $p$ | Brier $(p-y)^2$, log score $-\ln p_y$ | CORP reliability diagram, MCB/DSC/UNC, resampling test |
+| Distribution $F$ | log score $-\ln f(y)$ | PIT histogram, Berkowitz test on $z = \Phi^{-1}(F(y))$ |
+| Quantile $q_\tau$ | pinball $(\mathbf 1[y<q]-\tau)(q-y)$ | |
+| VaR and ES at level $\alpha$ | FZ0 | |
+
+The CORP decomposition, with $\hat p$ the isotonic recalibration and $\bar y$ the event rate:
+
+$$\text{MCB} = \bar S(p) - \bar S(\hat p), \quad \text{DSC} = \bar S(\bar y) - \bar S(\hat p), \quad \text{UNC} = \bar S(\bar y), \quad \bar S(p) = \text{MCB} - \text{DSC} + \text{UNC}.$$
+
+The simulation study (`qrf study pillar12`, README Pillar 12 section) measures how many
+resolved calls the calibration test needs, and what the Berkowitz test misses. Both feed the
+minimum sample in the Pillar 12 pre-registration.
 
 ## Next step for the coordinator: the weekly logging command
 Not built in 12.1 or 12.2, on purpose. A proposed shape for step 12.3:

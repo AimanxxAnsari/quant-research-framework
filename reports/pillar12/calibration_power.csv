@@ -1,0 +1,26 @@
+calls,forecaster,flagged
+26,calibrated,0.045
+26,overconfident,0.27
+26,underconfident,0.1275
+26,biased up,0.3125
+26,climatology,0.0225
+52,calibrated,0.0275
+52,overconfident,0.3725
+52,underconfident,0.1975
+52,biased up,0.5325
+52,climatology,0.025
+104,calibrated,0.025
+104,overconfident,0.56
+104,underconfident,0.39
+104,biased up,0.7675
+104,climatology,0.03
+208,calibrated,0.0325
+208,overconfident,0.855
+208,underconfident,0.6825
+208,biased up,0.9825
+208,climatology,0.0225
+520,calibrated,0.04
+520,overconfident,1.0
+520,underconfident,0.9775
+520,biased up,1.0
+520,climatology,0.0275
