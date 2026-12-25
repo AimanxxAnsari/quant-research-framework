@@ -851,7 +851,50 @@ The affected tests from both runs:
 
 ## Pillar 7: carry, the forward-premium puzzle and momentum
 
-Pre-registered in [docs/projects/pillar-7/PREREGISTRATION.md](docs/projects/pillar-7/PREREGISTRATION.md) (tag `pillar7-preregistration`). Pillar 4 had already used these currencies and Treasury indices, so the full-history results below are not a fresh test; the clean test is the forward holdout from 2027-01-01, opened once, not before 2029-01-01. p-values are unadjusted until all five headline tests are in.
+Pre-registered in [docs/projects/pillar-7/PREREGISTRATION.md](docs/projects/pillar-7/PREREGISTRATION.md) (tag `pillar7-preregistration`). Pillar 4 had already used these currencies and Treasury indices, so the full-history results below are not a fresh test; the clean test is the forward holdout from 2027-01-01, opened once, not before 2029-01-01. p-values in the tables below are unadjusted; the Holm-adjusted ones are in the summary.
+
+### Summary and the Holm adjustment
+
+Each test rejects when its Holm-adjusted p-value is below 0.05, adjusting across all five (pre-registration section 6). With $m = 5$ p-values sorted so that $p_{(1)} \le \dots \le p_{(5)}$, the adjusted value is
+
+$$\tilde p_{(i)} = \min\Big(1,\ \max_{j \le i}\,(m - j + 1)\,p_{(j)}\Big).$$
+
+Holm's step-down adjustment across the five headline tests leaves 3 of 5 significant at the 5% family-wise level: H1, H2 and H4b. H3 and H4a do not survive.
+
+- H1, FX carry (HML_FX): 3.21% a year, unadjusted p 0.0122, Holm p 0.0367, so it rejects.
+- H2, Fama slope equals 1: slope -0.22, unadjusted p 0.0015, Holm p 0.0060, so it rejects.
+- H3, Treasury carry and roll-down: -0.04% a year, unadjusted p 0.5793, Holm p 0.6975, so it does not reject.
+- H4a, Cross-sectional currency momentum: 1.06% a year, unadjusted p 0.3488, Holm p 0.6975, so it does not reject.
+- H4b, Volatility-scaled trend, 16 series: 8.14% a year, unadjusted p below 0.0001, Holm p below 0.0001, so it rejects.
+
+H1 survives with little margin: adjusted p above 0.01, a fifth of the threshold.
+
+Rejecting a slope of 1 in H2 confirms the forward-premium puzzle: currencies with higher interest rates did not depreciate by the rate gap, as uncovered interest parity says they should. That is a statement about prices, not a trading result of its own; H1 tests whether trading on it paid.
+
+| Test | Question | Estimate | t | p | Holm p | Rejects at 5% | Data through |
+|---|---|---|---|---|---|---|---|
+| H1 | FX carry (HML_FX) | 3.21% a year | 2.51 | 0.0122 | 0.0367 | yes | 2026-10-01 |
+| H2 | Fama slope equals 1 | slope -0.22 | -3.17 | 0.0015 | 0.0060 | yes | 2026-10-01 |
+| H3 | Treasury carry and roll-down | -0.04% a year | -0.55 | 0.5793 | 0.6975 | no | 2026-12-09 |
+| H4a | Cross-sectional currency momentum | 1.06% a year | 0.94 | 0.3488 | 0.6975 | no | 2026-10-01 |
+| H4b | Volatility-scaled trend, 16 series | 8.14% a year | 4.35 | below 0.0001 | below 0.0001 | yes | 2026-10-01 |
+
+**Read with these disclosures.**
+
+- **Prior use of the data.** Pillar 4 had already run its single-asset timing rules, including 12-month time-series momentum, on the nine currencies and four of the Treasury indices, and its currency trials earned carry on every position. So these full-history results are not a fresh test, and H4b is largely a replication of Pillar 4 on overlapping data.
+- **Forward rates are approximated.** No public forward-rate data exists, so the forward premium is taken to be the interest differential (covered interest parity). CIP has not held exactly since 2008 (Du, Tepper and Verdelhan 2018), so H1, H2 and the currency legs of H4a and H4b, which earn carry at those rates, rest on an approximation.
+- **The H4b leverage cap.** The registered rule targets 40% volatility per asset over $N$; the engine's gross limit of 4 scaled it down at 757 of 766 decisions (median uncapped gross 8.0). In practice H4b is a gross-4 portfolio with 73% of its gross weight in Treasury indices. Holding the same sizes always long (exploratory, not registered) earned 1.3% a year against 8.1% for the rule, so most of H4b's return came from timing rather than from owning the assets.
+- **Before and after 2009.** Each headline estimate split at 2008-12-31, reported with no decision attached (pre-registration section 4):
+
+| Test | Question | Full history | To 2008 | From 2009 |
+|---|---|---|---|---|
+| H1 | FX carry (HML_FX) | 3.21% a year | 3.15% a year | 3.28% a year |
+| H2 | Fama slope equals 1 | slope -0.22 | slope -0.29 | slope -0.79 |
+| H3 | Treasury carry and roll-down | -0.04% a year | 0.01% a year | -0.15% a year |
+| H4a | Cross-sectional currency momentum | 1.06% a year | 2.96% a year | -1.37% a year |
+| H4b | Volatility-scaled trend, 16 series | 8.14% a year | 10.72% a year | 1.42% a year |
+
+**The forward holdout.** Every return from the first decision on or after 2027-01-01 is held back. It will be opened once, not before 2029-01-01, in a commit tagged `pillar7-holdout-opened`, and reported unchanged as a sign check on each headline test, whatever it shows.
 
 ### FX carry and the forward-premium puzzle
 
@@ -861,7 +904,7 @@ $$rx_{t+1} = \tfrac{1}{3}\sum_{i \in \text{top}} (\Delta q_{i,t+1} + d_{i,t}\tau
 
 where $q$ is the log dollar price of the currency, $d$ the rate differential and $\tau$ the month's year fraction.
 
-**H1, FX carry.** HML_FX earned 3.2% a year over USD cash after costs, with volatility 7.5% and a Sharpe ratio of 0.43, over 493 months from 1985 to 2026 (data through 2026-10-01). The Newey-West t-statistic is 2.51; the unadjusted p-value, 0.0122, is below 0.05. Whether it survives the Holm adjustment across the five headline tests is decided in the write-up. It earned 3.2% a year to 2008 and 3.3% after; the dollar factor earned -0.3% after 2008. The worst drawdown was -30.9%. Costs matter little at monthly rebalancing: at three times the assumed cost the return is 3.1% a year.
+**H1, FX carry.** HML_FX earned 3.2% a year over USD cash after costs, with volatility 7.5% and a Sharpe ratio of 0.43, over 493 months from 1985 to 2026 (data through 2026-10-01). The Newey-West t-statistic is 2.51; the unadjusted p-value, 0.0122, is below 0.05; the Holm-adjusted value is in the summary above. It earned 3.2% a year to 2008 and 3.3% after; the dollar factor earned -0.3% after 2008. The worst drawdown was -30.9%. Costs matter little at monthly rebalancing: at three times the assumed cost the return is 3.1% a year.
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="reports/pillar7/figures/fx_carry_growth-dark.png"><img src="reports/pillar7/figures/fx_carry_growth.png" alt="Cumulative excess return of currency carry portfolios" width="100%"></picture>
 
@@ -928,7 +971,7 @@ where $\hat\sigma$ is an exponentially weighted volatility of daily excess retur
 
 **H4b, volatility-scaled trend** (partly a replication: Pillar 4 already ran single-asset trend rules on most of these series, against buy-and-hold). The portfolio earned 8.1% a year after costs, with volatility 15.7% and a Sharpe ratio of 0.52, over 764 months from 1963 to 2026. The Newey-West t-statistic is 4.35; the unadjusted p-value, below 0.0001, is below 0.05. Currencies alone earned 11.8% a year (Sharpe 0.46); Treasury indices alone 7.0% (Sharpe 0.38). Data through 2026-10-01.
 
-Three facts shape this result. First, the leverage cap of 4 scaled the portfolio down at 757 of 766 decisions: without it the median gross weight would have been 8.0, so in practice the portfolio runs at a gross weight of 4. Second, low-volatility Treasury indices get the largest weights: on average 73% of the gross weight sat in them. Third, the return came mostly before 2010: 10.0% a year to 2009 and 2.8% from 2010. The rule and the cap were fixed in advance and are reported as run.
+Three facts shape this result. First, the leverage cap of 4 scaled the portfolio down at 757 of 766 decisions: without it the median gross weight would have been 8.0, so in practice the portfolio runs at a gross weight of 4. Second, low-volatility Treasury indices get the largest weights: on average 73% of the gross weight sat in them. Third, the return came mostly before 2009: 10.7% a year to 2008 and 1.4% from 2009 (t 0.46), using the registered split at 2008-12-31. The rule and the cap were fixed in advance and are reported as run.
 
 *Exploratory, not pre-registered.* A trend rule can earn an asset's own premium just by being long most of the time. Holding the same position sizes always long earned 1.3% a year (Sharpe 0.07), against 8.1% for the trend rule. The difference is what the timing added, before any allowance for having looked at it.
 

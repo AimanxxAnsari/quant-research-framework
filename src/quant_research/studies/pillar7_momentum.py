@@ -10,8 +10,8 @@ across currencies and Treasury indices (H4b).
   down when gross leverage would exceed 4. Alongside: currencies only and indices only.
 
 Both run through the Pillar 4 weights engine (next-day fills; 1 bp FX, 2 bp indices). Live FRED
-data: results carry their "data through" date. p-values are unadjusted; the Holm adjustment
-across the five headline tests is made in the write-up step.
+data: results carry their "data through" date. p-values saved here are unadjusted; the
+Holm adjustment across the five headline tests is in ``pillar7_holm`` (study ``pillar7``).
 """
 
 from __future__ import annotations

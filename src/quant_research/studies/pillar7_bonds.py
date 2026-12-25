@@ -7,8 +7,8 @@ roll-down per unit of duration from the constant-maturity curve, duration-neutra
 Pillar 4 weights engine (next-day fills, 2 bp a side). Reported alongside: rank weights, costs
 at 0x, 2x and 3x, before and after 2008, and how often each maturity is long or short.
 
-Live FRED data: results carry their "data through" date. p-values are unadjusted; the Holm
-adjustment across the five headline tests is made in the write-up step.
+Live FRED data: results carry their "data through" date. p-values saved here are unadjusted;
+the Holm adjustment across the five headline tests is in ``pillar7_holm`` (study ``pillar7``).
 """
 
 from __future__ import annotations
