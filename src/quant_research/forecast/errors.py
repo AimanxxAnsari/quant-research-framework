@@ -8,6 +8,7 @@ the specific case or the broad one:
     |-- SealedForecastError                          a sealed forecast touched before it opens
     |-- DuplicateForecastError (ResearchInputError)  a forecast id that is already logged
     `-- ResolutionError (ResearchInputError)         an outcome that cannot settle a forecast
+        `-- PendingResolution                        an input is not published yet
     InvalidForecastError (InvalidParameterError)     a forecast payload or score input that is
                                                      out of range (probability above 1, ...)
 """
@@ -44,3 +45,7 @@ class ResolutionError(LedgerError, ResearchInputError):
 
 class InvalidForecastError(InvalidParameterError):
     """A forecast or score input outside its valid range."""
+
+
+class PendingResolution(ResolutionError):
+    """An input of the outcome is not published yet; try again after the next refresh."""

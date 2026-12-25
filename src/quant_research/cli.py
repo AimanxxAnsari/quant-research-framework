@@ -4,6 +4,7 @@ qrf fetch   [--source fred treasury]
 qrf build                       # raw snapshots -> clean Parquet + DuckDB
 qrf check                       # data-quality checks; exit 1 on any FAIL
 qrf refresh                     # fetch + build + check
+qrf ledger verify|log|resolve   # forecast ledger (Pillar 12)
 """
 
 from __future__ import annotations
@@ -96,6 +97,22 @@ def cmd_study(args, settings) -> int:
     return 0
 
 
+def cmd_ledger(args, settings) -> int:
+    from quant_research.forecast import commands
+
+    path = Path(args.ledger) if args.ledger else settings.root / commands.LEDGER_FILE
+    if args.action == "verify":
+        return commands.verify(settings.root, path, args.against)
+    if args.action == "log":
+        from quant_research.studies import pillar12_p11
+
+        return commands.log(settings.root, path, list(pillar12_p11.from_settings(settings)),
+                            dry_run=args.dry_run)  # fmt: skip
+    from quant_research.forecast.raw_source import RawStoreSource
+
+    return commands.resolve(path, RawStoreSource(RawStore(settings.raw_dir)), args.dry_run)
+
+
 def cmd_app(args, settings) -> int:
     """Start the Streamlit app (needs the optional group: uv sync --group app)."""
     if importlib.util.find_spec("streamlit") is None:
@@ -116,6 +133,12 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("check").set_defaults(func=cmd_check)
     sub.add_parser("monitor").set_defaults(func=cmd_monitor)
     sub.add_parser("app", help="open the engine lab and study explorer").set_defaults(func=cmd_app)
+    lg = sub.add_parser("ledger", help="forecast ledger: verify, log, resolve (Pillar 12)")
+    lg.add_argument("action", choices=["verify", "log", "resolve"])
+    lg.add_argument("--ledger", help="ledger file (default: ledger/forecasts.jsonl)")
+    lg.add_argument("--against", help="verify: also check the file only grew since this git ref")
+    lg.add_argument("--dry-run", action="store_true", help="log/resolve: show, do not write")
+    lg.set_defaults(func=cmd_ledger)
     st = sub.add_parser("study")
     from quant_research.studies.registry import discover
 
