@@ -15,8 +15,8 @@ simulated markets where the true optimum is known.
 | 10.1 | Covariance estimators, allocators, risk contributions, known-answer tests | PR #39 |
 | 10.2 | Allocation instability by simulation (DeMiguel et al. pattern), README section ([ADR-0052](../decisions/ADR-0052-allocation-simulation-design.md)) | PR #46 |
 | 10.3 | Nelson-Siegel-Svensson, GSW known answer, curve PCA, Vasicek and CIR ([ADR-0053](../decisions/ADR-0053-curve-and-short-rate-models.md)) | PR #49 |
-| 10.4 | Curve and FX factors on simulated data ([ADR-0054](../decisions/ADR-0054-factor-definitions.md)) | this PR (stacked on #49) |
-| 10.5 | Pre-registration of the real-data comparison | planned |
+| 10.4 | Curve and FX factors on simulated data ([ADR-0054](../decisions/ADR-0054-factor-definitions.md)) | PR #51 |
+| 10.5 | Pre-registration of the real-data comparison ([PREREGISTRATION.md](../projects/pillar-10/PREREGISTRATION.md)), approved by the owner 2026-12-25 | PR #52 |
 | 10.6 | Real-data walk-forward study | planned |
 
 ## Units
