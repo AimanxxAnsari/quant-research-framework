@@ -7,7 +7,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from quant_research.errors import MisalignedDataError
+from quant_research.errors import MisalignedDataError, MissingValuesError
 from quant_research.pairs.simulate import CurveSpec, simulate_curve
 from quant_research.portfolio import factors as fa
 from quant_research.portfolio.curves import CurveParams, zero_yields
@@ -112,3 +112,15 @@ def test_factor_covariance_formula_and_psd() -> None:
     np.testing.assert_allclose(fa.factor_covariance(b, fc, d), b @ fc @ b.T + np.diag(d))
     with pytest.raises(NotPositiveSemidefiniteError):
         fa.factor_covariance(b, [[0.04, 0.1], [0.1, 0.04]], d)
+
+
+def test_holding_a_currency_with_no_next_return_fails_loudly() -> None:
+    path, rx = _carry_market(slope=0.0, own_vol=0.01, dollar_vol=0.01, seed=7)
+    rx.iloc[100, 0] = np.nan  # a held currency loses its return for one period
+    with pytest.raises(MissingValuesError):
+        fa.fx_factors(rx, path.differentials)
+    # eligibility uses only what is known at t: cutting the future leaves past factors alone
+    p8, rx8 = _carry_market(0.0, 0.01, 0.01, 8)
+    full = fa.fx_factors(rx8, p8.differentials)
+    cut = fa.fx_factors(rx8.iloc[:200], p8.differentials.iloc[:200])
+    pd.testing.assert_frame_equal(cut, full.iloc[:199])
