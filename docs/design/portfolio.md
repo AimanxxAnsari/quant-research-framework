@@ -14,8 +14,8 @@ simulated markets where the true optimum is known.
 |---|---|---|
 | 10.1 | Covariance estimators, allocators, risk contributions, known-answer tests | PR #39 |
 | 10.2 | Allocation instability by simulation (DeMiguel et al. pattern), README section ([ADR-0052](../decisions/ADR-0052-allocation-simulation-design.md)) | PR #46 |
-| 10.3 | Nelson-Siegel-Svensson, GSW known answer, curve PCA, Vasicek and CIR ([ADR-0053](../decisions/ADR-0053-curve-and-short-rate-models.md)) | this PR (stacked on #46) |
-| 10.4 | Curve and FX factors on simulated data | planned |
+| 10.3 | Nelson-Siegel-Svensson, GSW known answer, curve PCA, Vasicek and CIR ([ADR-0053](../decisions/ADR-0053-curve-and-short-rate-models.md)) | PR #49 |
+| 10.4 | Curve and FX factors on simulated data ([ADR-0054](../decisions/ADR-0054-factor-definitions.md)) | this PR (stacked on #49) |
 | 10.5 | Pre-registration of the real-data comparison | planned |
 | 10.6 | Real-data walk-forward study | planned |
 
@@ -36,6 +36,7 @@ annualised only in reports (ADR-0051).
 | `curves.py` | `CurveParams`, `loadings`, `zero_yields`, `discount`, `par_yields`, `fit_fixed`, `fit_nelson_siegel`, `fit_svensson`, `fit_svensson_par` |
 | `curve_pca.py` | `fit_curve_pca` (from `pairs.pca`), `pca_scores` |
 | `shortrate.py` | `ShortRateParams`, `feller`, Vasicek and CIR `*_simulate`, `*_fit`, `*_bond_price`, `cir_loglik`, `mc_bond_price` |
+| `factors.py` | `empirical_curve_factors`, `nelson_siegel_factors`, `currency_excess_returns`, `fx_factors` (dollar, carry), `factor_exposures`, `factor_covariance` |
 | `allocators.py` | `Allocator` protocol, one dataclass per method (estimator plus rule), `standard_methods` |
 
 ## Estimators
@@ -115,3 +116,21 @@ $c = 2\kappa/(\sigma^2(1 - e^{-\kappa\Delta}))$.
 | Vasicek | stationary mean and sd; MLE recovers sigma to 1%, kappa within 3 asymptotic sd; refuses an explosive series |
 | CIR | positive paths; stationary mean and variance; MLE recovers sigma to 2%; log likelihood finite at large noncentrality |
 | Bond prices | closed forms equal Monte Carlo within 4 standard errors plus trapezoid bias; $P(0) = 1$; Vasicek long yield $\theta - \sigma^2/(2\kappa^2)$ |
+
+## Factors (step 10.4)
+Definitions in ADR-0054. Curve: level $(y_{0.25} + y_2 + y_{10})/3$, slope $y_{10} - y_{0.25}$,
+curvature $2y_2 - y_{0.25} - y_{10}$; also daily Nelson-Siegel betas and PCA scores. FX, with
+$rx_{i,t+1} = \Delta q_{i,t+1} - fp_{i,t}$:
+
+$$\text{DOL}_{t+1} = \frac{1}{N_t}\sum_i rx_{i,t+1}, \qquad \text{CAR}_{t+1} = \frac{1}{3}\sum_{i \in \text{top 3}} rx_{i,t+1} - \frac{1}{3}\sum_{i \in \text{bottom 3}} rx_{i,t+1}.$$
+
+| Check | Expected |
+|---|---|
+| Flat curves | level equals the yield; slope and curvature zero |
+| Nelson-Siegel factors on noise-free simulated curves | equal the simulated factors to 1e-9; with noise, level corr > 0.99 |
+| Carry market, no shocks, b = 0 | carry = top-minus-bottom differential x tau / 100 and dollar = mean differential x tau / 100, exactly |
+| Pure dollar shock under parity | carry factor exactly zero; dollar factor carries the shock |
+| No look-ahead | factors on a series cut at t equal the full-series factors up to t; a held currency with no return raises |
+| Carry premium | mean within 3 standard errors of zero when b = 1; above 3 when b = 0 |
+| Exposures | known betas, alpha and residual variance recovered on 5,000 simulated periods |
+| Factor covariance | equals $B\Sigma_fB' + D$; a non-PSD factor covariance raises |
