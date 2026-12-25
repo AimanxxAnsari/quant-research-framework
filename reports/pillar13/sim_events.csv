@@ -1,0 +1,247 @@
+scenario,method,lag,p,n
+regimes,"filtered, real time",-10,0.11265800610889548,443
+regimes,"filtered, real time",-9,0.10989341135938745,443
+regimes,"filtered, real time",-8,0.10508596231760545,443
+regimes,"filtered, real time",-7,0.10297893214350227,443
+regimes,"filtered, real time",-6,0.09223581234542481,443
+regimes,"filtered, real time",-5,0.08965866448829576,443
+regimes,"filtered, real time",-4,0.07882940946040928,443
+regimes,"filtered, real time",-3,0.06938132877725134,443
+regimes,"filtered, real time",-2,0.060680836861978206,443
+regimes,"filtered, real time",-1,0.05356151474675622,443
+regimes,"filtered, real time",0,0.3317878564573959,443
+regimes,"filtered, real time",1,0.5007171837976829,443
+regimes,"filtered, real time",2,0.6259966930331569,443
+regimes,"filtered, real time",3,0.7229326429818917,443
+regimes,"filtered, real time",4,0.7789536288894583,443
+regimes,"filtered, real time",5,0.8227920809161579,443
+regimes,"filtered, real time",6,0.8346213986297593,443
+regimes,"filtered, real time",7,0.8508170150888054,443
+regimes,"filtered, real time",8,0.8673739281070787,443
+regimes,"filtered, real time",9,0.8720738263445047,443
+regimes,"filtered, real time",10,0.8706327832932086,443
+regimes,"filtered, real time",11,0.8629050891462274,443
+regimes,"filtered, real time",12,0.857916199954617,443
+regimes,"filtered, real time",13,0.8548584028124411,443
+regimes,"filtered, real time",14,0.8338021193636523,443
+regimes,"filtered, real time",15,0.8241655507107825,443
+regimes,"filtered, real time",16,0.8004547458049299,443
+regimes,"filtered, real time",17,0.7888968631943362,443
+regimes,"filtered, real time",18,0.7721393790606406,443
+regimes,"filtered, real time",19,0.7487518981986111,443
+regimes,"filtered, real time",20,0.73106702016952,443
+regimes,"filtered, real time",21,0.709579159903129,443
+regimes,"filtered, real time",22,0.6978957146227605,443
+regimes,"filtered, real time",23,0.6911156349983152,443
+regimes,"filtered, real time",24,0.6788450266576069,443
+regimes,"filtered, real time",25,0.6706027399643445,443
+regimes,"filtered, real time",26,0.6563528176292274,443
+regimes,"filtered, real time",27,0.6419302525869579,443
+regimes,"filtered, real time",28,0.6289186359386304,443
+regimes,"filtered, real time",29,0.6175895008246134,443
+regimes,"filtered, real time",30,0.6034539026600014,443
+regimes,"filtered, true parameters",-10,0.11196689719169801,443
+regimes,"filtered, true parameters",-9,0.10946401717522901,443
+regimes,"filtered, true parameters",-8,0.10382462497620311,443
+regimes,"filtered, true parameters",-7,0.10148713556170219,443
+regimes,"filtered, true parameters",-6,0.09149020490335781,443
+regimes,"filtered, true parameters",-5,0.08809298943042025,443
+regimes,"filtered, true parameters",-4,0.0773443972750501,443
+regimes,"filtered, true parameters",-3,0.06695699959453401,443
+regimes,"filtered, true parameters",-2,0.059399419693405134,443
+regimes,"filtered, true parameters",-1,0.05187399837503839,443
+regimes,"filtered, true parameters",0,0.33188085746151713,443
+regimes,"filtered, true parameters",1,0.5014598345433808,443
+regimes,"filtered, true parameters",2,0.6303122392554451,443
+regimes,"filtered, true parameters",3,0.7244363911022633,443
+regimes,"filtered, true parameters",4,0.7804916747514553,443
+regimes,"filtered, true parameters",5,0.8237966905267842,443
+regimes,"filtered, true parameters",6,0.8347285824532857,443
+regimes,"filtered, true parameters",7,0.8524345261647114,443
+regimes,"filtered, true parameters",8,0.8692837220246186,443
+regimes,"filtered, true parameters",9,0.8756316637085411,443
+regimes,"filtered, true parameters",10,0.8729511995348048,443
+regimes,"filtered, true parameters",11,0.8647675638899945,443
+regimes,"filtered, true parameters",12,0.8571016028168013,443
+regimes,"filtered, true parameters",13,0.8557919109415176,443
+regimes,"filtered, true parameters",14,0.8366996267920648,443
+regimes,"filtered, true parameters",15,0.8280225758265847,443
+regimes,"filtered, true parameters",16,0.8025826371045002,443
+regimes,"filtered, true parameters",17,0.7888595850265596,443
+regimes,"filtered, true parameters",18,0.7720063042642623,443
+regimes,"filtered, true parameters",19,0.7482982909608491,443
+regimes,"filtered, true parameters",20,0.7293301857407285,443
+regimes,"filtered, true parameters",21,0.7098839084866623,443
+regimes,"filtered, true parameters",22,0.6980720014758295,443
+regimes,"filtered, true parameters",23,0.6908205333613726,443
+regimes,"filtered, true parameters",24,0.678149476447547,443
+regimes,"filtered, true parameters",25,0.670017966382396,443
+regimes,"filtered, true parameters",26,0.6551703866543489,443
+regimes,"filtered, true parameters",27,0.641443666949008,443
+regimes,"filtered, true parameters",28,0.6284407596538842,443
+regimes,"filtered, true parameters",29,0.6176442125958348,443
+regimes,"filtered, true parameters",30,0.6034508897181168,443
+regimes,"smoothed, full sample",-10,0.09563856143199824,443
+regimes,"smoothed, full sample",-9,0.09670354827219542,443
+regimes,"smoothed, full sample",-8,0.09799036048668158,443
+regimes,"smoothed, full sample",-7,0.1013267452132673,443
+regimes,"smoothed, full sample",-6,0.10783849918504336,443
+regimes,"smoothed, full sample",-5,0.12323321959388436,443
+regimes,"smoothed, full sample",-4,0.1493660077864483,443
+regimes,"smoothed, full sample",-3,0.19252243159881974,443
+regimes,"smoothed, full sample",-2,0.26529996203894124,443
+regimes,"smoothed, full sample",-1,0.40127965872623644,443
+regimes,"smoothed, full sample",0,0.6621446122938728,443
+regimes,"smoothed, full sample",1,0.7878727177885658,443
+regimes,"smoothed, full sample",2,0.8560908468637681,443
+regimes,"smoothed, full sample",3,0.9005169091500524,443
+regimes,"smoothed, full sample",4,0.9275762427244695,443
+regimes,"smoothed, full sample",5,0.9412269074264975,443
+regimes,"smoothed, full sample",6,0.9483484379403186,443
+regimes,"smoothed, full sample",7,0.9525497449386316,443
+regimes,"smoothed, full sample",8,0.9538244159057303,443
+regimes,"smoothed, full sample",9,0.947891695298988,443
+regimes,"smoothed, full sample",10,0.9382721210186754,443
+regimes,"smoothed, full sample",11,0.9218405932447604,443
+regimes,"smoothed, full sample",12,0.9035283054118673,443
+regimes,"smoothed, full sample",13,0.8845271190947661,443
+regimes,"smoothed, full sample",14,0.86130454322771,443
+regimes,"smoothed, full sample",15,0.8407703163286679,443
+regimes,"smoothed, full sample",16,0.8171566393838864,443
+regimes,"smoothed, full sample",17,0.79619261847535,443
+regimes,"smoothed, full sample",18,0.7817460406987831,443
+regimes,"smoothed, full sample",19,0.7639135841864332,443
+regimes,"smoothed, full sample",20,0.745331006269191,443
+regimes,"smoothed, full sample",21,0.7290878056367939,443
+regimes,"smoothed, full sample",22,0.7141542438202926,443
+regimes,"smoothed, full sample",23,0.7030604774128052,443
+regimes,"smoothed, full sample",24,0.692463680440311,443
+regimes,"smoothed, full sample",25,0.6783947942754219,443
+regimes,"smoothed, full sample",26,0.6626610785686585,443
+regimes,"smoothed, full sample",27,0.6520640081387609,443
+regimes,"smoothed, full sample",28,0.6391194624484182,443
+regimes,"smoothed, full sample",29,0.623811771909387,443
+regimes,"smoothed, full sample",30,0.6107851816914033,443
+vol regimes,"filtered, real time",-10,0.1139448539939416,438
+vol regimes,"filtered, real time",-9,0.10998492392454189,438
+vol regimes,"filtered, real time",-8,0.1000930436808616,438
+vol regimes,"filtered, real time",-7,0.09634893085925018,438
+vol regimes,"filtered, real time",-6,0.08846890788568358,438
+vol regimes,"filtered, real time",-5,0.07867859601990514,438
+vol regimes,"filtered, real time",-4,0.07123049129730609,438
+vol regimes,"filtered, real time",-3,0.07045961799661167,438
+vol regimes,"filtered, real time",-2,0.06852329340800717,438
+vol regimes,"filtered, real time",-1,0.06163645712375309,438
+vol regimes,"filtered, real time",0,0.3082372380376879,438
+vol regimes,"filtered, real time",1,0.5269671204745566,438
+vol regimes,"filtered, real time",2,0.6587863519700947,438
+vol regimes,"filtered, real time",3,0.7326046714140831,438
+vol regimes,"filtered, real time",4,0.7709642987306555,438
+vol regimes,"filtered, real time",5,0.7967218521736995,438
+vol regimes,"filtered, real time",6,0.8056370710013258,438
+vol regimes,"filtered, real time",7,0.826739476737112,438
+vol regimes,"filtered, real time",8,0.8480522307047926,438
+vol regimes,"filtered, real time",9,0.8699401418075838,438
+vol regimes,"filtered, real time",10,0.8758292295402847,438
+vol regimes,"filtered, real time",11,0.8627996062012243,438
+vol regimes,"filtered, real time",12,0.8528914390881441,438
+vol regimes,"filtered, real time",13,0.8486178463011322,438
+vol regimes,"filtered, real time",14,0.8407540940610018,438
+vol regimes,"filtered, real time",15,0.82675951657694,438
+vol regimes,"filtered, real time",16,0.8105635880610699,438
+vol regimes,"filtered, real time",17,0.802514899106253,438
+vol regimes,"filtered, real time",18,0.7859067160144321,438
+vol regimes,"filtered, real time",19,0.7595164096542799,438
+vol regimes,"filtered, real time",20,0.7454186204505087,438
+vol regimes,"filtered, real time",21,0.723954140192351,438
+vol regimes,"filtered, real time",22,0.7025255887345714,438
+vol regimes,"filtered, real time",23,0.6827231319180461,438
+vol regimes,"filtered, real time",24,0.6736668560561822,438
+vol regimes,"filtered, real time",25,0.6602980497789119,438
+vol regimes,"filtered, real time",26,0.6464135229754647,438
+vol regimes,"filtered, real time",27,0.6207680135843338,438
+vol regimes,"filtered, real time",28,0.5977851622296363,438
+vol regimes,"filtered, real time",29,0.5903783799654164,438
+vol regimes,"filtered, real time",30,0.5779521174644705,438
+vol regimes,"filtered, true parameters",-10,0.11192887179940662,438
+vol regimes,"filtered, true parameters",-9,0.10751258763605766,438
+vol regimes,"filtered, true parameters",-8,0.09748778263856007,438
+vol regimes,"filtered, true parameters",-7,0.09397095816968354,438
+vol regimes,"filtered, true parameters",-6,0.08583030070990594,438
+vol regimes,"filtered, true parameters",-5,0.07603131370057344,438
+vol regimes,"filtered, true parameters",-4,0.0693250474053697,438
+vol regimes,"filtered, true parameters",-3,0.06877321789974965,438
+vol regimes,"filtered, true parameters",-2,0.06592588789999394,438
+vol regimes,"filtered, true parameters",-1,0.06002948027914112,438
+vol regimes,"filtered, true parameters",0,0.3066487399933266,438
+vol regimes,"filtered, true parameters",1,0.5261085187053439,438
+vol regimes,"filtered, true parameters",2,0.6585700766034457,438
+vol regimes,"filtered, true parameters",3,0.7321612243083121,438
+vol regimes,"filtered, true parameters",4,0.7693029392856077,438
+vol regimes,"filtered, true parameters",5,0.795764201989236,438
+vol regimes,"filtered, true parameters",6,0.8066695437200354,438
+vol regimes,"filtered, true parameters",7,0.8264255111992718,438
+vol regimes,"filtered, true parameters",8,0.8488014584162383,438
+vol regimes,"filtered, true parameters",9,0.869483240059469,438
+vol regimes,"filtered, true parameters",10,0.8760866980288639,438
+vol regimes,"filtered, true parameters",11,0.8622553972247183,438
+vol regimes,"filtered, true parameters",12,0.8538702735843365,438
+vol regimes,"filtered, true parameters",13,0.8482306898807161,438
+vol regimes,"filtered, true parameters",14,0.8390978561404672,438
+vol regimes,"filtered, true parameters",15,0.8251247138350281,438
+vol regimes,"filtered, true parameters",16,0.8096358659340767,438
+vol regimes,"filtered, true parameters",17,0.8009994342083453,438
+vol regimes,"filtered, true parameters",18,0.7845222750160105,438
+vol regimes,"filtered, true parameters",19,0.7573973848591095,438
+vol regimes,"filtered, true parameters",20,0.7440301085900777,438
+vol regimes,"filtered, true parameters",21,0.7227798664400571,438
+vol regimes,"filtered, true parameters",22,0.7011087606767319,438
+vol regimes,"filtered, true parameters",23,0.6818402269125328,438
+vol regimes,"filtered, true parameters",24,0.671406510737227,438
+vol regimes,"filtered, true parameters",25,0.6575050270590383,438
+vol regimes,"filtered, true parameters",26,0.6428508589133207,438
+vol regimes,"filtered, true parameters",27,0.6152179239986622,438
+vol regimes,"filtered, true parameters",28,0.5925400963945835,438
+vol regimes,"filtered, true parameters",29,0.5845600920967231,438
+vol regimes,"filtered, true parameters",30,0.5707047744750394,438
+vol regimes,"smoothed, full sample",-10,0.0854490440377276,438
+vol regimes,"smoothed, full sample",-9,0.0851635116408463,438
+vol regimes,"smoothed, full sample",-8,0.08688905477647126,438
+vol regimes,"smoothed, full sample",-7,0.09257914957013526,438
+vol regimes,"smoothed, full sample",-6,0.10166919484957038,438
+vol regimes,"smoothed, full sample",-5,0.11647626271832029,438
+vol regimes,"smoothed, full sample",-4,0.1433978568857228,438
+vol regimes,"smoothed, full sample",-3,0.1884279290900858,438
+vol regimes,"smoothed, full sample",-2,0.266063516713295,438
+vol regimes,"smoothed, full sample",-1,0.40461204386392574,438
+vol regimes,"smoothed, full sample",0,0.6582873012325899,438
+vol regimes,"smoothed, full sample",1,0.7962194569690179,438
+vol regimes,"smoothed, full sample",2,0.8633829451846081,438
+vol regimes,"smoothed, full sample",3,0.8976538243571357,438
+vol regimes,"smoothed, full sample",4,0.9201966032161568,438
+vol regimes,"smoothed, full sample",5,0.932814646077169,438
+vol regimes,"smoothed, full sample",6,0.942119150956033,438
+vol regimes,"smoothed, full sample",7,0.9481022241587634,438
+vol regimes,"smoothed, full sample",8,0.9461969452708286,438
+vol regimes,"smoothed, full sample",9,0.9401296577958272,438
+vol regimes,"smoothed, full sample",10,0.9293557017802782,438
+vol regimes,"smoothed, full sample",11,0.9111278203968786,438
+vol regimes,"smoothed, full sample",12,0.8932019837345058,438
+vol regimes,"smoothed, full sample",13,0.8754501151346262,438
+vol regimes,"smoothed, full sample",14,0.8551695347521181,438
+vol regimes,"smoothed, full sample",15,0.8321315570650103,438
+vol regimes,"smoothed, full sample",16,0.8154758264199855,438
+vol regimes,"smoothed, full sample",17,0.7959580560500501,438
+vol regimes,"smoothed, full sample",18,0.7772912915733766,438
+vol regimes,"smoothed, full sample",19,0.7583083965150541,438
+vol regimes,"smoothed, full sample",20,0.7407701669013521,438
+vol regimes,"smoothed, full sample",21,0.7222158644340625,438
+vol regimes,"smoothed, full sample",22,0.7047449078337246,438
+vol regimes,"smoothed, full sample",23,0.6845910834455501,438
+vol regimes,"smoothed, full sample",24,0.6650074672028268,438
+vol regimes,"smoothed, full sample",25,0.6464288883419811,438
+vol regimes,"smoothed, full sample",26,0.6307665471948267,438
+vol regimes,"smoothed, full sample",27,0.6176158039945948,438
+vol regimes,"smoothed, full sample",28,0.6062671324362304,438
+vol regimes,"smoothed, full sample",29,0.5962108370412211,438
+vol regimes,"smoothed, full sample",30,0.5866681466687467,438

@@ -14,7 +14,7 @@ checked on simulated data with known states.
 |---|---|---|
 | 13.1 | Markov-switching model: Hamilton filter, Kim smoother, EM, Viterbi; real-time refits; known-answer tests and statsmodels cross-check | in review |
 | 13.2 | PELT, Bayesian online change points, the volatility-threshold baseline | in review |
-| 13.3 | Simulation study, `qrf study pillar13` | to do |
+| 13.3 | Simulation study, `qrf study pillar13` | in review |
 | 13.4 | Pre-registration of the real-data question | to do (owner approval) |
 | 13.5 | Real-data study and README section | to do |
 
@@ -65,6 +65,17 @@ An alarm is raised when the most probable run length drops (ADR-0082).
 
 **Volatility threshold:** turbulent on day $t$ when $f_t > \operatorname{median}(f_1, \dots, f_t)$,
 with $f_t$ the EWMA forecast of day $t+1$'s variance.
+
+## Simulation study (13.3)
+`studies/pillar13_sim.py` runs four markets with fixed seeds (40 paths of 3,000 days each):
+the Pillar 5 regime generator, the same chain with equal means (only volatility switches),
+GARCH(1,1)-t with no regimes, and constant-volatility normal returns. On each path the
+two-state model is refitted every 21 days from day 1,000, and six rules are run on the
+out-of-sample days: buy and hold, regime targeting, GARCH-t targeting, EWMA targeting, binary
+regime and binary threshold (definitions in the module docstring and ADR-0080). Paths run in
+parallel processes; each path's seed fixes its result, so the output does not depend on the
+number of workers. `studies/pillar13.py` writes `reports/pillar13/sim_*.csv`, two charts and
+the README section.
 
 ## Three probabilities, and which one a decision may use
 | Probability | Information | Use |
