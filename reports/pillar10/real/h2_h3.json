@@ -1,0 +1,11 @@
+{
+  "best": "inverse vol",
+  "best_sharpe_annual": 0.3089580646045301,
+  "dsr": 0.9775840872406413,
+  "sr_threshold_annual": 0.009569390324903766,
+  "n_trials_effective": 1.365121088839206,
+  "pbo": 0.5438228438228438,
+  "months": 543,
+  "first_month": "1981-06-30",
+  "last_month": "2026-08-31"
+}
