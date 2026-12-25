@@ -3,7 +3,8 @@
     uv run qrf study pillar9
 
 Simulation only until the pre-registration (step 9.4) is merged and tagged. Step 9.2 measures
-the size and power of the backtests (``pillar9_backtests``).
+the size and power of the backtests (``pillar9_backtests``); step 9.3 covers horizon scaling,
+copula joint crashes and curve stress (``pillar9_portfolio``).
 """
 
 from __future__ import annotations
@@ -15,16 +16,19 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import pandas as pd  # noqa: E402
-from matplotlib.ticker import PercentFormatter  # noqa: E402
+from matplotlib.ticker import NullLocator, PercentFormatter  # noqa: E402
 
 from quant_research.data.settings import Settings  # noqa: E402
 from quant_research.plotting import Theme, picture_md, ref_line, save_light_dark  # noqa: E402
 from quant_research.plotting import title as chart_title  # noqa: E402
 from quant_research.reporting import inject_file, md_table  # noqa: E402
 from quant_research.studies import pillar9_backtests as bk  # noqa: E402
+from quant_research.studies import pillar9_portfolio as pf  # noqa: E402
 
 OUT = Path("reports") / "pillar9"
 FIG_POWER = "reports/pillar9/figures/backtest_power.png"
+FIG_HORIZON = "reports/pillar9/figures/sqrt_time.png"
+FIG_COPULA = "reports/pillar9/figures/joint_crash.png"
 REPS = 2000
 FZ0_REPS = 2000
 PANEL_DAYS = (250, 1000)
@@ -162,6 +166,172 @@ ES, 5% two-sided; {FZ0_REPS:,} markets):
 """
 
 
+# ------------------------------------------------------------------ step 9.3
+
+
+def _horizon_figure(hz: pd.DataFrame, t: Theme) -> plt.Figure:
+    fig, ax = plt.subplots(figsize=(9, 4.6))
+    for k, (shocks, d) in enumerate(hz.groupby("shocks", sort=False)):
+        c = t.series[k]
+        ax.plot(d["start"], d["var_ratio"], "-", marker="o", ms=4, color=c,
+                label=f"99% VaR, {shocks} shocks")  # fmt: skip
+        ax.plot(d["start"], d["es_ratio"], "--", color=c, lw=1.4,
+                label=f"97.5% ES, {shocks} shocks")  # fmt: skip
+    ref_line(ax, y=1.0, t=t)
+    ax.text(0.26, 0.997, "rule exact", va="top", ha="left", fontsize=8.5, color=t.ink2)
+    ax.set_xscale("log")
+    ticks = [0.25, 0.5, 1, 2, 4]
+    ax.set_xticks(ticks, [f"{x:g}x" for x in ticks])
+    ax.xaxis.set_minor_locator(NullLocator())
+    ax.set(xlabel="starting variance as a multiple of the long-run variance",
+           ylabel=f"true {pf.H}-day risk / (sqrt({pf.H}) x 1-day risk)")  # fmt: skip
+    ax.legend(loc="upper right", ncol=2, labelcolor=t.ink2, fontsize=8.5)
+    sub = "Above 1: the square-root-of-time rule understates risk; below 1: it overstates it"
+    chart_title(ax, f"Scaling 1-day risk to {pf.H} days under GARCH(1,1)", sub, t)
+    fig.tight_layout()
+    return fig
+
+
+def _copula_figure(cp: pd.DataFrame, t: Theme) -> plt.Figure:
+    fig, ax = plt.subplots(figsize=(9, 4.6))
+    for k, (name, d) in enumerate(cp.groupby("copula", sort=False)):
+        ax.plot(d["rho"], d["joint_crash"], "-", marker="o", ms=4, color=t.series[k],
+                label=f"{name} copula")  # fmt: skip
+    ax.set_yscale("log")
+    ax.set(xlabel="pairwise correlation of the four assets",
+           ylabel="probability per day")  # fmt: skip
+    ax.legend(loc="lower right", labelcolor=t.ink2, fontsize=8.5)
+    sub = "All four assets below their own 1% quantile on the same day; same margins"
+    chart_title(ax, "Joint crashes: Gaussian against t copula", sub, t)
+    fig.tight_layout()
+    return fig
+
+
+def _copula_table(cp: pd.DataFrame) -> pd.DataFrame:
+    g = cp[cp["copula"] == "Gaussian"].set_index("rho")
+    tc = cp[cp["copula"] != "Gaussian"].set_index("rho")
+    out = pd.DataFrame(
+        {
+            "joint crash, Gaussian": g["joint_crash"],
+            "joint crash, t": tc["joint_crash"],
+            "VaR99, Gaussian (%)": 100 * g["var99"],
+            "VaR99, t (%)": 100 * tc["var99"],
+            "ES97.5, Gaussian (%)": 100 * g["es975"],
+            "ES97.5, t (%)": 100 * tc["es975"],
+        }
+    )
+    out.index = [f"{r:.1f}" for r in out.index]
+    out.index.name = "correlation"
+    return out
+
+
+def _stress_table(st: pd.DataFrame) -> pd.DataFrame:
+    out = st.copy()
+    out["loss (bp of book)"] = 1e4 * out["loss"]
+    out = out[["scenario", "days", "loss (bp of book)", "distance", "level_share"]]
+    out = out.rename(columns={"distance": "Mahalanobis distance",
+                              "level_share": "share along the level factor"})  # fmt: skip
+    out["days"] = out["days"].astype(int).astype(str)
+    return out.set_index("scenario")
+
+
+def _notes_93(hz: pd.DataFrame, cp: pd.DataFrame, st: pd.DataFrame) -> str:
+    def ratio(shocks: str, which: str) -> tuple[float, float]:
+        d = hz[hz["shocks"] == shocks].sort_values("start")
+        return float(d[which].iloc[0]), float(d[which].iloc[-1])
+
+    n_lo, n_hi = ratio("normal", "var_ratio")
+    t_lo, t_hi = ratio("t(6)", "var_ratio")
+    mid = cp[cp["rho"] == 0.5].set_index("copula")
+    g, tc = mid.loc["Gaussian"], mid.drop("Gaussian").iloc[0]
+    p = cp["joint_crash"]
+    se = (p * (1 - p) / pf.COPULA_SIMS) ** 0.5
+    mc_gap = float(((cp["joint_crash_mc"] - p) / se).abs().max())
+    one = st[st["days"] == 1]
+    rev = one[one["scenario"].str.startswith("reverse")].iloc[0]
+    rev_loss, rev_share = float(rev["loss"]), float(rev["level_share"])
+    lvl_loss = float(one[one["scenario"].str.startswith("level +")]["loss"].iloc[0])
+    return "\n".join([
+        f"- Square-root-of-time, 99% VaR: from a quarter of the long-run variance the true "
+        f"{pf.H}-day VaR is {n_lo:.2f} times the scaled 1-day number with normal shocks and "
+        f"{t_lo:.2f} with t(6) shocks; from four times the long-run variance it is {n_hi:.2f} "
+        f"and {t_hi:.2f}.",
+        f"- Joint crashes at correlation 0.5: all four assets fall below their 1% quantile "
+        f"together on {g['joint_crash']:.3%} of days under the Gaussian copula and "
+        f"{tc['joint_crash']:.3%} under the t copula ({tc['joint_crash'] / g['joint_crash']:.1f} "
+        f"times as often). The equal-weight book's 99% VaR: {100 * g['var99']:.2f}% against "
+        f"{100 * tc['var99']:.2f}%. The simulated joint-crash counts are within "
+        f"{mc_gap:.1f} binomial standard errors of the CDF values.",
+        f"- Curve stress: the worst scenario inside the 99% plausibility region loses "
+        f"{1e4 * rev_loss:.1f} bp in a day against {1e4 * lvl_loss:.1f} bp "
+        f"for a 3 sd level shock; {rev_share:.1%} of the scenario lies along "
+        "the level factor.",
+    ])  # fmt: skip
+
+
+def block_93(hz: pd.DataFrame, cp: pd.DataFrame, st: pd.DataFrame) -> str:
+    return rf"""
+### Step 9.3: horizons, joint crashes and curve stress (simulation)
+
+Same rules: simulated markets, fixed seeds, every number generated by `qrf study pillar9`.
+
+**Square-root-of-time.** Basel's old rule scales 1-day VaR by $\sqrt{{h}}$, which is exact only
+for independent normal returns. Under GARCH(1,1) ($\alpha = 0.08$, $\beta = 0.90$) the true
+{pf.H}-day risk is simulated forward from different starting volatilities. Its variance
+follows the closed form
+
+$$\mathrm{{Var}}_t\Big(\sum_{{k=1}}^{{h}} r_{{t+k}}\Big)
+= h\bar v + (\sigma_{{t+1}}^2 - \bar v)\,\frac{{1 - p^h}}{{1 - p}},$$
+
+but the quantile also depends on how the shocks' tails add up and on volatility that is itself
+random.
+
+{picture_md(FIG_HORIZON, "ratio of true 10-day risk to the square-root-of-time scaled 1-day risk")}
+
+**Joint crashes.** Four assets with identical t(5) margins and the same pairwise correlation,
+joined by a Gaussian or a t({pf.COPULA_NU:g}) copula, held in an equal-weight book.
+The t copula has tail dependence
+$\lambda = 2\,t_{{\nu+1}}\big(-\sqrt{{(\nu+1)(1-\rho)/(1+\rho)}}\big)$; the Gaussian has none.
+
+{picture_md(FIG_COPULA, "probability that all four assets crash together, Gaussian vs t copula")}
+
+Joint-crash probabilities come from the multivariate normal and t CDFs; the book's VaR and ES
+from one million simulated days.
+
+{
+        md_table(
+            _copula_table(cp),
+            {
+                "joint crash, Gaussian": "{:.2e}",
+                "joint crash, t": "{:.2e}",
+                "VaR99, Gaussian (%)": "{:.3f}",
+                "VaR99, t (%)": "{:.3f}",
+                "ES97.5, Gaussian (%)": "{:.3f}",
+                "ES97.5, t (%)": "{:.3f}",
+            },
+        )
+    }
+
+**Curve stress.** A synthetic seven-tenor Treasury curve driven by level, slope and curvature
+factors; an equal-risk book of par bonds. PCA shocks of {pf.SHOCK_SIZE:g} daily standard
+deviations, against the reverse stress search: the worst loss among scenarios with
+$x'\Sigma^{{-1}}x \le k^2$, where $k^2$ is the 99% quantile of $\chi^2_7$ (Breuer et al. 2009).
+
+{
+        md_table(
+            _stress_table(st),
+            {
+                "loss (bp of book)": "{:.1f}",
+                "Mahalanobis distance": "{:.2f}",
+                "share along the level factor": "{:.1%}",
+            },
+        )
+    }
+
+{_notes_93(hz, cp, st)}
+"""
+
+
 def run(settings: Settings) -> str:
     out = settings.root / OUT
     (out / "figures").mkdir(parents=True, exist_ok=True)
@@ -169,8 +339,23 @@ def run(settings: Settings) -> str:
     fz = bk.fz0_study(reps=FZ0_REPS)
     sp.to_csv(out / "backtest_size_power.csv", index=False)
     fz.to_csv(out / "fz0_comparison.csv", index=False)
-    save_light_dark(lambda t: _power_figure(sp, t), settings.root / FIG_POWER)
+    hz, cp, st = pf.horizon_study(), pf.copula_study(), pf.stress_study()
+    hz.to_csv(out / "sqrt_time.csv", index=False)
+    cp.to_csv(out / "copula_joint_crash.csv", index=False)
+    st.to_csv(out / "curve_stress.csv", index=False)
+    figures(settings)
     return compose(settings)
+
+
+def figures(settings: Settings) -> None:
+    """Render every chart from the saved results, light and dark."""
+    out = settings.root / OUT
+    sp = pd.read_csv(out / "backtest_size_power.csv")
+    hz = pd.read_csv(out / "sqrt_time.csv")
+    cp = pd.read_csv(out / "copula_joint_crash.csv")
+    save_light_dark(lambda t: _power_figure(sp, t), settings.root / FIG_POWER)
+    save_light_dark(lambda t: _horizon_figure(hz, t), settings.root / FIG_HORIZON)
+    save_light_dark(lambda t: _copula_figure(cp, t), settings.root / FIG_COPULA)
 
 
 def compose(settings: Settings) -> str:
@@ -178,7 +363,10 @@ def compose(settings: Settings) -> str:
     out = settings.root / OUT
     sp = pd.read_csv(out / "backtest_size_power.csv")
     fz = pd.read_csv(out / "fz0_comparison.csv")
-    text = block(sp, fz)
+    hz = pd.read_csv(out / "sqrt_time.csv")
+    cp = pd.read_csv(out / "copula_joint_crash.csv")
+    st = pd.read_csv(out / "curve_stress.csv")
+    text = block(sp, fz) + "\n" + block_93(hz, cp, st)
     inject_file(settings.root / "README.md", "PILLAR9-SECTION", text)
     return text
 

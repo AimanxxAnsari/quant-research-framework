@@ -2,7 +2,8 @@
 
 Package: `src/quant_research/risk/`. Decisions: [ADR-0040](../decisions/ADR-0040-pillar9-scope.md)
 (scope), [ADR-0041](../decisions/ADR-0041-risk-units-and-conventions.md) (units and conventions),
-[ADR-0042](../decisions/ADR-0042-backtest-conventions.md) (backtests).
+[ADR-0042](../decisions/ADR-0042-backtest-conventions.md) (backtests),
+[ADR-0043](../decisions/ADR-0043-books-copulas-and-stress.md) (books, copulas, stress).
 
 ## Purpose
 Forecast one-day Value at Risk (VaR) and Expected Shortfall (ES) for single FX and Treasury
@@ -13,8 +14,8 @@ measured, and add copula, stress and reverse-stress tools for joint crashes.
 | Step | Content | Status |
 |---|---|---|
 | 9.1 | `RiskMeasure` interface, six measures, closed forms, GPD tails, known-answer tests | PR #40 |
-| 9.2 | VaR and ES backtests; size and power on simulated GARCH-t data; `qrf study pillar9` | open PR (stacked on #40) |
-| 9.3 | Books, d-dimensional copulas, stress windows, curve shocks, reverse stress; `qrf study pillar9` | planned |
+| 9.2 | VaR and ES backtests; size and power on simulated GARCH-t data; `qrf study pillar9` | PR #44 (stacked on #40) |
+| 9.3 | Books, d-dimensional copulas, stress windows, curve shocks, reverse stress, 10-day sensitivity | open PR (stacked on #44) |
 | 9.4 | Pre-registration of the real-data study (owner approval) | planned |
 | 9.5 | Real-data study and README section | planned |
 
@@ -37,6 +38,11 @@ Row $i$ of `forecast(returns, start)` is target day `start + i` and uses `return
 | `measures.py` | `HistoricalSimulation`, `EwmaNormal`, `GarchParametric`, `FilteredHistorical`, `GarchEvt`, `MonteCarloGarch` |
 | `backtests.py` | `kupiec`, `christoffersen_independence`, `christoffersen_cc`, `dq_test`, `traffic_light`, `z2_stat`, `z2_null`, `z2_test`, `fz0_loss`, `fz0_compare`, `breach_summary` |
 | `studies/pillar9_backtests.py` | size and power of every backtest on simulated GARCH-t markets |
+| `copula.py` | `GaussianCopula`, `StudentTCopula` (d dimensions), fits, `nearest_correlation`, `joint_crash_probability` |
+| `portfolio.py` | `book_returns`, `equal_risk_weights`, `risk_contributions`, `copula_book_risk`, `split_correlation`, `exceedance_correlation` |
+| `stress.py` | `StressWindow`, `STRESS_WINDOWS`, `window_result`, `factor_sds`, `curve_shocks`, `bond_book_pnl`, `plausibility_radius`, `linear_reverse_stress`, `reverse_stress` |
+| `horizon.py` | `simulate_h_day`, `sqrt_time_ratio` (10-day sensitivity) |
+| `studies/pillar9_portfolio.py` | square-root-of-time, joint crashes, curve stress on simulated markets |
 
 ## Measures
 All GARCH-based measures write $r_t = \sigma_t z_t$ with $\sigma_t$ from a `vol.Garch` model
@@ -106,6 +112,34 @@ length serves every path.
 | DQ | about 5% rejections on correct forecasts; rejects a forecast that ignores a volatility shift |
 | Z2 | exactly 1 with no breaches; mean near 0 under the null; null invariant to the volatility path |
 | FZ0 | expected loss lowest at the true VaR and ES; DM points to the better model |
+
+## Books, copulas and stress (step 9.3, ADR-0043)
+Book log return from asset log returns $r_i$ and fractions $w_i$:
+$r_{\mathrm{book}} = \ln\big(1 + \sum_i w_i (e^{r_i} - 1)\big)$. Equal risk contributions solve
+$w_i (\Sigma w)_i = w_j (\Sigma w)_j$ for all $i, j$ with $w > 0$, $\sum w = 1$.
+
+The t copula density is the multivariate t density at $x_i = t_\nu^{-1}(u_i)$ divided by the
+product of the univariate densities; its tail dependence is
+$\lambda = 2\,t_{\nu+1}\big(-\sqrt{(\nu+1)(1-\rho)/(1+\rho)}\big)$.
+
+Reverse stress: maximise the loss over $x'\Sigma^{-1}x \le k^2$. For a linear book with
+return $w'x$ the answer is $x^* = -k\,\Sigma w / \sqrt{w'\Sigma w}$ with loss $k\sqrt{w'\Sigma w}$.
+
+The 10-day variance under GARCH follows
+$\mathrm{Var}_t(\sum_{k=1}^{h} r_{t+k}) = h\bar v + (\sigma_{t+1}^2 - \bar v)(1-p^h)/(1-p)$.
+
+### Known answers (tested)
+| Check | Expected |
+|---|---|
+| Book returns | equal the hand-computed simple-return sum; a 100% loss raises |
+| Equal risk | inverse volatility for a diagonal covariance and for two assets; equal contributions in 3 dimensions |
+| Copula densities | equal `multivariate_t` / `multivariate_normal` minus the margins to 1e-10; d = 2 equals `pairs/copula.py` |
+| Copula samples and fits | Kendall's tau within 0.02 of $2\arcsin(\rho)/\pi$; fits recover R within 0.04 and nu within 1.5 |
+| Joint crash | CDF value within 5% of a million-draw simulation; $q^3$ for an independent copula |
+| MC book VaR | Gaussian copula with normal margins converges to the analytic normal VaR and ES (1%) |
+| Exceedance correlation | below rho for the Gaussian, higher for a t(3) copula |
+| Reverse stress | numeric search equals the linear closed form; a convex book does at least as badly as the linear point |
+| 10-day | iid normal: ratio 1; GARCH: 10-day variance equals the closed form within 1% |
 
 ## Rejected alternatives
 - Refactoring `var.py` into the new interface: Pillar 5's published numbers depend on it, and
