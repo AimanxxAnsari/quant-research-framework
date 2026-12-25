@@ -87,3 +87,43 @@ def event_average(
     if not ev:
         raise InvalidParameterError("no event has a full window inside the series")
     return np.asarray(np.mean([x[e - before : e + after + 1] for e in ev], axis=0))
+
+
+@dataclass(frozen=True)
+class AlarmScore:
+    """Alarms matched to true change days. A change is detected by the first unused alarm in
+    [day - before, day + window); ``delays`` holds alarm minus change day (NaN if missed;
+    negative only for offline estimates, where ``before`` > 0). Every other alarm is false.
+    ``false_per_1000`` is false alarms per 1,000 days of the sample."""
+
+    delays: FloatArray
+    false_alarms: int
+    false_per_1000: float
+
+    @property
+    def detected(self) -> float:
+        """Share of true changes detected."""
+        return float(np.mean(np.isfinite(self.delays))) if self.delays.size else float("nan")
+
+
+def score_alarms(
+    alarms: npt.ArrayLike,
+    changes: npt.ArrayLike,
+    n_days: int,
+    window: int = 63,
+    before: int = 0,
+) -> AlarmScore:
+    """Score online alarms (or offline change estimates) against known change days."""
+    a = np.sort(np.asarray(alarms, dtype=np.int64))
+    c = np.asarray(changes, dtype=np.int64)
+    if n_days < 1 or window < 1 or before < 0:
+        raise InvalidParameterError("n_days and window must be positive, before non-negative")
+    used = np.zeros(a.size, dtype=bool)
+    delays = np.full(c.size, np.nan)
+    for i, day in enumerate(c):
+        hit = np.flatnonzero((a >= day - before) & (a < day + window) & ~used)
+        if hit.size:
+            used[hit[0]] = True
+            delays[i] = float(a[hit[0]] - day)
+    false = int((~used).sum())
+    return AlarmScore(delays, false, 1000.0 * false / n_days)
