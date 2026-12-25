@@ -8,6 +8,16 @@ import pytest
 from quant_research.errors import InvalidParameterError
 from quant_research.portfolio import shortrate as sr
 from quant_research.portfolio.errors import EstimationError
+from quant_research.portfolio.shortrate import (
+    ShortRateParams,
+    cir_fit,
+    cir_loglik,
+    cir_simulate,
+    standard_errors,
+    vasicek_fit,
+    vasicek_loglik,
+    vasicek_simulate,
+)
 
 DT = 1 / 252
 VAS = sr.ShortRateParams(kappa=0.5, theta=0.04, sigma=0.01)
@@ -96,3 +106,49 @@ def test_inputs_are_validated() -> None:
         sr.ShortRateParams(-1.0, 0.04, 0.01)
     with pytest.raises(InvalidParameterError):
         sr.cir_fit(np.r_[np.full(20, 0.01), -0.001], DT)
+
+
+def test_vasicek_loglik_peaks_at_the_fit() -> None:
+    # the closed-form fit is the exact conditional MLE, so the likelihood must be lower nearby
+    p = ShortRateParams(0.5, 0.04, 0.01)
+    r = vasicek_simulate(p, 0.04, 1 / 12, 600, np.random.default_rng(3))
+    fit = vasicek_fit(r, 1 / 12)
+    best = vasicek_loglik(fit, r, 1 / 12)
+    for dk, dth, ds in [(0.02, 0, 0), (0, 0.002, 0), (0, 0, 0.0005), (-0.02, 0, 0)]:
+        near = ShortRateParams(fit.kappa + dk, fit.theta + dth, fit.sigma + ds)
+        assert vasicek_loglik(near, r, 1 / 12) < best
+
+
+def test_standard_errors_match_the_spread_of_estimates() -> None:
+    # the information-matrix standard error should match the Monte Carlo spread of the fits
+    p = ShortRateParams(1.0, 0.05, 0.02)
+    dt, n = 1 / 12, 480
+    fits, ses = [], []
+    for seed in range(60):
+        r = vasicek_simulate(p, 0.05, dt, n, np.random.default_rng(seed))
+        f = vasicek_fit(r, dt)
+        fits.append([f.kappa, f.theta, f.sigma])
+        se = standard_errors(vasicek_loglik, f, r, dt)
+        ses.append([se.kappa, se.theta, se.sigma])
+    spread = np.std(fits, axis=0, ddof=1)
+    avg_se = np.mean(ses, axis=0)
+    assert np.allclose(avg_se, spread, rtol=0.35)
+    # sigma is estimated from n squared residuals: se close to sigma / sqrt(2 n)
+    assert avg_se[2] == pytest.approx(p.sigma / np.sqrt(2 * n), rel=0.15)
+
+
+def test_cir_standard_errors_are_finite() -> None:
+    p = ShortRateParams(0.8, 0.04, 0.05)
+    r = cir_simulate(p, 0.04, 1 / 12, 600, np.random.default_rng(5))
+    fit = cir_fit(r, 1 / 12)
+    se = standard_errors(cir_loglik, fit, r, 1 / 12)
+    assert all(np.isfinite([se.kappa, se.theta, se.sigma]))
+    assert se.sigma < fit.sigma / 5
+
+
+def test_standard_errors_refuse_a_point_that_is_not_a_maximum() -> None:
+    p = ShortRateParams(0.5, 0.04, 0.01)
+    r = vasicek_simulate(p, 0.04, 1 / 12, 300, np.random.default_rng(1))
+    # far from the estimate, with sigma tiny, the likelihood is not concave in every direction
+    with pytest.raises(EstimationError):
+        standard_errors(vasicek_loglik, ShortRateParams(5.0, 0.2, 0.0001), r, 1 / 12)
