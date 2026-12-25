@@ -22,7 +22,7 @@ from datetime import date, datetime, timedelta
 from typing import Any, Literal
 
 from quant_research.forecast.errors import InvalidForecastError
-from quant_research.forecast.transforms import TRANSFORMS, Transform, dates_needed
+from quant_research.forecast.transforms import Transform, check_transform, dates_needed
 
 JsonDict = dict[str, Any]
 
@@ -122,12 +122,19 @@ class Horizon:
 
 @dataclass(frozen=True)
 class ResolutionRule:
-    """How and when the outcome is read (ADR-0070, ADR-0073).
+    """How and when the outcome is read (ADR-0070, ADR-0073, ADR-0074).
 
-    Rule ``first_published``: each date in ``observation_dates`` is read at its own first
-    release, the earliest raw-store snapshot of ``source``/``dataset`` that contains it, and
-    the values are combined by ``transform`` (``transforms.py``). Dates are strictly
-    increasing. Nobody may resolve before ``resolve_after``, which is on or after the last date.
+    Rule ``first_published``: each input date is read at its own first release, the earliest
+    raw-store snapshot of ``source``/``dataset`` that contains it, and the values are combined
+    by ``transform`` (``transforms.py``).
+
+    Two ways to name the input dates:
+    - ``observation_dates`` alone: the exact dates, strictly increasing.
+    - ``next_count`` = n with ``observation_dates`` = (origin,): the origin plus the next n
+      dates the series publishes after it, whatever they turn out to be. Trading days are not
+      known in advance (holidays, unscheduled closures), so an h-day return uses this form.
+
+    Nobody may resolve before ``resolve_after``, which is on or after the last fixed date.
     """
 
     source: str
@@ -136,6 +143,7 @@ class ResolutionRule:
     resolve_after: date
     transform: Transform = "level"
     kind: Literal["first_published"] = "first_published"
+    next_count: int | None = None
 
     def __post_init__(self) -> None:
         _need_text("source", self.source)
@@ -147,12 +155,15 @@ class ResolutionRule:
         _need_date("resolve_after", self.resolve_after)
         if self.kind != "first_published":
             raise InvalidForecastError(f"unknown resolution rule {self.kind!r}")
-        if self.transform not in TRANSFORMS:
-            raise InvalidForecastError(f"unknown transform {self.transform!r}")
-        if not dates_needed(self.transform, len(self.observation_dates)):
-            raise InvalidForecastError(
-                f"{self.transform} cannot use {len(self.observation_dates)} observation dates"
-            )
+        check_transform(self.transform)
+        n = self.next_count
+        if n is not None:
+            if isinstance(n, bool) or not isinstance(n, int) or n < 1:
+                raise InvalidForecastError(f"next_count must be a positive int, got {n!r}")
+            if len(self.observation_dates) != 1:
+                raise InvalidForecastError("with next_count, give only the origin date")
+        if not dates_needed(self.transform, self.n_inputs):
+            raise InvalidForecastError(f"{self.transform} cannot use {self.n_inputs} inputs")
         dates = self.observation_dates
         if any(b <= a for a, b in zip(dates, dates[1:], strict=False)):
             raise InvalidForecastError("observation dates must be strictly increasing")
@@ -160,8 +171,14 @@ class ResolutionRule:
             raise InvalidForecastError("resolve_after is before the last observation date")
 
     @property
+    def n_inputs(self) -> int:
+        """How many input values a resolution must carry."""
+        n = self.next_count
+        return len(self.observation_dates) + (0 if n is None else n)
+
+    @property
     def observation_date(self) -> date:
-        """The last observation date: the one that completes the target."""
+        """The last fixed date (the origin when ``next_count`` is set)."""
         return self.observation_dates[-1]
 
     def to_dict(self) -> JsonDict:
@@ -172,7 +189,7 @@ class ResolutionRule:
             "observation_dates": [d.isoformat() for d in self.observation_dates],
             "transform": self.transform,
             "resolve_after": self.resolve_after.isoformat(),
-        }
+        } | ({} if self.next_count is None else {"next_count": self.next_count})
 
     @classmethod
     def from_dict(cls, d: Mapping[str, Any]) -> ResolutionRule:
@@ -183,6 +200,7 @@ class ResolutionRule:
             date.fromisoformat(d["resolve_after"]),
             d["transform"],
             d["kind"],
+            d.get("next_count"),
         )
 
 
@@ -426,6 +444,11 @@ class ResolutionRecord:
         _need_text("dataset", self.dataset)
         if not isinstance(self.inputs, tuple) or not self.inputs:
             raise InvalidForecastError("a resolution needs at least one input value")
+        dates = [i.observation_date for i in self.inputs]
+        if any(b <= a for a, b in zip(dates, dates[1:], strict=False)):
+            raise InvalidForecastError(
+                "resolution inputs must be in strictly increasing date order"
+            )
         if any(i.first_seen_at > self.resolved_at for i in self.inputs):
             raise InvalidForecastError("a snapshot was retrieved after the resolution time")
 
