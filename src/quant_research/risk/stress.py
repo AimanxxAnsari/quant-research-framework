@@ -12,9 +12,9 @@ Bond positions then lose, per unit of book value, sum_i w_i (-D_i dy_i + C_i dy_
 
 Reverse stress (Breuer, Jandacka, Rheinberger and Summer 2009): the worst loss among
 scenarios x that are plausible, x' Sigma^{-1} x <= k^2. For a linear loss -w'x the answer is
-closed form, x* = -k Sigma w / sqrt(w' Sigma w) with loss k sqrt(w' Sigma w); otherwise a
-constrained optimiser (SLSQP) searches from that point. k comes from a chi-square quantile,
-so a 99% region holds 99% of normal scenarios.
+closed form, x* = -k Sigma w / sqrt(w' Sigma w) with loss k sqrt(w' Sigma w); otherwise BFGS
+searches the directions on the boundary of the region from that point. k comes from a
+chi-square quantile, so a 99% region holds 99% of normal scenarios.
 """
 
 from __future__ import annotations
@@ -174,29 +174,34 @@ def reverse_stress(
     radius: float,
     start: npt.ArrayLike,
 ) -> ReverseStress:
-    """Maximise ``loss(x)`` subject to x' Sigma^{-1} x <= radius^2 (SLSQP from ``start``).
+    """Maximise ``loss(x)`` over x' Sigma^{-1} x <= radius^2, starting from ``start``.
 
-    The search runs in whitened coordinates x = L z (Sigma = L L'), where the region is the
-    ball |z| <= radius, and on the loss divided by its size at the start. Raw yield changes
-    of 1e-3 against an inverse covariance of 1e8 leave SLSQP badly scaled otherwise."""
+    Assumes the worst point lies on the boundary of the region, which holds whenever the loss
+    grows along every ray from the origin (any linear book, and books with positive
+    convexity). The search then runs over directions only: x = L z with z = radius u / |u|
+    (Sigma = L L'), by BFGS on the loss scaled by its size at the start. This needs no
+    constraint handling, which made SLSQP fragile across platforms. Raises if the result is
+    worse than the start, which would mean the boundary assumption failed."""
     s = check_covariance(cov)
     if not radius > 0:
         raise InvalidParameterError("radius must be positive")
     chol = np.linalg.cholesky(s)
     z0 = np.linalg.solve(chol, np.asarray(start, dtype=np.float64))
+    if not np.linalg.norm(z0) > 0:
+        raise InvalidParameterError("start must be a non-zero scenario")
     scale = max(abs(loss(chol @ z0)), 1e-300)
 
-    def neg_loss(z: FloatArray) -> float:
-        return -loss(chol @ z) / scale
+    def scenario(u: FloatArray) -> FloatArray:
+        return np.asarray(chol @ (radius * u / np.linalg.norm(u)), dtype=np.float64)
 
-    def norm2(z: FloatArray) -> FloatArray:
-        return np.array([z @ z], dtype=np.float64)
+    def neg_loss(u: FloatArray) -> float:
+        return -loss(scenario(u)) / scale
 
-    cons = optimize.NonlinearConstraint(norm2, -np.inf, radius**2)
-    res = optimize.minimize(neg_loss, z0, method="SLSQP", constraints=[cons],
-                            options={"ftol": 1e-12, "maxiter": 1000})  # fmt: skip
-    if not res.success:
-        raise RiskModelError(f"reverse stress search failed: {res.message}")
-    z = np.asarray(res.x, dtype=np.float64)
-    x = chol @ z
-    return ReverseStress(x, float(loss(x)), float(np.linalg.norm(z)))
+    res = optimize.minimize(neg_loss, z0 / np.linalg.norm(z0), method="BFGS",
+                            options={"gtol": 1e-10, "maxiter": 2000})  # fmt: skip
+    x = scenario(np.asarray(res.x, dtype=np.float64))
+    best = float(loss(x))
+    start_on_edge = float(loss(scenario(z0)))
+    if best < start_on_edge - 1e-12 * max(1.0, abs(start_on_edge)):
+        raise RiskModelError(f"reverse stress search ended below its start: {res.message}")
+    return ReverseStress(x, best, float(np.linalg.norm(np.linalg.solve(chol, x))))
