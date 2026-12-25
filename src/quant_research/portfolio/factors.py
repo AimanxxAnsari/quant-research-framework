@@ -89,19 +89,29 @@ def currency_excess_returns(log_price: pd.DataFrame, differentials: pd.DataFrame
 
 
 def _apply(weights: pd.DataFrame, returns: pd.DataFrame) -> pd.Series:
-    held = weights.shift(1)  # chosen at t-1, earn the return of (t-1, t]
-    out = (held * returns.fillna(0.0)).sum(axis=1, min_count=1)
+    held = weights.shift(1).fillna(0.0)  # chosen at t-1, earn the return of (t-1, t]
+    gap = (held != 0.0) & returns.isna()
+    if gap.to_numpy().any():
+        first = gap.any(axis=1).idxmax()
+        raise MissingValuesError(f"a held currency has no return for the period ending {first}")
+    out = (held * returns.fillna(0.0)).sum(axis=1)
     return out.where(held.abs().sum(axis=1) > 0).iloc[1:]
 
 
 def fx_factors(excess_returns: pd.DataFrame, signal: pd.DataFrame, k: int = CARRY_K,
                min_assets: int = CARRY_MIN_ASSETS) -> pd.DataFrame:  # fmt: skip
     """Dollar and carry factor returns per period (NaN where no position was held).
-    ``signal`` at t is what is known when the period starting at t is chosen."""
+    ``signal`` at t is what is known when the period starting at t is chosen; it must be NaN
+    where the currency cannot be held. Raises ``MissingValuesError`` if a held currency then
+    has no return, rather than counting it as zero."""
     if not (excess_returns.index.equals(signal.index)
             and list(excess_returns.columns) == list(signal.columns)):  # fmt: skip
         raise MisalignedDataError("returns and signal must share dates and currencies")
-    live = signal.where(excess_returns.shift(-1).notna())
+    # eligible at t: a signal known at t and a price at t (a return into t, or the first row);
+    # nothing from after t decides who is held
+    priced = excess_returns.notna()
+    priced.iloc[0] = True
+    live = signal.where(priced)
     return pd.DataFrame({
         "dollar": _apply(equal_weights(live), excess_returns),
         "carry": _apply(top_bottom_weights(live, k, min_assets), excess_returns),

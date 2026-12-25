@@ -130,6 +130,7 @@ $$\text{DOL}_{t+1} = \frac{1}{N_t}\sum_i rx_{i,t+1}, \qquad \text{CAR}_{t+1} = \
 | Nelson-Siegel factors on noise-free simulated curves | equal the simulated factors to 1e-9; with noise, level corr > 0.99 |
 | Carry market, no shocks, b = 0 | carry = top-minus-bottom differential x tau / 100 and dollar = mean differential x tau / 100, exactly |
 | Pure dollar shock under parity | carry factor exactly zero; dollar factor carries the shock |
+| No look-ahead | factors on a series cut at t equal the full-series factors up to t; a held currency with no return raises |
 | Carry premium | mean within 3 standard errors of zero when b = 1; above 3 when b = 0 |
 | Exposures | known betas, alpha and residual variance recovered on 5,000 simulated periods |
 | Factor covariance | equals $B\Sigma_fB' + D$; a non-PSD factor covariance raises |
