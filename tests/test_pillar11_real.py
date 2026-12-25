@@ -240,6 +240,31 @@ def test_report_text_is_fully_generated() -> None:
         assert "nan" not in text.lower() and "{" not in text
 
 
+def _h4(diffs: list[float], p_holm: list[float]) -> pd.DataFrame:
+    names = [f"S{i}" for i in range(len(diffs))]
+    return pd.DataFrame({"series": names, "diff": diffs, "p_holm": p_holm})
+
+
+def test_h4_sentence_names_the_direction_of_the_significant_changes() -> None:
+    # the real-data pattern: three significant falls, two positive differences, neither significant
+    t = rep.sharpe_change_text(_h4([-0.3, -0.2, -0.25, 0.03, 0.08], [0.01, 0.03, 0.01, 1, 1]))
+    assert "in 3 of 5 series, and all 3 are falls (S0, S1, S2)" in t
+    assert "positive in 2, none of them significant" in t
+    mixed = rep.sharpe_change_text(_h4([0.2, -0.2, -0.1, 0.1], [0.01, 0.02, 0.01, 0.5]))
+    assert "they are 1 rise (S0) and 2 falls (S1, S2)" in mixed
+    assert "positive in 2, 1 of them significant" in mixed
+    one = rep.sharpe_change_text(_h4([0.2, -0.1], [0.01, 0.9]))
+    assert "in 1 of 2 series, and it is a rise (S0)" in one and "positive in 1, significant" in one
+    none = rep.sharpe_change_text(_h4([-0.1, -0.2], [0.5, 0.9]))
+    assert "in none of the 2 series" in none and "positive in none" in none
+
+
+def test_h2_sentence_counts_comparisons_not_models() -> None:
+    text = rep._h_notes(_fake())
+    assert "of the 128 model and series comparisons" in text
+    assert "(8 models times 16 series)" in text
+
+
 def test_deviation_checks_flag_failed_refits_and_time_at_the_cap() -> None:
     r = _fake()
     assert rep.deviation_checks(r) == []
