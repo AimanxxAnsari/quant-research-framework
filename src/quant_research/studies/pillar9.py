@@ -2,9 +2,10 @@
 
     uv run qrf study pillar9
 
-Simulation only until the pre-registration (step 9.4) is merged and tagged. Step 9.2 measures
-the size and power of the backtests (``pillar9_backtests``); step 9.3 covers horizon scaling,
-copula joint crashes and curve stress (``pillar9_portfolio``).
+Step 9.2 measures the size and power of the backtests on simulated data
+(``pillar9_backtests``); step 9.3 covers horizon scaling, copula joint crashes and curve
+stress (``pillar9_portfolio``). The real-data study (step 9.5) is ``qrf study pillar9-real``;
+when its tables exist, ``compose`` puts its block first.
 """
 
 from __future__ import annotations
@@ -31,6 +32,8 @@ FIG_HORIZON = "reports/pillar9/figures/sqrt_time.png"
 FIG_COPULA = "reports/pillar9/figures/joint_crash.png"
 REPS = 2000
 FZ0_REPS = 2000
+DQ_REPS = 1000
+DQ_SIMS = 1000
 PANEL_DAYS = (250, 1000)
 MARKERS = ("o", "s", "D", "^", "v")
 
@@ -163,6 +166,27 @@ ES, 5% two-sided; {FZ0_REPS:,} markets):
 {md_table(_fz0_table(fz), pct)}
 
 {_notes(sp, fz)}
+"""
+
+
+def dq_block(dq: pd.DataFrame) -> str:
+    """Size and power of DQ with simulated critical values (coded for step 9.5)."""
+    wide = dq.pivot_table(index=["forecast", "critical_values"], columns="days", values="reject")
+    wide = wide.reindex(list(bk.FORECASTS), level=0)
+    wide.columns = [f"{c:,} days" for c in wide.columns]
+    table = wide.reset_index().rename(columns={"forecast": "Forecast",
+                                               "critical_values": "Critical values"})  # fmt: skip
+    o = dq[dq["forecast"] == bk.FORECASTS[0]]
+    sim = o[o["critical_values"] == "simulated"]["reject"]
+    chi = o[o["critical_values"] == "chi-square"]["reject"]
+    return f"""
+**DQ with simulated critical values** (registered for H2 and checked here before any real
+data): iid Bernoulli(1%) hit sequences regressed on the forecast's own VaR path, {DQ_SIMS:,}
+draws per sample and {DQ_REPS:,} markets. On the oracle it rejects {sim.min():.1%} to
+{sim.max():.1%} of samples at a nominal 5%, against {chi.min():.1%} to {chi.max():.1%} with
+chi-square critical values.
+
+{md_table(table, "{:.1%}")}
 """
 
 
@@ -339,6 +363,8 @@ def run(settings: Settings) -> str:
     fz = bk.fz0_study(reps=FZ0_REPS)
     sp.to_csv(out / "backtest_size_power.csv", index=False)
     fz.to_csv(out / "fz0_comparison.csv", index=False)
+    dq = bk.dq_simulated_size(reps=DQ_REPS, sims=DQ_SIMS)
+    dq.to_csv(out / "dq_simulated_size.csv", index=False)
     hz, cp, st = pf.horizon_study(), pf.copula_study(), pf.stress_study()
     hz.to_csv(out / "sqrt_time.csv", index=False)
     cp.to_csv(out / "copula_joint_crash.csv", index=False)
@@ -366,7 +392,15 @@ def compose(settings: Settings) -> str:
     hz = pd.read_csv(out / "sqrt_time.csv")
     cp = pd.read_csv(out / "copula_joint_crash.csv")
     st = pd.read_csv(out / "curve_stress.csv")
-    text = block(sp, fz) + "\n" + block_93(hz, cp, st)
+    text = block(sp, fz)
+    if (out / "dq_simulated_size.csv").exists():
+        text += dq_block(pd.read_csv(out / "dq_simulated_size.csv"))
+    text += "\n" + block_93(hz, cp, st)
+    real = out / "real"
+    if (real / "coverage.csv").exists():
+        from quant_research.studies.pillar9_real_report import block_real
+
+        text = "\n" + block_real(real, settings.root) + text
     inject_file(settings.root / "README.md", "PILLAR9-SECTION", text)
     return text
 

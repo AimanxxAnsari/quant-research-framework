@@ -197,3 +197,31 @@ def fz0_study(
             for k, v in tally.items()
         ]
     return pd.DataFrame(rows)
+
+
+def dq_simulated_size(
+    reps: int = 1000,
+    lengths: tuple[int, ...] = LENGTHS,
+    sims: int = 1000,
+    seed: int = SEED + 2,
+) -> pd.DataFrame:
+    """Rejection rate at 5% of the DQ test with chi-square and with simulated critical values
+    (iid Bernoulli hits, realised VaR path as the regressor), for the oracle (size) and the
+    other forecasts (power). Fewer null draws per sample than the registered 10,000 keep the
+    run short; at a 5% cut-off 1,000 draws move the rate by well under a point."""
+    rng = np.random.default_rng(seed)
+    rows = []
+    for n in lengths:
+        counts = {(f, k): 0 for f in FORECASTS for k in ("chi-square", "simulated")}
+        for _ in range(reps):
+            r, s2 = simulate_garch(SPEC, n + HS_WINDOW, rng)
+            ret = r[HS_WINDOW:]
+            for name, fc in market_forecasts(r, s2).items():
+                counts[(name, "chi-square")] += bt.dq_test(ret, fc[0], VAR_LEVEL).p_value < ALPHA
+                sim = bt.dq_test_simulated(ret, fc[0], VAR_LEVEL, rng, sims=sims)
+                counts[(name, "simulated")] += sim.p_value < ALPHA
+        rows += [
+            {"forecast": f, "critical_values": k, "days": n, "reject": c / reps}
+            for (f, k), c in counts.items()
+        ]
+    return pd.DataFrame(rows)

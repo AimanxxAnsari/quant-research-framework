@@ -7,6 +7,9 @@ Coverage and clustering of VaR breaches, with I_t = 1[r_t < -VaR_t] and p = 1 - 
                              LR_cc = LR_pof + LR_ind                             chi2(2)
     Engle-Manganelli (2004)  DQ: regress I_t - p on a constant, ``lags`` lagged values of
                              (I - p) and VaR_t; DQ = b' X'X b / (p (1 - p))      chi2(lags + 2)
+                             or, since the chi-square law over-rejects in finite samples, a
+                             p-value from iid Bernoulli(p) hit sequences with the same VaR
+                             path as the regressor (``dq_test_simulated``)
     Basel (1996)             traffic light from the binomial CDF of the breach count:
                              green below 95%, red from 99.99%, yellow in between
 
@@ -136,6 +139,62 @@ def dq_test(returns: npt.ArrayLike, var: npt.ArrayLike, level: float, lags: int 
     stat = float(beta @ (x.T @ x) @ beta) / (p * (1.0 - p))
     df = lags + 2
     return TestResult(stat, df, float(stats.chi2.sf(stat, df)))
+
+
+def _dq_design(y: FloatArray, v: FloatArray, lags: int) -> FloatArray:
+    """Regressors (batch, n - lags, lags + 2): constant, lagged y and VaR. ``y`` is (batch, n)."""
+    n = y.shape[1]
+    b = y.shape[0]
+    cols = [np.ones((b, n - lags))] + [y[:, lags - k : n - k] for k in range(1, lags + 1)]
+    cols.append(np.broadcast_to(v[lags:], (b, n - lags)))
+    return np.stack(cols, axis=2)
+
+
+def dq_stats(y: npt.ArrayLike, var: npt.ArrayLike, level: float, lags: int = 4) -> FloatArray:
+    """DQ statistic for each row of ``y`` = I - p (batch, days), with the same VaR path.
+
+    Written as (X'y)' (X'X)^+ (X'y) / (p (1 - p)), which equals b' X'X b with b the least
+    squares fit, and stays defined (pseudo-inverse) when a row has no hits and X'X is singular.
+    """
+    yy = np.atleast_2d(np.asarray(y, dtype=np.float64))
+    v = np.asarray(var, dtype=np.float64)
+    p = 1.0 - check_level(level)
+    if v.ndim != 1 or yy.shape[1] != v.size:
+        raise MisalignedDataError("y must be (batch, days) with one VaR per day")
+    x = _dq_design(yy, v, lags)
+    target = yy[:, lags:]
+    xtx = np.einsum("bni,bnj->bij", x, x)
+    xty = np.einsum("bni,bn->bi", x, target)
+    sol = np.einsum("bij,bj->bi", np.linalg.pinv(xtx, hermitian=True), xty)
+    return np.asarray(np.einsum("bi,bi->b", xty, sol) / (p * (1.0 - p)), dtype=np.float64)
+
+
+def dq_test_simulated(
+    returns: npt.ArrayLike,
+    var: npt.ArrayLike,
+    level: float,
+    rng: np.random.Generator,
+    lags: int = 4,
+    sims: int = 10_000,
+    batch: int = 100,
+) -> TestResult:
+    """DQ with a simulated p-value: the share of ``sims`` statistics from iid Bernoulli(p) hit
+    sequences, regressed on the realised VaR path, at or above the observed one."""
+    r, v = _pair(returns, var, "var")
+    p = 1.0 - check_level(level)
+    if lags < 1:
+        raise InvalidParameterError("lags must be at least 1")
+    if r.size < 10 * (lags + 2):
+        raise EmptySeriesError(f"need at least {10 * (lags + 2)} forecasts for the DQ test")
+    if sims < 100 or batch < 1:
+        raise InvalidParameterError("need at least 100 simulations and a positive batch")
+    observed = float(dq_stats((r < -v).astype(np.float64) - p, v, level, lags)[0])
+    above = 0
+    for lo in range(0, sims, batch):
+        k = min(batch, sims - lo)
+        y = (rng.random((k, r.size)) < p).astype(np.float64) - p
+        above += int(np.sum(dq_stats(y, v, level, lags) >= observed - 1e-12))
+    return TestResult(observed, lags + 2, (above + 1) / (sims + 1))
 
 
 def traffic_light(n_hits: int, n_obs: int, level: float = 0.99) -> Zone:

@@ -11,8 +11,10 @@ model's own recursion, so both effects are in it.
 from __future__ import annotations
 
 import math
+from collections.abc import Mapping
 
 import numpy as np
+import numpy.typing as npt
 
 from quant_research.errors import InvalidParameterError
 from quant_research.risk.base import FloatArray, check_level
@@ -53,3 +55,27 @@ def sqrt_time_ratio(
     many = sample_var_es(simulate_h_day(spec, s2_next, h, n, rng), level)
     root = math.sqrt(h)
     return many[0] / (root * one[0]), many[1] / (root * one[1])
+
+
+def garch_h_day_sums(params: Mapping[str, float], s2_next: float, z: npt.ArrayLike) -> FloatArray:
+    """Sum of the next h daily log returns of a GARCH or GJR process for each row of ``z``
+    (simulations, h): unit-variance innovations from any law (t, residual bootstrap, EVT).
+    ``params`` holds omega, alpha, beta and optionally gamma for decimal returns (as
+    ``FittedGarch.params``); ``s2_next`` is the next-day variance in decimal units. A fitted
+    persistence at or above 1 is allowed: the recursion is only run for h steps."""
+    draws = np.asarray(z, dtype=np.float64)
+    omega, alpha, beta = params["omega"], params["alpha"], params["beta"]
+    gamma = params.get("gamma", 0.0)
+    if omega <= 0 or min(alpha, beta, alpha + gamma) < 0:
+        raise InvalidParameterError("need omega > 0 and non-negative alpha, beta, alpha + gamma")
+    if not (s2_next > 0 and math.isfinite(s2_next)):
+        raise InvalidParameterError("s2_next must be positive and finite")
+    if draws.ndim != 2 or not np.isfinite(draws).all():
+        raise InvalidParameterError("z must be a finite (simulations, h) array")
+    s2 = np.full(draws.shape[0], float(s2_next))
+    total = np.zeros(draws.shape[0])
+    for k in range(draws.shape[1]):
+        r = np.sqrt(s2) * draws[:, k]
+        total += r
+        s2 = omega + (alpha + gamma * (r < 0)) * r * r + beta * s2
+    return total
