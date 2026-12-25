@@ -491,6 +491,11 @@ def momentum_block(out: Path) -> str:
     )
 
 
+# Say "mostly timing" only when holding the same sizes always long earned under half the rule's
+# return, so timing added more than owning the assets did.
+TIMING_SHARE = 0.5
+
+
 def _disclosures(out: Path) -> str:
     """The four caveats every Pillar 7 reader needs, with their numbers read from the results."""
     mom = pd.read_csv(out / "momentum.csv", index_col=0)
@@ -500,10 +505,10 @@ def _disclosures(out: Path) -> str:
     long_only = cell(mom, "trend_always_long x1", "mean_ann")
     trend = cell(mom, "trend_all x1", "mean_ann")
     timing = (", so most of H4b's return came from timing rather than from owning the assets."
-              if long_only < trend / 2 else ".")  # fmt: skip
+              if long_only < TIMING_SHARE * trend else ".")  # fmt: skip
     return "\n".join(
         [
-            "- **Prior use of the data.** Pillar 4 had already run 546 single-asset timing rules, "
+            "- **Prior use of the data.** Pillar 4 had already run its single-asset timing rules, "
             "including 12-month time-series momentum, on the nine currencies and four of the "
             "Treasury indices, and its currency trials earned carry on every position. So these "
             "full-history results are not a fresh test, and H4b is largely a replication of "
@@ -513,7 +518,7 @@ def _disclosures(out: Path) -> str:
             "CIP has not held exactly since 2008 (Du, Tepper and Verdelhan 2018), so H1, H2 and "
             "the currency legs of H4a and H4b, which earn carry at those rates, rest on an "
             "approximation.",
-            f"- **The H4b leverage cap binds almost always.** The registered rule targets 40% "
+            f"- **The H4b leverage cap.** The registered rule targets 40% "
             f"volatility per asset over $N$; the engine's gross limit of 4 scaled it down at "
             f"{capped} of {held} decisions (median uncapped gross "
             f"{float(str(meta['trend_uncapped_gross_median'])):.1f}). In practice H4b is a gross-4 "

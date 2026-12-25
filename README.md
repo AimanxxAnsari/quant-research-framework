@@ -881,9 +881,9 @@ Rejecting a slope of 1 in H2 confirms the forward-premium puzzle: currencies wit
 
 **Read with these disclosures.**
 
-- **Prior use of the data.** Pillar 4 had already run 546 single-asset timing rules, including 12-month time-series momentum, on the nine currencies and four of the Treasury indices, and its currency trials earned carry on every position. So these full-history results are not a fresh test, and H4b is largely a replication of Pillar 4 on overlapping data.
+- **Prior use of the data.** Pillar 4 had already run its single-asset timing rules, including 12-month time-series momentum, on the nine currencies and four of the Treasury indices, and its currency trials earned carry on every position. So these full-history results are not a fresh test, and H4b is largely a replication of Pillar 4 on overlapping data.
 - **Forward rates are approximated.** No public forward-rate data exists, so the forward premium is taken to be the interest differential (covered interest parity). CIP has not held exactly since 2008 (Du, Tepper and Verdelhan 2018), so H1, H2 and the currency legs of H4a and H4b, which earn carry at those rates, rest on an approximation.
-- **The H4b leverage cap binds almost always.** The registered rule targets 40% volatility per asset over $N$; the engine's gross limit of 4 scaled it down at 757 of 766 decisions (median uncapped gross 8.0). In practice H4b is a gross-4 portfolio with 73% of its gross weight in Treasury indices. Holding the same sizes always long (exploratory, not registered) earned 1.3% a year against 8.1% for the rule, so most of H4b's return came from timing rather than from owning the assets.
+- **The H4b leverage cap.** The registered rule targets 40% volatility per asset over $N$; the engine's gross limit of 4 scaled it down at 757 of 766 decisions (median uncapped gross 8.0). In practice H4b is a gross-4 portfolio with 73% of its gross weight in Treasury indices. Holding the same sizes always long (exploratory, not registered) earned 1.3% a year against 8.1% for the rule, so most of H4b's return came from timing rather than from owning the assets.
 - **Before and after 2009.** Each headline estimate split at 2008-12-31, reported with no decision attached (pre-registration section 4):
 
 | Test | Question | Full history | To 2008 | From 2009 |

@@ -20,6 +20,9 @@ from quant_research.reporting import cell, md_table
 from quant_research.validation.multiple_testing import holm
 
 ALPHA = 0.05  # family-wise error rate, pre-registration section 6
+# A survivor whose adjusted p is above this is called out as surviving with little margin; it is a
+# reading aid for the text only and changes no decision.
+NARROW = ALPHA / 5
 
 
 @dataclass(frozen=True)
@@ -123,11 +126,11 @@ def summary_text(table: pd.DataFrame) -> str:
             f"unadjusted p {_p(float(r['p']))}, Holm p {_p(float(r['p_holm']))}, so it {word}."
         )
     parts = [lead, "\n".join(bullets)]
-    close = [str(t) for t in keep if cell(table, t, "p_holm") > ALPHA / 5]
+    close = [str(t) for t in keep if cell(table, t, "p_holm") > NARROW]
     if close:
         parts.append(
             f"{_names(close)} {'survives' if len(close) == 1 else 'survive'} with little "
-            f"margin: adjusted p above {ALPHA / 5:.2f}, a fifth of the threshold."
+            f"margin: adjusted p above {NARROW:.2f}, a fifth of the threshold."
         )
     if "H2" in keep:
         parts.append(
