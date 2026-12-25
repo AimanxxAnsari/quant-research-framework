@@ -226,3 +226,31 @@ Correction, same day, after the rerun: the curve family was affected too, though
 The all-families calendar also held FX fixing days on which the bond market was closed, so
 the curve matrix had some extra zero days; its SPA p-value moved from 0.126 to 0.139. The
 statement above that it was unaffected was wrong.
+
+### 2026-12-25, before holdout A is run again: consistency tolerance and a start marker
+A first attempt to open holdout A (`qrf study pillar6-holdout`, run once on 2026-12-25 from
+commit `d19ffdb`) stopped in the development re-check. The full-history daily trial returns
+had been computed in memory, but no holdout statistic was computed, and nothing about the
+holdout period was printed, written or seen. The step re-runs every trial on the full history and
+requires each trial's development Sharpe ratio to equal the committed one within 1e-9. The four
+NOK/SEK Kalman trials (both s-score entries, each with its stop-loss twin) differed by about
+1.8e-8; every other NOK/SEK series matched. The data files have the same SHA-256 hashes as in
+the development run's manifest, the study code and package versions are unchanged since that
+run, and the difference is the same on development dates alone, in one process or a process
+pool, and in the checkout that produced the committed results. The suspected cause is a change
+in the system maths library under Python moving the Kalman maximum-likelihood fit very slightly.
+It is not information from the holdout period.
+
+Changes, made before the step runs again:
+1. The consistency tolerance becomes 1e-6 (annualised Sharpe units). A gap of that size cannot
+   change any test or selection, and a real leak or code change would be far larger.
+2. Every per-trial gap is written to `reports/pillar6/holdout/consistency_gaps.csv` (pass or
+   fail), and the summary records the largest gap, the tolerance and how many trials exceed
+   the old 1e-9.
+3. A `STARTED` marker (commit and UTC time) is written to `reports/pillar6/holdout/` before
+   any computation, and the step refuses to run if it exists, so a run that crashes partway
+   can never be quietly repeated.
+
+No rule, setting, period, selection or test changes. The holdout A definition in section 7 and
+the holdout B freeze are as registered. The owner approved this change and a single new run
+directly to the coordinator on 2026-12-25.
