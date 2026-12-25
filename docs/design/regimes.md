@@ -15,7 +15,7 @@ checked on simulated data with known states.
 | 13.1 | Markov-switching model: Hamilton filter, Kim smoother, EM, Viterbi; real-time refits; known-answer tests and statsmodels cross-check | in review |
 | 13.2 | PELT, Bayesian online change points, the volatility-threshold baseline | in review |
 | 13.3 | Simulation study, `qrf study pillar13` | in review |
-| 13.4 | Pre-registration of the real-data question | to do (owner approval) |
+| 13.4 | Pre-registration of the real-data question: [draft](../projects/pillar-13/PREREGISTRATION.md) | approved by the owner 2026-12-25; waiting for the coordinator's merge and tag |
 | 13.5 | Real-data study and README section | to do |
 
 ## Model

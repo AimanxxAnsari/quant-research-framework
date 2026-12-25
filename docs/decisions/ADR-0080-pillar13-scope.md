@@ -60,6 +60,10 @@ settled until the owner approves the pre-registration.
 - Alternative: a binary rule, full exposure when P(turbulent tomorrow) is below 0.5 and none
   otherwise, compared with a binary volatility-threshold rule.
 
+**Settled 2026-12-25:** the owner approved the pre-registration with both pairs registered,
+each regime rule tested only against its like-for-like baseline (regime targeting against
+GARCH-t targeting, binary regime against binary threshold).
+
 ## Consequences
 - Every method is checked on simulated data with known states first (ADR-0006).
 - Pillars 2, 4, 6, 7 and 11 already used these series; the pre-registration says so.
