@@ -30,7 +30,8 @@ and assumptions.
 - Managed money does not detectably follow weekly inventory surprises in crude or natural gas,
   in a pre-registered test on CFTC and EIA data ([Pillar 3](#pillar-3-futures-lab)).
 - Pairs and butterfly rules on Treasuries and currencies do not beat cash once the number of
-  pairs and settings tried is allowed for, as stated in advance; the holdout is still sealed
+  pairs and settings tried is allowed for, as stated in advance, and none beats cash in the
+  holdout either
   ([Pillar 6](#pillar-6-pairs-and-statistical-arbitrage)).
 - Currency carry earns a positive premium and uncovered interest parity is rejected; bond carry
   and currency momentum show nothing; a volatility-scaled trend portfolio is strongly positive
@@ -51,13 +52,13 @@ and assumptions.
 | 3 | Energy futures: contract mapping, roll engine, curves, convenience yield, Schwartz-Smith | Built: calendar, simulated market, roll engine, curve analytics, Kalman fit, CFTC/EIA data and a pre-registered positioning study (null result) ([design](docs/design/futures-lab.md)) |
 | 4 | Backtesting engine, costs, walk-forward, purged CV, Deflated Sharpe, PBO | Built: two engines, validation toolkit, pre-registered study on public data (bonds, FX), engine lab app ([design](docs/design/backtester.md)) |
 | 5 | Synthetic data and known-answer tests: how often methods fool you | Built |
-| 6 | Pairs, cointegration, Kalman hedge ratios, PCA statistical arbitrage, copulas | Built and run: toolkit checked on simulated markets, pre-registered study on Treasury butterflies and FX pairs, development results published; holdout A not yet opened ([design](docs/design/pairs.md), [pre-registration](docs/projects/pillar-6/PREREGISTRATION.md)) |
+| 6 | Pairs, cointegration, Kalman hedge ratios, PCA statistical arbitrage, copulas | Built and run: toolkit checked on simulated markets, pre-registered study on Treasury butterflies and FX pairs, development results and holdout A published (tag `pillar6-holdout-a-opened`); holdout B frozen, opens from 2027-12-01 ([design](docs/design/pairs.md), [pre-registration](docs/projects/pillar-6/PREREGISTRATION.md), [write-up](docs/projects/pillar-6/PROJECT.md)) |
 | 7 | Trend, carry, cross-sectional momentum, FX forward-premium regression | Built and run: FX carry and the Fama regression, Treasury carry and roll-down, currency momentum and trend, all pre-registered; 3 of 5 tests survive Holm (FX carry, Fama slope, trend); frozen at tag `pillar7-full-history`, forward holdout from 2027-01-01 opens not before 2029-01-01 ([design](docs/design/trend-carry.md), [pre-registration](docs/projects/pillar-7/PREREGISTRATION.md), [write-up](docs/projects/pillar-7/PROJECT.md)) |
-| 9 | Risk engine: VaR / ES, backtests, stress tests, EVT, copulas | Planned |
-| 10 | Portfolio construction, factor models, yield-curve PCA, Nelson-Siegel-Svensson, short-rate models | Planned |
+| 9 | Risk engine: VaR / ES, backtests, stress tests, EVT, copulas | In progress: measures, backtests with measured size and power, books, copulas and stress built on simulated data; pre-registration drafted for owner approval ([design](docs/design/risk.md)) |
+| 10 | Portfolio construction, factor models, yield-curve PCA, Nelson-Siegel-Svensson, short-rate models | In progress: allocators, instability study, curve and short-rate models and factors built on simulated data; pre-registration drafted for owner approval ([design](docs/design/portfolio.md)) |
 | 11 | Volatility clustering, GARCH family, HAR on daily data, forecast evaluation, volatility targeting (in place of the variance risk premium, ADR-0060) | Built: nine models, robust-loss evaluation checked by simulation, pre-registered real-data study on 9 currencies and 7 Treasury indices ([design](docs/design/volatility.md), [pre-registration](docs/projects/pillar-11/PREREGISTRATION.md), [write-up](docs/projects/pillar-11/PROJECT.md)) |
-| 12 | Forecast ledger and calibration | Planned |
-| 13 | Regime models: HMM, Markov switching, change points | Planned |
+| 12 | Forecast ledger and calibration | In progress: hash-chained ledger, multi-observation targets and proper scores built and checked by simulation; logging real forecasts is next ([design](docs/design/forecast-ledger.md)) |
+| 13 | Regime models: HMM, Markov switching, change points | In progress: Markov switching with real-time refits, change points and the simulation study built; pre-registration drafted for owner approval ([design](docs/design/regimes.md)) |
 
 ## Pillar 0: data foundation
 
@@ -845,6 +846,51 @@ The affected tests from both runs:
 | FX screen, first run | 1.000 | 0 | 0.711 | 1.000 |
 | FX screen, corrected | 1.000 | 0 | 0.739 | 1.000 |
 
+### Real data: holdout A (opened once)
+
+Holdout A runs from 2020-01-02 to 2026-12-09 (data through
+2026-12-09). It was opened once, on 2026-12-25, from commit
+`0357d42`, with the selections fixed by the development results. A first attempt the
+same day stopped in the development re-check before any holdout statistic was computed: a few
+Kalman trials differed from the committed development Sharpe ratios by more than the old
+tolerance, most likely from a system maths library change. The tolerance was raised to
+1e-06 in a dated Deviation (pre-registration, 2026-12-25) before this
+run. In this run the largest development gap was 1.8e-08, and
+4 trials were over 1e-9.
+
+- The trial picked in each family (the best development trial, as no trial survived StepM or BHY) has a 95% interval that lies above zero in no family.
+- Treasury butterflies, 2-10-30 distance: Sharpe ratio -0.10 (interval -0.85 to +0.65, includes zero).
+- FX short list, AUD/CAD distance: Sharpe ratio +0.48 (interval -0.28 to +1.24, includes zero).
+- FX screen, sscore static 1.25: Sharpe ratio -0.13 (interval -0.87 to +0.62, includes zero).
+- Treasury butterflies, average of all trials: Sharpe ratio -4.42 (interval -5.18 to -3.66, below zero).
+- FX short list, average of all trials: Sharpe ratio -0.26 (interval -1.01 to +0.49, includes zero).
+- FX screen, average of all trials: Sharpe ratio -0.43 (interval -1.17 to +0.32, includes zero).
+- After Holm across the three families, the stop-loss changes the family average's Sharpe ratio significantly in no family. Before the adjustment it would be significant for Treasury butterflies (-0.45, p = 0.028).
+
+**Picked trials and family averages, without and with the stop-loss** (Lo 2002 intervals):
+
+|  | Sharpe, no stop | 95% interval, no stop | Sharpe, stop-loss | 95% interval, stop-loss | days |
+|---|---|---|---|---|---|
+| Treasury butterflies: 2-10-30 distance | -0.10 | -0.85 to 0.65 | -0.21 | -0.95 to 0.54 | 1735 |
+| Treasury butterflies: family average | -4.42 | -5.18 to -3.66 | -4.87 | -5.63 to -4.10 | 1735 |
+| FX short list: AUD/CAD distance | 0.48 | -0.28 to 1.24 | 0.63 | -0.13 to 1.39 | 1688 |
+| FX short list: family average | -0.26 | -1.01 to 0.49 | -0.24 | -0.99 to 0.50 | 1731 |
+| FX screen: sscore static 1.25 | -0.13 | -0.87 to 0.62 | -0.13 | -0.87 to 0.62 | 1731 |
+| FX screen: family average | -0.43 | -1.17 to 0.32 | -0.43 | -1.17 to 0.32 | 1731 |
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="reports/pillar6/figures/real_holdout-dark.png"><img src="reports/pillar6/figures/real_holdout.png" alt="Holdout A Sharpe ratios with 95% intervals" width="100%"></picture>
+
+**Stop-loss against no stop on holdout A** (H6, Ledoit-Wolf test on each family's average):
+
+|  | difference (stop minus no stop) | p | p (Holm) |
+|---|---|---|---|
+| Treasury butterflies | -0.45 | 0.028 | 0.084 |
+| FX short list | +0.02 | 0.922 | 1.000 |
+| FX screen | +0.00 | 1.000 | 1.000 |
+
+Holdout B is frozen with the same selections: it uses data after 2026-12-09 and opens
+on or after 2027-12-01.
+
 <!-- PILLAR6-REAL:END -->
 
 <!-- PILLAR7-SECTION:START -->
@@ -1123,6 +1169,65 @@ $x'\Sigma^{-1}x \le k^2$, where $k^2$ is the 99% quantile of $\chi^2_7$ (Breuer 
 <!-- PILLAR9-SECTION:END -->
 
 <!-- PILLAR10-SECTION:START -->
+<!-- Generated by `qrf study`. Do not edit by hand. -->
+
+### Step 10.2: how much do estimated allocations lose? (simulation)
+
+Pure simulation with fixed seeds; regenerate with `uv run qrf study pillar10`. Every number
+below is computed by that command. Following DeMiguel, Garlappi and Uppal (2009), each method
+estimates its weights from a window of monthly returns drawn from a market whose true means
+$\mu$ and covariance $\Sigma$ are known, and the weights are then valued with the truth:
+
+$$\text{SR}(w) = \frac{w'\mu}{\sqrt{w'\Sigma w}}\sqrt{12}, \qquad \text{CE}(w) = 12\Big(w'\mu - \frac{\gamma}{2} w'\Sigma w\Big),\ \gamma = 5.$$
+
+Two markets, both 16 assets with parameters written down by hand (no data was used):
+*similar assets* (vols 14% to 22%, Sharpe ratios 0.25 to 0.45, all correlations 0.6) and
+*bonds and currencies* (7 bond-like assets with vols 0.7% to 9% and correlations
+$0.9^{|i-j|}$, 9 currencies at 9% vol with correlation 0.5, no cross-correlation). Windows of
+2, 5, 10, 20, 50, 100, 250, 500 years, 200 windows each. All methods are long only and fully invested.
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="reports/pillar10/figures/sharpe_by_window-dark.png"><img src="reports/pillar10/figures/sharpe_by_window.png" alt="mean true Sharpe ratio by estimation window and method" width="100%"></picture>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="reports/pillar10/figures/sharpe_spread_120-dark.png"><img src="reports/pillar10/figures/sharpe_spread_120.png" alt="spread of true Sharpe ratios from a 10-year window" width="100%"></picture>
+
+**10-year window, similar assets** (beats 1/N: share of windows with a higher true Sharpe;
+CE loss against the true long-only mean-variance portfolio; turnover between two independent
+windows):
+
+| method | mean Sharpe | 10th pct | 90th pct | beats 1/N | CE loss, % a year | turnover |
+|---|---|---|---|---|---|---|
+| 1/N | 0.45 | 0.45 | 0.45 | 0% | 0.24 | 0% |
+| inverse vol | 0.44 | 0.44 | 0.44 | 0% | 0.31 | 3% |
+| min variance (sample) | 0.33 | 0.31 | 0.34 | 0% | 1.41 | 34% |
+| min variance (Ledoit-Wolf) | 0.33 | 0.32 | 0.35 | 0% | 1.36 | 32% |
+| min variance (OAS) | 0.33 | 0.32 | 0.35 | 0% | 1.36 | 32% |
+| shrunk mean-variance | 0.41 | 0.36 | 0.46 | 13% | 1.06 | 77% |
+| ERC | 0.44 | 0.44 | 0.44 | 0% | 0.31 | 4% |
+| HRP | 0.43 | 0.43 | 0.44 | 0% | 0.40 | 7% |
+| sample mean-variance | 0.43 | 0.38 | 0.48 | 32% | 1.42 | 83% |
+
+**10-year window, bonds and currencies:**
+
+| method | mean Sharpe | 10th pct | 90th pct | beats 1/N | CE loss, % a year | turnover |
+|---|---|---|---|---|---|---|
+| 1/N | 0.24 | 0.24 | 0.24 | 0% | 1.40 | 0% |
+| inverse vol | 0.32 | 0.31 | 0.33 | 100% | 1.36 | 3% |
+| min variance (sample) | 0.42 | 0.39 | 0.45 | 100% | 1.69 | 2% |
+| min variance (Ledoit-Wolf) | 0.40 | 0.35 | 0.45 | 100% | 1.56 | 8% |
+| min variance (OAS) | 0.40 | 0.35 | 0.45 | 100% | 1.55 | 8% |
+| shrunk mean-variance | 0.36 | 0.25 | 0.47 | 92% | 0.84 | 80% |
+| ERC | 0.32 | 0.30 | 0.33 | 100% | 1.37 | 4% |
+| HRP | 0.40 | 0.39 | 0.41 | 100% | 1.59 | 6% |
+| sample mean-variance | 0.33 | 0.21 | 0.44 | 82% | 0.97 | 81% |
+
+- **Similar assets (the DeMiguel et al. setting).** 1/N has a true Sharpe of 0.45 against 0.52 for the true optimum. With a 10-year window the best other method is ERC at 0.44. Sample mean-variance needs 50 years of data before it beats 1/N on average and stays ahead; shrunk mean-variance needs 250 years.
+- **Bonds and currencies.** Volatilities differ 13-fold, so 1/N (capital weights) is far from optimal: 0.24 against 0.58. With a 10-year window min variance (sample) does best at 0.42, and every risk-based method beats 1/N in every simulated window. Here 1/N is a weak benchmark, not a hard one: sample mean-variance beats it on average from a window of 5 years.
+- **Instability.** Re-estimating on a fresh 10-year window moves 81% of the sample mean-variance portfolio (one-way turnover) and 80% of the shrunk one, against 2% for sample minimum variance and 6% for HRP. Sample mean-variance and sample minimum variance share the covariance estimate, so the gap comes from the estimated means.
+- **Short selling.** Without the long-only constraint, sample mean-variance from a 10-year window on bonds and currencies has a mean true Sharpe of 0.45 (long only: 0.33; the true unconstrained optimum is 0.87). But it runs a gross exposure of 48.7 times capital, so its certainty-equivalent loss is 19.5% a year against the long-only optimum: estimation error shows up as risk, not as a lower Sharpe ratio.
+- Minimum variance holds the low-volatility assets. In the similar-asset market these have the lowest Sharpe ratios by construction, which is why it scores 0.33 there.
+
+Optimiser failures across the whole grid: 0.
+
 <!-- PILLAR10-SECTION:END -->
 
 <!-- PILLAR11-SECTION:START -->
@@ -1176,7 +1281,7 @@ Nine models forecast each series out of sample (expanding window, refit every 21
 | Roll21 | 0 | 11 | 1 |
 
 - **H1:** GARCH-N is in the 90% Model Confidence Set for 11 of 16 series (8 of 9 currencies, 3 of 7 Treasuries). The model with the lowest mean QLIKE is most often EGARCH-t (5 series).
-- **H2:** of 128 comparisons with GARCH-N, 18 models beat it and 24 lose to it after Holm. With MSE (secondary): 0 beat it and 0 lose.
+- **H2:** 18 of the 128 model and series comparisons with GARCH-N (8 models times 16 series) beat it after Holm and 24 lose to it. With MSE (secondary): 0 beat it and 0 lose.
 - **H3:** GJR-t beats GARCH-t after Holm in 0 of 16 series and loses in 0; its mean QLIKE is lower in 8.
 
 **H4 and H5: vol targeting** with GARCH-t, daily rebalancing, 1x costs (FX 1 bp;
@@ -1203,7 +1308,7 @@ Treasuries 0.25 bp of yield times duration):
 | UST20Y | 0.22 | 0.25 | +0.03 [-0.06, +0.12] | 1.00 | 0.32 to 0.12 | -1.61% to -1.61% | 0.89 | 0.0% |
 | UST30Y | 0.28 | 0.36 | +0.08 [-0.03, +0.19] | 1.00 | 0.37 to 0.12 | -1.57% to -1.59% | 0.99 | 0.0% |
 
-- **H4:** targeting with GARCH-t changes the Sharpe ratio significantly after Holm in 3 of 16 series; the difference is positive in 2. Median Sharpe -0.07 targeted against 0.13 buy and hold.
+- **H4:** targeting with GARCH-t changes the Sharpe ratio significantly after Holm in 3 of 16 series, and all 3 are falls (UST3Y, UST5Y, UST10Y). The difference is positive in 2, none of them significant. Median Sharpe -0.07 targeted against 0.13 buy and hold.
 - **H5:** volatility of volatility falls in 16 of 16 series (95% interval below zero in 16); the worst 1% day at matched volatility is milder in 14 (interval above zero in 4).
 - **Costs:** median targeted Sharpe at 0x, 1x, 2x and 3x costs: -0.04, -0.07, -0.08, -0.09. Average daily turnover 2.5% of notional (median).
 
@@ -1306,9 +1411,176 @@ years out of sample, refit yearly). 1-day target:
 <!-- PILLAR11-SECTION:END -->
 
 <!-- PILLAR12-SECTION:START -->
+<!-- Generated by `qrf study`. Do not edit by hand. -->
+
+### Step 12.2: scoring forecasts with known answers (simulation)
+
+Pure simulation with fixed seeds; regenerate with `uv run qrf study pillar12`. Every number
+below is computed by that command. No real forecast is scored yet: the ledger (step 12.1,
+[design](docs/design/forecast-ledger.md)) starts empty and fills from the coordinator's weekly
+logging command.
+
+Yes/no calls are scored with the Brier score, split by CORP (Dimitriadis, Gneiting and Jordan
+2021) into miscalibration, discrimination and uncertainty, where $\hat p$ is the isotonic
+(PAV) recalibration of $p$ and $\bar y$ the event rate:
+
+$$\bar S(p) = \underbrace{\bar S(p) - \bar S(\hat p)}_{\text{MCB}} - \underbrace{\big(\bar S(\bar y) - \bar S(\hat p)\big)}_{\text{DSC}} + \underbrace{\bar S(\bar y)}_{\text{UNC}}$$
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="reports/pillar12/figures/corp_reliability-dark.png"><img src="reports/pillar12/figures/corp_reliability.png" alt="CORP reliability diagram for four simulated forecasters" width="100%"></picture>
+
+**1,000 simulated calls** (true probabilities from Beta(2, 2); the calibration test redraws
+outcomes from the forecasts 499 times):
+
+| forecaster | Brier | MCB | DSC | UNC | log score | calibration test p |
+|---|---|---|---|---|---|---|
+| calibrated | 0.1874 | 0.0068 | 0.0693 | 0.2500 | 0.5533 | 0.088 |
+| overconfident | 0.1934 | 0.0128 | 0.0693 | 0.2500 | 0.5844 | 0.002 |
+| underconfident | 0.2015 | 0.0208 | 0.0693 | 0.2500 | 0.5908 | 0.002 |
+| biased up | 0.2083 | 0.0277 | 0.0693 | 0.2500 | 0.6039 | 0.002 |
+| climatology | 0.2500 | 0.0000 | 0.0000 | 0.2500 | 0.6931 | 0.792 |
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="reports/pillar12/figures/calibration_power-dark.png"><img src="reports/pillar12/figures/calibration_power.png" alt="share of samples flagged as miscalibrated by number of calls" width="100%"></picture>
+
+**Share flagged as miscalibrated at 5%** (400 samples per cell, 99 redraws each):
+
+| forecaster | 26 calls | 52 calls | 104 calls | 208 calls | 520 calls |
+|---|---|---|---|---|---|
+| calibrated | 4% | 3% | 2% | 3% | 4% |
+| overconfident | 27% | 37% | 56% | 86% | 100% |
+| underconfident | 13% | 20% | 39% | 68% | 98% |
+| biased up | 31% | 53% | 77% | 98% | 100% |
+| climatology | 2% | 2% | 3% | 2% | 3% |
+
+Density forecasts of daily returns are judged by the probability integral transform
+$u_t = F_t(y_t)$, uniform and independent when $F_t$ is right, and the Berkowitz (2001)
+likelihood-ratio test on $\Phi^{-1}(u_t)$. The market is GARCH(1,1) with 0.6% daily
+volatility.
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="reports/pillar12/figures/pit_histograms-dark.png"><img src="reports/pillar12/figures/pit_histograms.png" alt="PIT histograms for four density forecasts" width="100%"></picture>
+
+**Ten simulated years (2,500 days):**
+
+| forecast | log score | Berkowitz LR | Berkowitz p | PIT sd of z |
+|---|---|---|---|---|
+| true GARCH variance | -3.7035 | 1.9 | 0.59 | 1.004 |
+| too narrow (sd x 0.8) | -3.6428 | 305.7 | 5.8e-66 | 1.255 |
+| too wide (sd x 1.25) | -3.6620 | 209.0 | 4.8e-45 | 0.803 |
+| constant variance | -3.5882 | 54.2 | 1e-11 | 1.103 |
+
+**Berkowitz rejection rate at 5%** (400 samples per cell):
+
+| forecast | 250 days | 500 days | 1000 days | 2500 days |
+|---|---|---|---|---|
+| true GARCH variance | 6% | 5% | 4% | 5% |
+| too narrow (sd x 0.8) | 99% | 100% | 100% | 100% |
+| too wide (sd x 1.25) | 100% | 100% | 100% | 100% |
+| constant variance | 50% | 58% | 59% | 59% |
+
+**VaR and ES at 2.5%**, pinball loss for VaR and FZ0 (Patton, Ziegel and Chen 2019) for both:
+
+$$\text{FZ0}(v, e; y) = -\frac{\mathbf 1[y \le v](v - y)}{\alpha e} + \frac{v}{e} + \ln(-e) - 1$$
+
+| forecast | pinball vs truth | FZ0 minus truth | truth has lower FZ0 (4-year samples) |
+|---|---|---|---|
+| true GARCH variance | 1.000 | 0.0000 | reference |
+| too narrow (sd x 0.8) | 1.099 | 0.1505 | 100% |
+| too wide (sd x 1.25) | 1.086 | 0.0922 | 100% |
+| constant variance | 1.082 | 0.0997 | 97% |
+
+- Lowest Brier score: calibrated; highest: climatology. The identity Brier = MCB - DSC + UNC holds in every row (largest gap below 1e-12). Climatology has MCB 0.0000 and DSC 0.0000: calibrated, but it cannot tell events apart.
+- On 1,000 calls the calibrated caller's MCB is 0.0068, above zero because the isotonic fit also follows noise. The resampling test allows for that (p = 0.09).
+- With one year of weekly calls (52) the test flags an overconfident caller in 37% of samples and an underconfident one in 20%; with four years (208), 86% for overconfidence. Calibrated callers are flagged in 2% to 4% of samples, at or below the 5% size.
+- Berkowitz rejects the true GARCH density in 4% to 6% of samples (size) and a density that is 20% too narrow in 99% of one-year samples. A constant-variance forecast is caught in only 50% of one-year samples and 59% of ten-year ones. The test looks only at the mean, variance and first-order autocorrelation of the transformed PIT, not at volatility clustering.
+- Lowest log score: true GARCH variance. For the 2.5% tail, FZ0 prefers the true VaR and ES in 97% of four-year samples against the constant-variance forecast and 100% against the too-narrow one.
+
 <!-- PILLAR12-SECTION:END -->
 
 <!-- PILLAR13-SECTION:START -->
+<!-- Generated by `qrf study`. Do not edit by hand. -->
+
+### Step 13.3: what regime models can and cannot do (simulation)
+
+Pure simulation with fixed seeds; regenerate with `uv run qrf study pillar13`. Every number
+below is computed by that command. 40 paths of 3,000 days for each market;
+the two-state model is refitted on an expanding window every 21 days from day
+1,000, and only filtered probabilities from those fits drive the rules
+(ADR-0081). Failed refits across all paths: 0.
+
+$$\xi_{t|t}(j) \propto \xi_{t|t-1}(j)\, \phi\!\left(\frac{r_t - \mu_j}{\sigma_j}\right)\!\Big/\sigma_j, \qquad \xi_{t+1|t} = \xi_{t|t}^\top P$$
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="reports/pillar13/figures/detection_lag-dark.png"><img src="reports/pillar13/figures/detection_lag.png" alt="average probability of the turbulent state around true switches" width="100%"></picture>
+
+**How fast each probability sees a switch** (regimes market, out-of-sample days; a switch
+counts when the new spell lasts 10 days or more):
+
+| probability | accuracy | median delay, calm to turbulent (days) | median delay, turbulent to calm (days) | switches missed |
+|---|---|---|---|---|
+| filtered, true parameters | 94.9% | 1 | 3 | 0% |
+| filtered, real time | 94.8% | 1 | 3 | 0% |
+| smoothed, full sample | 97.6% | 0 | 0 | 1% |
+
+Same, when only volatility switches (vol regimes market):
+
+| probability | accuracy | median delay, calm to turbulent (days) | median delay, turbulent to calm (days) | switches missed |
+|---|---|---|---|---|
+| filtered, true parameters | 94.8% | 1 | 3 | 0% |
+| filtered, real time | 94.7% | 1 | 3 | 0% |
+| smoothed, full sample | 97.6% | 0 | 0 | 1% |
+
+**Regimes found by BIC** (full-sample fits, one and two states):
+
+| market | BIC picks two states | turbulent / calm sigma (median) | expected turbulent spell, days (median) |
+|---|---|---|---|
+| regimes | 100% | 2.9 | 33 |
+| vol regimes | 100% | 2.9 | 33 |
+| GARCH | 100% | 2.2 | 18 |
+| constant | 0% | n/a | n/a |
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="reports/pillar13/figures/sharpe_differences-dark.png"><img src="reports/pillar13/figures/sharpe_differences.png" alt="Sharpe difference of regime rules against volatility rules by market" width="100%"></picture>
+
+**Net Sharpe ratio by rule** (mean across paths, 1 bp one-way cost, weight set at the close
+and earned the next day):
+
+| rule | regimes | vol regimes | GARCH |
+|---|---|---|---|
+| buy and hold | 0.27 | 0.22 | 0.28 |
+| regime targeting | 0.53 | 0.27 | 0.26 |
+| GARCH-t targeting | 0.50 | 0.25 | 0.29 |
+| EWMA targeting | 0.48 | 0.26 | 0.29 |
+| binary regime | 0.68 | 0.26 | 0.21 |
+| binary threshold | 0.64 | 0.25 | 0.17 |
+
+**Regime rule minus its baseline, on the same paths:**
+
+| comparison | mean | low | high | regime rule ahead |
+|---|---|---|---|---|
+| regimes: regime targeting minus GARCH-t targeting | +0.03 | +0.02 | +0.05 | 78% |
+| regimes: regime targeting minus EWMA targeting | +0.04 | +0.02 | +0.07 | 65% |
+| regimes: binary regime minus binary threshold | +0.04 | -0.04 | +0.12 | 52% |
+| vol regimes: regime targeting minus GARCH-t targeting | +0.02 | +0.01 | +0.03 | 70% |
+| vol regimes: regime targeting minus EWMA targeting | +0.01 | -0.01 | +0.03 | 55% |
+| vol regimes: binary regime minus binary threshold | +0.01 | -0.05 | +0.06 | 52% |
+| GARCH: regime targeting minus GARCH-t targeting | -0.02 | -0.05 | -0.00 | 32% |
+| GARCH: regime targeting minus EWMA targeting | -0.03 | -0.05 | +0.00 | 32% |
+| GARCH: binary regime minus binary threshold | +0.04 | -0.04 | +0.12 | 62% |
+
+**Volatility of volatility** (scale-free; lower is steadier risk):
+
+| rule | regimes | vol regimes | GARCH |
+|---|---|---|---|
+| buy and hold | 0.40 | 0.40 | 0.37 |
+| regime targeting | 0.13 | 0.13 | 0.20 |
+| GARCH-t targeting | 0.13 | 0.13 | 0.14 |
+| EWMA targeting | 0.16 | 0.16 | 0.13 |
+| binary regime | 0.20 | 0.21 | 0.22 |
+| binary threshold | 0.56 | 0.53 | 0.56 |
+
+- **Lag.** In the regimes market the real-time filtered probability needs a median 1 day to cross 0.5 after a calm-to-turbulent switch and 3 days after a turbulent-to-calm one; the smoothed probability needs 0 days and 0 days, because it sees the days after. Accuracy is 94.8% in real time against 97.6% smoothed. Real-time fits are almost as good as the true parameters (94.9%).
+- **Regimes where there are none.** BIC prefers two states in 100% of the pure GARCH paths, with a turbulent state 2.2 times as volatile as the calm one. Volatility clustering looks like switching. With constant volatility BIC picks two states in 0% of paths.
+- **Regimes market.** Regime targeting minus GARCH-t targeting: +0.03 Sharpe (95% interval above zero; the regime rule is ahead on 78% of paths). Minus EWMA targeting: +0.04 (95% interval above zero). Binary regime minus binary threshold: +0.04 (interval includes zero; ahead on 52% of paths).
+- **Vol regimes market.** Regime targeting minus GARCH-t targeting: +0.02 Sharpe (95% interval above zero; the regime rule is ahead on 70% of paths). Minus EWMA targeting: +0.01 (interval includes zero). Binary regime minus binary threshold: +0.01 (interval includes zero; ahead on 52% of paths).
+- **GARCH market.** Regime targeting minus GARCH-t targeting: -0.02 Sharpe (95% interval below zero; the regime rule is ahead on 32% of paths). Minus EWMA targeting: -0.03 (interval includes zero). Binary regime minus binary threshold: +0.04 (interval includes zero; ahead on 62% of paths).
+
 <!-- PILLAR13-SECTION:END -->
 
 ## Run
@@ -1369,6 +1641,7 @@ trade marks of the Bank of England.
 - [Pillar 2 write-up](docs/projects/pillar-2/PROJECT.md)
 - [Pillar 5 write-up](docs/projects/pillar-5/PROJECT.md)
 - [Pillar 4 write-up](docs/projects/pillar-4/PROJECT.md) and [pre-registration](docs/projects/pillar-4/PREREGISTRATION.md)
+- [Pillar 6 write-up](docs/projects/pillar-6/PROJECT.md) and [pre-registration](docs/projects/pillar-6/PREREGISTRATION.md)
 - [Pillar 7 write-up](docs/projects/pillar-7/PROJECT.md) and [pre-registration](docs/projects/pillar-7/PREREGISTRATION.md)
 - [Pillar 11 write-up](docs/projects/pillar-11/PROJECT.md) and [pre-registration](docs/projects/pillar-11/PREREGISTRATION.md)
 - [Backtester design](docs/design/backtester.md)
