@@ -182,11 +182,11 @@ before any loss, test or targeting result was read:
 - **No long-memory model** (FIGARCH, component GARCH), by choice in ADR-0060.
 
 ## What a strict reviewer would still flag
-- The generated README says "18 models beat it" where it means 18 of 128 model and series
-  comparisons. The wording comes from `studies/pillar11_report.py` and needs a code fix.
-- The README H4 sentence ("significantly after Holm in 3 of 16 series; the difference is
-  positive in 2") can be read as two of the three significant changes being positive. All
-  three are negative. Same generator.
+- Fixed after this write-up (PR `p11/readme-wording`): the generated README used to say
+  "18 models beat it" where it meant 18 of 128 model and series comparisons, and its H4
+  sentence could be read as two of the three significant Sharpe changes being positive (all
+  three are falls). `studies/pillar11_report.py` now counts comparisons and states the
+  direction of each significant change.
 - The explanation for the mid-curve Treasury Sharpe losses (calm 1960s target, low leverage,
   era weighting) is not backed by a committed table. A Sharpe difference by decade for the
   targeted strategy would test it.

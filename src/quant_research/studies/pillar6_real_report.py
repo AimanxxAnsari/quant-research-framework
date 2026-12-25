@@ -1,9 +1,9 @@
 """README section and charts for the Pillar 6 real-data study (``qrf study pillar6-report``).
 
-Reads only ``reports/pillar6/development/`` (and the cached daily returns for the cumulative
-chart). Every number and every verdict in the text is computed from those files. The block goes
-between the ``PILLAR6-REAL`` README markers when they exist, and always to
-``reports/pillar6/development/README_section.md``.
+Reads only ``reports/pillar6/development/`` and, once opened, ``reports/pillar6/holdout/`` (and
+the cached daily returns for the cumulative chart). Every number and every verdict in the text
+is computed from those files. The block goes between the ``PILLAR6-REAL`` README markers when
+they exist, and always to ``reports/pillar6/development/README_section.md``.
 """
 
 from __future__ import annotations
@@ -24,6 +24,9 @@ from quant_research.plotting import Theme, legend_top, picture_md, save_light_da
 from quant_research.plotting import title as chart_title  # noqa: E402
 from quant_research.reporting import inject_file, markers, md_table  # noqa: E402
 from quant_research.studies.pillar6_real import cache_dir, report_dir  # noqa: E402
+from quant_research.studies.pillar6_real_holdout_report import (  # noqa: E402
+    block as holdout_block,
+)
 from quant_research.studies.pillar6_real_stats import ALPHA, DSR_PASS, FAMILIES  # noqa: E402
 
 MARKER = "PILLAR6-REAL"
@@ -221,7 +224,7 @@ free key (`uv run qrf study pillar6-real`). Holdout A (2020 on) is opened separa
 
 Engine check: {engine["trials"]} trial series re-run on the loop engine; largest relative NAV gap
 {engine["max_gap"]:.1e}.
-{first_run_note(settings, s)}"""  # noqa: E501
+{first_run_note(settings, s)}{holdout_block(settings)}"""  # noqa: E501
 
 
 FIRST_RUN = "e95a811"  # results of the run whose family matrices were wrong (Deviations)
