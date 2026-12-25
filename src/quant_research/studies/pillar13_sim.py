@@ -190,7 +190,6 @@ def _event_rows(probs: dict[str, np.ndarray], states: np.ndarray) -> list[dict[s
 
 def run_path(scenario: str, seed: int, cfg: SimConfig) -> dict[str, list[dict[str, object]]]:
     """Everything measured on one simulated path, as lists of table rows."""
-    logging.getLogger("quant_research").setLevel(logging.ERROR)  # quiet worker processes
     x, states = simulate(scenario, cfg.n_days, seed)
     tag = {"scenario": scenario, "seed": seed}
     out: dict[str, list[dict[str, object]]] = {"paths": [], "delays": [], "events": [], "rules": []}
@@ -218,6 +217,11 @@ def run_path(scenario: str, seed: int, cfg: SimConfig) -> dict[str, list[dict[st
     return out
 
 
+def _quiet() -> None:
+    # runs once in each worker process only, so the caller's logging is left alone
+    logging.getLogger("quant_research").setLevel(logging.ERROR)
+
+
 def _one(job: tuple[str, int, SimConfig]) -> dict[str, list[dict[str, object]]]:
     return run_path(*job)
 
@@ -231,7 +235,7 @@ def run_study(cfg: SimConfig | None = None) -> dict[str, pd.DataFrame]:
     if workers <= 1:
         results = [_one(j) for j in jobs]
     else:
-        with ProcessPoolExecutor(max_workers=workers) as pool:
+        with ProcessPoolExecutor(max_workers=workers, initializer=_quiet) as pool:
             results = list(pool.map(_one, jobs))
     tables: dict[str, pd.DataFrame] = {}
     for key in ("paths", "delays", "events", "rules"):
