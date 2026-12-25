@@ -1,0 +1,5 @@
+forecast,pinball vs truth,FZ0 minus truth,truth has lower FZ0 (4-year samples)
+true GARCH variance,1.0,0.0,0.0
+too narrow (sd x 0.8),1.099154247623905,0.15050706835547878,1.0
+too wide (sd x 1.25),1.0863879428929402,0.09219817786047901,1.0
+constant variance,1.081504933862824,0.09971066230982295,0.97
