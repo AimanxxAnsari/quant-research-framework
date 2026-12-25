@@ -11,10 +11,12 @@ ES, breach, loss or stress number on real data has been computed for Pillar 9. E
 was built and tested on simulated data only (steps 9.1 to 9.3, `qrf study pillar9`).
 
 **Prior use of the data.** These series are not fresh, and some results on them are known:
+- **Pillar 5** used `risk/var.py` (historical and EWMA VaR, Kupiec) on simulated data only;
+  it computed nothing on these series.
 - **Pillar 2** described the FX series: fat tails, volatility clustering, variance ratios.
 - **Pillar 4** ran popular trading rules on the currencies.
 - **Pillar 6** ran pair, curve PCA and copula tests on the Treasury curve and FX, including
-  bivariate t copulas; its holdout A has been opened.
+  bivariate t copulas; its holdout A has been opened (tag `pillar6-holdout-a-opened`).
 - **Pillar 7** ran carry and momentum. The trend book in this plan is Pillar 7's H4b strategy,
   whose returns are known: 8.1% a year, mostly before 2009, with the leverage cap binding at
   757 of 766 decisions, so it is mostly a bond trend strategy.
@@ -79,8 +81,9 @@ Bretton Woods, AUD and NZD floats, SEK and NOK leaving the ECU peg, the euro lau
    Book log return: $\ln\big(1 + \sum_i w_i (e^{r_i} - 1)\big)$ (ADR-0041).
 3. **Trend book:** the daily net returns of Pillar 7's registered H4b strategy (volatility-scaled
    time-series momentum on the same 16 series, monthly decisions, gross leverage capped at 4),
-   taken as daily log changes of the net asset value from Pillar 7's weights engine, with no
-   change to its rules. **It ends with the month after Pillar 7's last registered decision
+   with no change to its rules. The return measured is the daily **excess return over USD
+   cash**, the same quantity Pillar 7 tested: the log change of the weights engine's net asset
+   value minus the log of that day's cash growth factor from Pillar 7's market accruals. **It ends with the month after Pillar 7's last registered decision
    (2026-11-30).** Pillar 7's forward holdout (every return from the first decision on or after
    2027-01-01) is sealed until 2029; Pillar 9 must not compute or look at any trend-book return
    inside it.
