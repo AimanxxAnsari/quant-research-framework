@@ -15,7 +15,7 @@ the forecasts through the `VolatilityModel` interface.
 | 11.1 | `VolatilityModel` interface, the nine models, rolling forecaster, simulator, known-answer tests | merged (#18) |
 | 11.2 | Evaluation: QLIKE and MSE, Mincer-Zarnowitz with HAC errors, Diebold-Mariano, Model Confidence Set; simulation study reproducing Patton (2011) | merged (#24) |
 | 11.3 | Pre-registration of the real-data comparison | merged and tagged (#22); 30Y deviation (#27) |
-| 11.4 | Real-data study, volatility targeting, README section | this PR |
+| 11.4 | Real-data study, volatility targeting, README section | merged (#31); write-up in [PROJECT.md](../projects/pillar-11/PROJECT.md) |
 
 ## Units
 Inputs are daily log returns as decimals. A forecast for horizon $h$ made at the close of day
