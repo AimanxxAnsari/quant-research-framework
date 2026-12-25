@@ -192,14 +192,58 @@ def _h_notes(r: dict[str, pd.DataFrame]) -> str:
         f"series ({int(in_all.loc[fx].sum())} of {len(fx)} currencies, "
         f"{int(in_all.drop(fx).sum())} of {16 - len(fx)} Treasuries). The model with the "
         f"lowest mean QLIKE is most often {best.index[0]} ({int(best.iloc[0])} series).",
-        f"- **H2:** of 128 comparisons with {BENCH}, {int(h2['better'].sum())} models beat it "
-        f"and {int(h2['worse'].sum())} lose to it after Holm. With MSE (secondary): "
+        f"- **H2:** {int(h2['better'].sum())} of the {len(h2)} model and series comparisons "
+        f"with {BENCH} ({h2['model'].nunique()} models times {h2['series'].nunique()} series) "
+        f"beat it after Holm and {int(h2['worse'].sum())} lose to it. With MSE (secondary): "
         f"{int(h2m['better'].sum())} beat it and {int(h2m['worse'].sum())} lose.",
         f"- **H3:** GJR-t beats GARCH-t after Holm in {int(h3['better'].sum())} of 16 series "
         f"and loses in {int(h3['worse'].sum())}; its mean QLIKE is lower in "
         f"{int((h3['mean_diff'] < 0).sum())}.",
     ]
     return "\n".join(lines)
+
+
+def _count_names(n: int, word: str, names: list[str]) -> str:
+    return f"{n} {word}{'s' if n != 1 else ''} ({', '.join(names)})"
+
+
+def _positive_note(n_pos: int, n_pos_sig: int) -> str:
+    """'3, none of them significant', '1, not significant', 'none' and so on."""
+    if n_pos == 0:
+        return "none"
+    if n_pos == 1:
+        return "1, significant" if n_pos_sig else "1, not significant"
+    k = "none" if n_pos_sig == 0 else "all" if n_pos_sig == n_pos else str(n_pos_sig)
+    return f"{n_pos}, {k} of them significant"
+
+
+def sharpe_change_text(h4: pd.DataFrame) -> str:
+    """H4 sentence: how many Sharpe changes are significant after Holm and in which direction.
+
+    Input: one row per series with `series`, `diff` (targeted minus buy and hold Sharpe) and
+    `p_holm`. The direction of the significant changes is stated, so a reader can't take the
+    count of positive differences for the count of significant gains.
+    """
+    n = len(h4)
+    sig = h4["p_holm"] < ALPHA
+    up = h4.loc[sig & (h4["diff"] > 0), "series"].tolist()
+    down = h4.loc[sig & (h4["diff"] < 0), "series"].tolist()
+    n_sig, n_pos = int(sig.sum()), int((h4["diff"] > 0).sum())
+    if n_sig == 0:
+        head = f"changes the Sharpe ratio significantly after Holm in none of the {n} series."
+    else:
+        if not up:
+            how = f"all {n_sig} are falls" if n_sig > 1 else "it is a fall"
+            how += f" ({', '.join(down)})"
+        elif not down:
+            how = f"all {n_sig} are rises" if n_sig > 1 else "it is a rise"
+            how += f" ({', '.join(up)})"
+        else:
+            rises, falls = _count_names(len(up), "rise", up), _count_names(len(down), "fall", down)
+            how = f"they are {rises} and {falls}"
+        head = (f"changes the Sharpe ratio significantly after Holm in {n_sig} of {n} series, "
+                f"and {how}.")  # fmt: skip
+    return f"{head} The difference is positive in {_positive_note(n_pos, len(up))}."
 
 
 def _vt_notes(r: dict[str, pd.DataFrame]) -> str:
@@ -212,10 +256,8 @@ def _vt_notes(r: dict[str, pd.DataFrame]) -> str:
     b = m[m["strategy"] == "buy and hold"].groupby("cost_mult")["sharpe"].median()
     cap = m[(m["strategy"] == TARGET_MODEL) & (m["cost_mult"] == 1.0)]
     lines = [
-        f"- **H4:** targeting with {TARGET_MODEL} changes the Sharpe ratio significantly after "
-        f"Holm in {int((h4['p_holm'] < ALPHA).sum())} of 16 series; the difference is positive "
-        f"in {int((h4['diff'] > 0).sum())}. Median Sharpe {g.loc[1.0]:.2f} targeted against "
-        f"{b.loc[1.0]:.2f} buy and hold.",
+        f"- **H4:** targeting with {TARGET_MODEL} {sharpe_change_text(h4)} Median Sharpe "
+        f"{g.loc[1.0]:.2f} targeted against {b.loc[1.0]:.2f} buy and hold.",
         f"- **H5:** volatility of volatility falls in {int((vv['diff'] < 0).sum())} of 16 series "
         f"(95% interval below zero in {int((vv['ci_high'] < 0).sum())}); the worst 1% day at "
         f"matched volatility is milder in {int((w1['diff'] > 0).sum())} (interval above zero in "

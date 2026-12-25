@@ -845,6 +845,51 @@ The affected tests from both runs:
 | FX screen, first run | 1.000 | 0 | 0.711 | 1.000 |
 | FX screen, corrected | 1.000 | 0 | 0.739 | 1.000 |
 
+### Real data: holdout A (opened once)
+
+Holdout A runs from 2020-01-02 to 2026-12-09 (data through
+2026-12-09). It was opened once, on 2026-12-25, from commit
+`0357d42`, with the selections fixed by the development results. A first attempt the
+same day stopped in the development re-check before any holdout statistic was computed: a few
+Kalman trials differed from the committed development Sharpe ratios by more than the old
+tolerance, most likely from a system maths library change. The tolerance was raised to
+1e-06 in a dated Deviation (pre-registration, 2026-12-25) before this
+run. In this run the largest development gap was 1.8e-08, and
+4 trials were over 1e-9.
+
+- The trial picked in each family (the best development trial, as no trial survived StepM or BHY) has a 95% interval that lies above zero in no family.
+- Treasury butterflies, 2-10-30 distance: Sharpe ratio -0.10 (interval -0.85 to +0.65, includes zero).
+- FX short list, AUD/CAD distance: Sharpe ratio +0.48 (interval -0.28 to +1.24, includes zero).
+- FX screen, sscore static 1.25: Sharpe ratio -0.13 (interval -0.87 to +0.62, includes zero).
+- Treasury butterflies, average of all trials: Sharpe ratio -4.42 (interval -5.18 to -3.66, below zero).
+- FX short list, average of all trials: Sharpe ratio -0.26 (interval -1.01 to +0.49, includes zero).
+- FX screen, average of all trials: Sharpe ratio -0.43 (interval -1.17 to +0.32, includes zero).
+- After Holm across the three families, the stop-loss changes the family average's Sharpe ratio significantly in no family. Before the adjustment it would be significant for Treasury butterflies (-0.45, p = 0.028).
+
+**Picked trials and family averages, without and with the stop-loss** (Lo 2002 intervals):
+
+|  | Sharpe, no stop | 95% interval, no stop | Sharpe, stop-loss | 95% interval, stop-loss | days |
+|---|---|---|---|---|---|
+| Treasury butterflies: 2-10-30 distance | -0.10 | -0.85 to 0.65 | -0.21 | -0.95 to 0.54 | 1735 |
+| Treasury butterflies: family average | -4.42 | -5.18 to -3.66 | -4.87 | -5.63 to -4.10 | 1735 |
+| FX short list: AUD/CAD distance | 0.48 | -0.28 to 1.24 | 0.63 | -0.13 to 1.39 | 1688 |
+| FX short list: family average | -0.26 | -1.01 to 0.49 | -0.24 | -0.99 to 0.50 | 1731 |
+| FX screen: sscore static 1.25 | -0.13 | -0.87 to 0.62 | -0.13 | -0.87 to 0.62 | 1731 |
+| FX screen: family average | -0.43 | -1.17 to 0.32 | -0.43 | -1.17 to 0.32 | 1731 |
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="reports/pillar6/figures/real_holdout-dark.png"><img src="reports/pillar6/figures/real_holdout.png" alt="Holdout A Sharpe ratios with 95% intervals" width="100%"></picture>
+
+**Stop-loss against no stop on holdout A** (H6, Ledoit-Wolf test on each family's average):
+
+|  | difference (stop minus no stop) | p | p (Holm) |
+|---|---|---|---|
+| Treasury butterflies | -0.45 | 0.028 | 0.084 |
+| FX short list | +0.02 | 0.922 | 1.000 |
+| FX screen | +0.00 | 1.000 | 1.000 |
+
+Holdout B is frozen with the same selections: it uses data after 2026-12-09 and opens
+on or after 2027-12-01.
+
 <!-- PILLAR6-REAL:END -->
 
 <!-- PILLAR7-SECTION:START -->
@@ -1049,7 +1094,7 @@ Nine models forecast each series out of sample (expanding window, refit every 21
 | Roll21 | 0 | 11 | 1 |
 
 - **H1:** GARCH-N is in the 90% Model Confidence Set for 11 of 16 series (8 of 9 currencies, 3 of 7 Treasuries). The model with the lowest mean QLIKE is most often EGARCH-t (5 series).
-- **H2:** of 128 comparisons with GARCH-N, 18 models beat it and 24 lose to it after Holm. With MSE (secondary): 0 beat it and 0 lose.
+- **H2:** 18 of the 128 model and series comparisons with GARCH-N (8 models times 16 series) beat it after Holm and 24 lose to it. With MSE (secondary): 0 beat it and 0 lose.
 - **H3:** GJR-t beats GARCH-t after Holm in 0 of 16 series and loses in 0; its mean QLIKE is lower in 8.
 
 **H4 and H5: vol targeting** with GARCH-t, daily rebalancing, 1x costs (FX 1 bp;
@@ -1076,7 +1121,7 @@ Treasuries 0.25 bp of yield times duration):
 | UST20Y | 0.22 | 0.25 | +0.03 [-0.06, +0.12] | 1.00 | 0.32 to 0.12 | -1.61% to -1.61% | 0.89 | 0.0% |
 | UST30Y | 0.28 | 0.36 | +0.08 [-0.03, +0.19] | 1.00 | 0.37 to 0.12 | -1.57% to -1.59% | 0.99 | 0.0% |
 
-- **H4:** targeting with GARCH-t changes the Sharpe ratio significantly after Holm in 3 of 16 series; the difference is positive in 2. Median Sharpe -0.07 targeted against 0.13 buy and hold.
+- **H4:** targeting with GARCH-t changes the Sharpe ratio significantly after Holm in 3 of 16 series, and all 3 are falls (UST3Y, UST5Y, UST10Y). The difference is positive in 2, none of them significant. Median Sharpe -0.07 targeted against 0.13 buy and hold.
 - **H5:** volatility of volatility falls in 16 of 16 series (95% interval below zero in 16); the worst 1% day at matched volatility is milder in 14 (interval above zero in 4).
 - **Costs:** median targeted Sharpe at 0x, 1x, 2x and 3x costs: -0.04, -0.07, -0.08, -0.09. Average daily turnover 2.5% of notional (median).
 

@@ -14,7 +14,7 @@ charts and scores then come from the ledger alone.
 | Step | Content | Status |
 |---|---|---|
 | 12.1 | Record format, hash chain, append-only ledger with sealed entries, first-published resolution; ADR-0070, ADR-0071 | PR #42 |
-| 12.2 | Proper scores and calibration: Brier with CORP reliability and MCB/DSC/UNC, log score, PIT and Berkowitz, pinball, FZ0; seeded simulation study; ADR-0072 | this PR (stacked on #42) |
+| 12.2 | Proper scores and calibration: Brier with CORP reliability and MCB/DSC/UNC, log score, PIT and Berkowitz, pinball, FZ0; seeded simulation study; ADR-0072 | this PR |
 | 12.3 | Coordinator's weekly logging command (below); Pillar 11 forecasts first | coordinator |
 | 12.4 | Pre-registration of what is scored and when (or ADR-0070 serves; owner to decide) | owner |
 | 12.5 | First calibration write-up, generated from the ledger, after 3 to 6 months of resolved forecasts | later |
