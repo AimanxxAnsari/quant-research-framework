@@ -22,6 +22,7 @@ so pricing with them is an illustration, not a calibration to bond prices.
 from __future__ import annotations
 
 import logging
+from collections.abc import Callable
 from dataclasses import dataclass
 
 import numpy as np
@@ -97,6 +98,15 @@ def vasicek_fit(rates: npt.ArrayLike, dt: float) -> ShortRateParams:
     kappa = -np.log(b) / dt
     return ShortRateParams(float(kappa), float(a / (1.0 - b)),
                            float(np.sqrt(2.0 * kappa * s2 / (1.0 - b * b))))  # fmt: skip
+
+
+def vasicek_loglik(p: ShortRateParams, rates: npt.ArrayLike, dt: float) -> float:
+    """Exact conditional log likelihood of a Vasicek path (Gaussian AR(1) transitions)."""
+    r = _series(rates, dt)
+    b = np.exp(-p.kappa * dt)
+    var = p.sigma**2 * (1.0 - b * b) / (2.0 * p.kappa)
+    e = r[1:] - p.theta - (r[:-1] - p.theta) * b
+    return float(-0.5 * np.sum(np.log(2.0 * np.pi * var) + e * e / var))
 
 
 def vasicek_bond_price(p: ShortRateParams, r: float, maturity: npt.ArrayLike) -> FloatArray:
@@ -192,3 +202,33 @@ def mc_bond_price(paths: npt.ArrayLike, dt: float) -> tuple[float, float]:
     integral = dt * (x[:, 1:-1].sum(axis=1) + 0.5 * (x[:, 0] + x[:, -1]))
     disc = np.exp(-integral)
     return float(disc.mean()), float(disc.std(ddof=1) / np.sqrt(len(disc)))
+
+
+Loglik = Callable[[ShortRateParams, npt.ArrayLike, float], float]
+
+
+def standard_errors(loglik: Loglik, p: ShortRateParams, rates: npt.ArrayLike, dt: float,
+                    rel_step: float = 1e-4) -> ShortRateParams:  # fmt: skip
+    """Asymptotic standard errors of (kappa, theta, sigma) from the inverse of the observed
+    information: the Hessian of minus the log likelihood at the estimate ``p``, by central
+    differences with steps ``rel_step`` times each parameter. Raises ``EstimationError`` if
+    that Hessian is not positive definite (``p`` is not a maximum)."""
+    x = np.array([p.kappa, p.theta, p.sigma], dtype=float)
+    h = rel_step * np.maximum(np.abs(x), 1e-8)
+
+    def f(v: FloatArray) -> float:
+        return -loglik(ShortRateParams(*(float(a) for a in v)), rates, dt)
+
+    k = len(x)
+    hess = np.empty((k, k))
+    for i in range(k):
+        for j in range(i, k):
+            ei, ej = np.eye(k)[i] * h[i], np.eye(k)[j] * h[j]
+            val = f(x + ei + ej) - f(x + ei - ej) - f(x - ei + ej) + f(x - ei - ej)
+            hess[i, j] = hess[j, i] = val / (4.0 * h[i] * h[j])
+    try:
+        np.linalg.cholesky(hess)
+    except np.linalg.LinAlgError as exc:
+        raise EstimationError("the information matrix is not positive definite") from exc
+    se = np.sqrt(np.diag(np.linalg.inv(hess)))
+    return ShortRateParams(float(se[0]), float(se[1]), float(se[2]))

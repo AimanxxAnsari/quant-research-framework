@@ -4,7 +4,8 @@
 
 Step 10.2 is pure simulation (``pillar10_sim``): estimated allocations valued with the true
 parameters of two stylised markets, against the true optimum and 1/N. The real-data
-comparison (step 10.6) is added after its pre-registration is merged and tagged.
+comparison (step 10.6, ``qrf study pillar10-real``) saves its own results; ``compose`` puts
+that block first when the results exist, then the simulation.
 """
 
 from __future__ import annotations
@@ -29,6 +30,7 @@ from quant_research.portfolio.simulate import (  # noqa: E402
     stylised_market,
 )
 from quant_research.reporting import cell, inject_file, md_table  # noqa: E402
+from quant_research.studies import pillar10_real_report as real_report  # noqa: E402
 from quant_research.studies import pillar10_sim as sim  # noqa: E402
 
 SECTION = "PILLAR10-SECTION"
@@ -262,6 +264,8 @@ def compose(settings: Settings, reps: int = sim.REPS) -> str:
     shorts = pd.read_csv(out / "sim_unconstrained.csv")
     refs = pd.read_csv(out / "sim_truth.csv", index_col=0)
     text = block(longs, shorts, refs, reps)
+    if (real_report.real_dir(settings.root) / "h1.csv").exists():
+        text = real_report.block(settings.root) + text
     inject_file(settings.root / "README.md", SECTION, text)
     return text
 

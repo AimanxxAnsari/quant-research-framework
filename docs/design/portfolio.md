@@ -17,7 +17,7 @@ simulated markets where the true optimum is known.
 | 10.3 | Nelson-Siegel-Svensson, GSW known answer, curve PCA, Vasicek and CIR ([ADR-0053](../decisions/ADR-0053-curve-and-short-rate-models.md)) | PR #49 |
 | 10.4 | Curve and FX factors on simulated data ([ADR-0054](../decisions/ADR-0054-factor-definitions.md)) | PR #51 |
 | 10.5 | Pre-registration of the real-data comparison ([PREREGISTRATION.md](../projects/pillar-10/PREREGISTRATION.md)), approved by the owner 2026-12-25 | PR #52 |
-| 10.6 | Real-data walk-forward study | planned |
+| 10.6 | Real-data walk-forward study (`qrf study pillar10-real`), holdout frozen ([PROJECT.md](../projects/pillar-10/PROJECT.md)) | this PR |
 
 ## Units
 Simple returns per period (monthly in the studies). Means and covariances are per period and
