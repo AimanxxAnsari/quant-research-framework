@@ -34,8 +34,9 @@ and assumptions.
   ([Pillar 6](#pillar-6-pairs-and-statistical-arbitrage)).
 - Currency carry earns a positive premium and uncovered interest parity is rejected; bond carry
   and currency momentum show nothing; a volatility-scaled trend portfolio is strongly positive
-  but leans on Treasuries, runs at its leverage cap and earned most of its return before 2010.
-  The adjustment across the five pre-registered tests comes with the write-up
+  but leans on Treasuries, runs at its leverage cap and earned most of its return before 2009.
+  After the Holm adjustment across the five pre-registered tests, carry, the forward-premium
+  result and trend survive; the forward holdout opens in 2029
   ([Pillar 7](#pillar-7-carry-the-forward-premium-puzzle-and-momentum)).
 - GARCH(1,1) is hard to beat for currency volatility, but EGARCH forecasts Treasury volatility
   better; volatility targeting steadies volatility in every series yet lowers the Sharpe ratio
@@ -51,10 +52,10 @@ and assumptions.
 | 4 | Backtesting engine, costs, walk-forward, purged CV, Deflated Sharpe, PBO | Built: two engines, validation toolkit, pre-registered study on public data (bonds, FX), engine lab app ([design](docs/design/backtester.md)) |
 | 5 | Synthetic data and known-answer tests: how often methods fool you | Built |
 | 6 | Pairs, cointegration, Kalman hedge ratios, PCA statistical arbitrage, copulas | Built and run: toolkit checked on simulated markets, pre-registered study on Treasury butterflies and FX pairs, development results published; holdout A not yet opened ([design](docs/design/pairs.md), [pre-registration](docs/projects/pillar-6/PREREGISTRATION.md)) |
-| 7 | Trend, carry, cross-sectional momentum, FX forward-premium regression | Built and run: FX carry and the Fama regression, Treasury carry and roll-down, currency momentum and trend, all pre-registered; write-up and forward holdout (from 2027-01-01) to come ([design](docs/design/trend-carry.md), [pre-registration](docs/projects/pillar-7/PREREGISTRATION.md)) |
+| 7 | Trend, carry, cross-sectional momentum, FX forward-premium regression | Built and run: FX carry and the Fama regression, Treasury carry and roll-down, currency momentum and trend, all pre-registered; 3 of 5 tests survive Holm (FX carry, Fama slope, trend); frozen at tag `pillar7-full-history`, forward holdout from 2027-01-01 opens not before 2029-01-01 ([design](docs/design/trend-carry.md), [pre-registration](docs/projects/pillar-7/PREREGISTRATION.md), [write-up](docs/projects/pillar-7/PROJECT.md)) |
 | 9 | Risk engine: VaR / ES, backtests, stress tests, EVT, copulas | Planned |
 | 10 | Portfolio construction, factor models, yield-curve PCA, Nelson-Siegel-Svensson, short-rate models | Planned |
-| 11 | Volatility clustering, GARCH family, HAR on daily data, forecast evaluation, volatility targeting (in place of the variance risk premium, ADR-0060) | Built: nine models, robust-loss evaluation checked by simulation, pre-registered real-data study on 9 currencies and 7 Treasury indices ([design](docs/design/volatility.md), [pre-registration](docs/projects/pillar-11/PREREGISTRATION.md)) |
+| 11 | Volatility clustering, GARCH family, HAR on daily data, forecast evaluation, volatility targeting (in place of the variance risk premium, ADR-0060) | Built: nine models, robust-loss evaluation checked by simulation, pre-registered real-data study on 9 currencies and 7 Treasury indices ([design](docs/design/volatility.md), [pre-registration](docs/projects/pillar-11/PREREGISTRATION.md), [write-up](docs/projects/pillar-11/PROJECT.md)) |
 | 12 | Forecast ledger and calibration | Planned |
 | 13 | Regime models: HMM, Markov switching, change points | Planned |
 
@@ -1241,6 +1242,8 @@ trade marks of the Bank of England.
 - [Pillar 2 write-up](docs/projects/pillar-2/PROJECT.md)
 - [Pillar 5 write-up](docs/projects/pillar-5/PROJECT.md)
 - [Pillar 4 write-up](docs/projects/pillar-4/PROJECT.md) and [pre-registration](docs/projects/pillar-4/PREREGISTRATION.md)
+- [Pillar 7 write-up](docs/projects/pillar-7/PROJECT.md) and [pre-registration](docs/projects/pillar-7/PREREGISTRATION.md)
+- [Pillar 11 write-up](docs/projects/pillar-11/PROJECT.md) and [pre-registration](docs/projects/pillar-11/PREREGISTRATION.md)
 - [Backtester design](docs/design/backtester.md)
 - [Design docs](docs/design/)
 - [Decision records](docs/decisions/)
