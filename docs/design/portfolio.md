@@ -13,8 +13,8 @@ simulated markets where the true optimum is known.
 | Step | Content | Status |
 |---|---|---|
 | 10.1 | Covariance estimators, allocators, risk contributions, known-answer tests | PR #39 |
-| 10.2 | Allocation instability by simulation (DeMiguel et al. pattern), README section ([ADR-0052](../decisions/ADR-0052-allocation-simulation-design.md)) | this PR (stacked on #39) |
-| 10.3 | Nelson-Siegel-Svensson, GSW known answer, curve PCA, Vasicek and CIR | planned |
+| 10.2 | Allocation instability by simulation (DeMiguel et al. pattern), README section ([ADR-0052](../decisions/ADR-0052-allocation-simulation-design.md)) | PR #46 |
+| 10.3 | Nelson-Siegel-Svensson, GSW known answer, curve PCA, Vasicek and CIR ([ADR-0053](../decisions/ADR-0053-curve-and-short-rate-models.md)) | this PR (stacked on #46) |
 | 10.4 | Curve and FX factors on simulated data | planned |
 | 10.5 | Pre-registration of the real-data comparison | planned |
 | 10.6 | Real-data walk-forward study | planned |
@@ -33,6 +33,9 @@ annualised only in reports (ADR-0051).
 | `weights.py` | `equal_weight`, `inverse_vol`, `inverse_variance`, `min_variance`, `mean_variance`, `equal_risk_contribution`, `max_sharpe` (reference only) |
 | `hrp.py` | `correlation_distance`, `quasi_diagonal_order`, `hrp_weights` |
 | `simulate.py` | `MarketSpec`, `stylised_market` (bonds and currencies), `OneFactorSpec`, `one_factor_market`, `simulate_returns`, `true_sharpe`, `certainty_equivalent`, `turnover` |
+| `curves.py` | `CurveParams`, `loadings`, `zero_yields`, `discount`, `par_yields`, `fit_fixed`, `fit_nelson_siegel`, `fit_svensson`, `fit_svensson_par` |
+| `curve_pca.py` | `fit_curve_pca` (from `pairs.pca`), `pca_scores` |
+| `shortrate.py` | `ShortRateParams`, `feller`, Vasicek and CIR `*_simulate`, `*_fit`, `*_bond_price`, `cir_loglik`, `mc_bond_price` |
 | `allocators.py` | `Allocator` protocol, one dataclass per method (estimator plus rule), `standard_methods` |
 
 ## Estimators
@@ -84,3 +87,31 @@ leaves, bisect the ordered list and split each parent's weight by inverse cluste
 `studies/pillar10_sim.py` and `studies/pillar10.py`; design in ADR-0052. Estimated weights are
 valued with the true parameters, against the true long-only maximum Sharpe portfolio and 1/N.
 Results are in the README section and `reports/pillar10/`.
+
+## Curves and short rates (step 10.3)
+Conventions follow GSW (ADR-0053). The Svensson zero curve, with $g(x) = (1-e^{-x})/x$:
+
+$$y(n) = \beta_0 + \beta_1 g(n/\tau_1) + \beta_2\big[g(n/\tau_1) - e^{-n/\tau_1}\big] + \beta_3\big[g(n/\tau_2) - e^{-n/\tau_2}\big].$$
+
+Par yield with semiannual coupons and discount factors $d(t) = e^{-y(t)t/100}$:
+$c(n) = 200\,(1 - d(n)) / \sum_{k=1}^{2n} d(k/2)$.
+
+Vasicek $dr = \kappa(\theta - r)dt + \sigma dW$ has the exact transition
+$r_{t+\Delta} = \theta + (r_t - \theta)e^{-\kappa\Delta} + \varepsilon$,
+$\operatorname{Var}\varepsilon = \sigma^2(1 - e^{-2\kappa\Delta})/(2\kappa)$, so its MLE is OLS.
+CIR $dr = \kappa(\theta - r)dt + \sigma\sqrt{r}\,dW$ has
+$2cr_{t+\Delta} \sim \chi'^2\big(4\kappa\theta/\sigma^2,\ 2cr_te^{-\kappa\Delta}\big)$,
+$c = 2\kappa/(\sigma^2(1 - e^{-\kappa\Delta}))$.
+
+| Check | Expected |
+|---|---|
+| GSW parameters on 2008-12-31, 2015-06-30, 2023-06-30 | rebuild the published zero yields (7 maturities) and par yields (5) to 5e-4 |
+| Flat curve | zero yields flat; par yield $2(e^{0.025} - 1)$ for a flat 5% |
+| Limits | $y(0) = \beta_0 + \beta_1$, $y(\infty) = \beta_0$ |
+| Fixed-decay OLS, Nelson-Siegel, Svensson on exact curves | betas exact; tau recovered to 1e-5; Svensson betas to 1e-3 when identified |
+| Svensson with 1bp noise | fitted curve within 2bp of the truth at every tenor |
+| Svensson to par yields | zero curve recovered to 1e-3; fitting par quotes as zeros misses by more |
+| Curve PCA on simulated Nelson-Siegel curves | top three explain over 95%; first loading all positive; second tilts; first score tracks the level factor (corr > 0.9) |
+| Vasicek | stationary mean and sd; MLE recovers sigma to 1%, kappa within 3 asymptotic sd; refuses an explosive series |
+| CIR | positive paths; stationary mean and variance; MLE recovers sigma to 2%; log likelihood finite at large noncentrality |
+| Bond prices | closed forms equal Monte Carlo within 4 standard errors plus trapezoid bias; $P(0) = 1$; Vasicek long yield $\theta - \sigma^2/(2\kappa^2)$ |
