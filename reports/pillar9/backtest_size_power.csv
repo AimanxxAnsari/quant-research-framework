@@ -1,0 +1,91 @@
+forecast,test,days,reject
+Oracle (true GARCH-t),Kupiec,250,0.107
+Oracle (true GARCH-t),Christoffersen independence,250,0.013
+Oracle (true GARCH-t),Christoffersen conditional coverage,250,0.009
+Oracle (true GARCH-t),Dynamic quantile,250,0.106
+Oracle (true GARCH-t),Traffic light not green,250,0.1125
+Oracle (true GARCH-t),Acerbi-Szekely Z2,250,0.051
+"Normal, true volatility",Kupiec,250,0.102
+"Normal, true volatility",Christoffersen independence,250,0.0185
+"Normal, true volatility",Christoffersen conditional coverage,250,0.0475
+"Normal, true volatility",Dynamic quantile,250,0.213
+"Normal, true volatility",Traffic light not green,250,0.3025
+"Normal, true volatility",Acerbi-Szekely Z2,250,0.153
+Oracle x 0.8,Kupiec,250,0.358
+Oracle x 0.8,Christoffersen independence,250,0.0205
+Oracle x 0.8,Christoffersen conditional coverage,250,0.2435
+Oracle x 0.8,Dynamic quantile,250,0.4745
+Oracle x 0.8,Traffic light not green,250,0.681
+Oracle x 0.8,Acerbi-Szekely Z2,250,0.6835
+Constant volatility (t),Kupiec,250,0.3665
+Constant volatility (t),Christoffersen independence,250,0.043
+Constant volatility (t),Christoffersen conditional coverage,250,0.1085
+Constant volatility (t),Dynamic quantile,250,0.2565
+Constant volatility (t),Traffic light not green,250,0.209
+Constant volatility (t),Acerbi-Szekely Z2,250,0.1725
+Historical simulation 250d,Kupiec,250,0.2275
+Historical simulation 250d,Christoffersen independence,250,0.0565
+Historical simulation 250d,Christoffersen conditional coverage,250,0.13
+Historical simulation 250d,Dynamic quantile,250,0.4245
+Historical simulation 250d,Traffic light not green,250,0.356
+Historical simulation 250d,Acerbi-Szekely Z2,250,0.2265
+Oracle (true GARCH-t),Kupiec,1000,0.059
+Oracle (true GARCH-t),Christoffersen independence,1000,0.0155
+Oracle (true GARCH-t),Christoffersen conditional coverage,1000,0.025
+Oracle (true GARCH-t),Dynamic quantile,1000,0.1055
+Oracle (true GARCH-t),Traffic light not green,1000,0.0925
+Oracle (true GARCH-t),Acerbi-Szekely Z2,1000,0.056
+"Normal, true volatility",Kupiec,1000,0.3105
+"Normal, true volatility",Christoffersen independence,1000,0.0135
+"Normal, true volatility",Christoffersen conditional coverage,1000,0.1825
+"Normal, true volatility",Dynamic quantile,1000,0.29
+"Normal, true volatility",Traffic light not green,1000,0.501
+"Normal, true volatility",Acerbi-Szekely Z2,1000,0.25
+Oracle x 0.8,Kupiec,1000,0.919
+Oracle x 0.8,Christoffersen independence,1000,0.019
+Oracle x 0.8,Christoffersen conditional coverage,1000,0.8345
+Oracle x 0.8,Dynamic quantile,1000,0.849
+Oracle x 0.8,Traffic light not green,1000,0.9765
+Oracle x 0.8,Acerbi-Szekely Z2,1000,0.9955
+Constant volatility (t),Kupiec,1000,0.3655
+Constant volatility (t),Christoffersen independence,1000,0.1765
+Constant volatility (t),Christoffersen conditional coverage,1000,0.349
+Constant volatility (t),Dynamic quantile,1000,0.503
+Constant volatility (t),Traffic light not green,1000,0.2635
+Constant volatility (t),Acerbi-Szekely Z2,1000,0.2315
+Historical simulation 250d,Kupiec,1000,0.3635
+Historical simulation 250d,Christoffersen independence,1000,0.142
+Historical simulation 250d,Christoffersen conditional coverage,1000,0.3245
+Historical simulation 250d,Dynamic quantile,1000,0.819
+Historical simulation 250d,Traffic light not green,1000,0.6015
+Historical simulation 250d,Acerbi-Szekely Z2,1000,0.243
+Oracle (true GARCH-t),Kupiec,2500,0.042
+Oracle (true GARCH-t),Christoffersen independence,2500,0.0135
+Oracle (true GARCH-t),Christoffersen conditional coverage,2500,0.0235
+Oracle (true GARCH-t),Dynamic quantile,2500,0.0975
+Oracle (true GARCH-t),Traffic light not green,2500,0.0565
+Oracle (true GARCH-t),Acerbi-Szekely Z2,2500,0.05
+"Normal, true volatility",Kupiec,2500,0.561
+"Normal, true volatility",Christoffersen independence,2500,0.012
+"Normal, true volatility",Christoffersen conditional coverage,2500,0.479
+"Normal, true volatility",Dynamic quantile,2500,0.464
+"Normal, true volatility",Traffic light not green,2500,0.7505
+"Normal, true volatility",Acerbi-Szekely Z2,2500,0.433
+Oracle x 0.8,Kupiec,2500,0.9985
+Oracle x 0.8,Christoffersen independence,2500,0.0195
+Oracle x 0.8,Christoffersen conditional coverage,2500,0.9965
+Oracle x 0.8,Dynamic quantile,2500,0.9945
+Oracle x 0.8,Traffic light not green,2500,1.0
+Oracle x 0.8,Acerbi-Szekely Z2,2500,1.0
+Constant volatility (t),Kupiec,2500,0.3805
+Constant volatility (t),Christoffersen independence,2500,0.353
+Constant volatility (t),Christoffersen conditional coverage,2500,0.477
+Constant volatility (t),Dynamic quantile,2500,0.756
+Constant volatility (t),Traffic light not green,2500,0.321
+Constant volatility (t),Acerbi-Szekely Z2,2500,0.2765
+Historical simulation 250d,Kupiec,2500,0.765
+Historical simulation 250d,Christoffersen independence,2500,0.2445
+Historical simulation 250d,Christoffersen conditional coverage,2500,0.745
+Historical simulation 250d,Dynamic quantile,2500,0.977
+Historical simulation 250d,Traffic light not green,2500,0.93
+Historical simulation 250d,Acerbi-Szekely Z2,2500,0.444

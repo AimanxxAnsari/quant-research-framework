@@ -1,7 +1,8 @@
 # Risk engine (Pillar 9)
 
 Package: `src/quant_research/risk/`. Decisions: [ADR-0040](../decisions/ADR-0040-pillar9-scope.md)
-(scope), [ADR-0041](../decisions/ADR-0041-risk-units-and-conventions.md) (units and conventions).
+(scope), [ADR-0041](../decisions/ADR-0041-risk-units-and-conventions.md) (units and conventions),
+[ADR-0042](../decisions/ADR-0042-backtest-conventions.md) (backtests).
 
 ## Purpose
 Forecast one-day Value at Risk (VaR) and Expected Shortfall (ES) for single FX and Treasury
@@ -11,8 +12,8 @@ measured, and add copula, stress and reverse-stress tools for joint crashes.
 ## Steps
 | Step | Content | Status |
 |---|---|---|
-| 9.1 | `RiskMeasure` interface, six measures, closed forms, GPD tails, known-answer tests | open PR |
-| 9.2 | VaR and ES backtests; size and power on simulated GARCH-t data | planned |
+| 9.1 | `RiskMeasure` interface, six measures, closed forms, GPD tails, known-answer tests | PR #40 |
+| 9.2 | VaR and ES backtests; size and power on simulated GARCH-t data; `qrf study pillar9` | open PR (stacked on #40) |
 | 9.3 | Books, d-dimensional copulas, stress windows, curve shocks, reverse stress; `qrf study pillar9` | planned |
 | 9.4 | Pre-registration of the real-data study (owner approval) | planned |
 | 9.5 | Real-data study and README section | planned |
@@ -34,6 +35,8 @@ Row $i$ of `forecast(returns, start)` is target day `start + i` and uses `return
 | `closed_form.py` | Normal and unit-variance t VaR and ES; sample VaR and ES |
 | `evt.py` | `fit_gpd_tail`, `GpdTail` (peaks over threshold) |
 | `measures.py` | `HistoricalSimulation`, `EwmaNormal`, `GarchParametric`, `FilteredHistorical`, `GarchEvt`, `MonteCarloGarch` |
+| `backtests.py` | `kupiec`, `christoffersen_independence`, `christoffersen_cc`, `dq_test`, `traffic_light`, `z2_stat`, `z2_null`, `z2_test`, `fz0_loss`, `fz0_compare`, `breach_summary` |
+| `studies/pillar9_backtests.py` | size and power of every backtest on simulated GARCH-t markets |
 
 ## Measures
 All GARCH-based measures write $r_t = \sigma_t z_t$ with $\sigma_t$ from a `vol.Garch` model
@@ -77,6 +80,32 @@ the block. A failed refit keeps the previous fit, logs a warning and is recorded
 | GARCH-t breach rate on simulated GARCH-t | Kupiec p-value above 1% over 2,000 days |
 | Monte Carlo vs parametric | within 1.5% at 400,000 draws |
 | Bad input | NaNs, too little history, levels outside (0.5, 1), $\nu \le 2$, $\xi \ge 1$ all raise |
+
+## Backtests (step 9.2, ADR-0042)
+With hits $I_t = \mathbf{1}[r_t < -\mathrm{VaR}_t]$ and $p = 1 - a$:
+
+$$\mathrm{LR}_{\mathrm{pof}} = -2\ln\frac{(1-p)^{n_0}p^{n_1}}{(1-\hat p)^{n_0}\hat p^{n_1}}, \qquad \mathrm{DQ} = \frac{\hat\beta' X'X \hat\beta}{p(1-p)} \sim \chi^2_{6},$$
+
+where DQ regresses $I_t - p$ on a constant, $I_{t-1}-p, \dots, I_{t-4}-p$ and $\mathrm{VaR}_t$.
+Christoffersen's independence test compares a first-order Markov chain with transition
+probabilities $\pi_{01}, \pi_{11}$ against a single breach probability. Expected shortfall:
+
+$$Z_2 = \sum_t \frac{r_t I_t}{T p\, \mathrm{ES}_t} + 1, \qquad L_{\mathrm{FZ0}}(y; v, e) = -\frac{\mathbf{1}[y \le v](v - y)}{p\, e} + \frac{v}{e} + \ln(-e) - 1,$$
+
+with $v = -\mathrm{VaR}$, $e = -\mathrm{ES}$ at the same level. Z2's p-value comes from
+simulating returns from each forecast's own predictive law. For a location-scale forecast
+$\sigma_t z$ the statistic does not depend on $\sigma_t$, so one simulation per sample
+length serves every path.
+
+### Known answers (tested)
+| Check | Expected |
+|---|---|
+| Kupiec | equals Pillar 5's `kupiec_pof` |
+| Traffic light | green 0-4, yellow 5-9, red 10+ at 250 days and 99% |
+| Christoffersen | hand-computed example; clustered hits rejected; no hits gives 0 |
+| DQ | about 5% rejections on correct forecasts; rejects a forecast that ignores a volatility shift |
+| Z2 | exactly 1 with no breaches; mean near 0 under the null; null invariant to the volatility path |
+| FZ0 | expected loss lowest at the true VaR and ES; DM points to the better model |
 
 ## Rejected alternatives
 - Refactoring `var.py` into the new interface: Pillar 5's published numbers depend on it, and
