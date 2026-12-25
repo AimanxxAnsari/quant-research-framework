@@ -1,12 +1,17 @@
 """Pillar 7 README section and charts, built only from the saved results in reports/pillar7/.
 
-Every number in the text is read from those files; nothing is typed by hand. The p-values
-shown are unadjusted until all five headline tests exist (the Holm step comes in step 6).
+Every number in the text is read from those files; nothing is typed by hand. Once all five
+headline tests exist the section opens with their Holm adjustment (``pillar7_holm``).
+
+    uv run qrf study pillar7
+
+rebuilds the section and charts from the saved results without touching the warehouse.
 """
 
 from __future__ import annotations
 
 import json
+import logging
 from pathlib import Path
 
 import matplotlib
@@ -18,9 +23,13 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
+from quant_research.data.settings import Settings  # noqa: E402
 from quant_research.plotting import Theme, end_label, picture_md, ref_line, save_light_dark  # noqa: E402
 from quant_research.plotting import title as chart_title  # noqa: E402
-from quant_research.reporting import cell, md_table  # noqa: E402
+from quant_research.reporting import cell, inject_file, md_table  # noqa: E402
+from quant_research.studies import pillar7_holm  # noqa: E402
+
+log = logging.getLogger(__name__)
 
 ALPHA = 0.05
 LABELS = {"top_bottom": "HML_FX (top 3 - bottom 3)", "rank": "Rank weights",
@@ -111,8 +120,8 @@ def _carry_text(carry: pd.DataFrame, meta: dict[str, object]) -> str:
         f"ratio of {cell(carry, h, 'sharpe'):.2f}, over {int(cell(carry, h, 'months'))} months "
         f"from {int(cell(carry, h, 'first'))} to {int(cell(carry, h, 'last'))} (data through "
         f"{meta['data_through']}). The Newey-West t-statistic is {t_stat:.2f}; the unadjusted "
-        f"p-value, {p:.4f}, is {verdict} 0.05. Whether it survives the Holm adjustment across "
-        f"the five headline tests is decided in the write-up. It earned {_pct(early)} a year "
+        f"p-value, {p:.4f}, is {verdict} 0.05; the Holm-adjusted value is in the summary "
+        f"above. It earned {_pct(early)} a year "
         f"to 2008 and {_pct(late)} after; the dollar factor earned {_pct(dol_late)} after 2008. "
         f"The worst drawdown was {_pct(cell(carry, h, 'max_drawdown'))}. Costs matter little "
         f"at monthly rebalancing: at three times the assumed cost the return is "
@@ -323,9 +332,11 @@ def section(out: Path) -> str:
         "(docs/projects/pillar-7/PREREGISTRATION.md) (tag `pillar7-preregistration`). Pillar 4 "
         "had already used these currencies and Treasury indices, so the full-history results "
         "below are not a fresh test; the clean test is the forward holdout from 2027-01-01, "
-        "opened once, not before 2029-01-01. p-values are unadjusted until all five headline "
-        "tests are in.",
+        "opened once, not before 2029-01-01. p-values in the tables below are unadjusted; "
+        "the Holm-adjusted ones are in the summary.",
     ]
+    if pillar7_holm.available(out):
+        parts.append(summary_block(out))
     if (out / "fx_carry.csv").exists():
         parts.append(fx_block(out))
     if (out / "bond_carry.csv").exists():
@@ -416,9 +427,11 @@ def _momentum_text(mom: pd.DataFrame, meta: dict[str, object]) -> str:
         f"been {float(str(meta['trend_uncapped_gross_median'])):.1f}, so in practice the "
         f"portfolio runs at a gross weight of 4. Second, low-volatility Treasury indices get "
         f"the largest weights: on average {_pct(float(str(meta['trend_bond_share_of_gross'])), 0)} "
-        f"of the gross weight sat in them. Third, the return came mostly before 2010: "
-        f"{_pct(float(str(meta['trend_return_to_2009'])))} a year to 2009 and "
-        f"{_pct(float(str(meta['trend_return_from_2010'])))} from 2010. The rule and the cap "
+        f"of the gross weight sat in them. Third, the return came mostly before 2009: "
+        f"{_pct(cell(mom, 'trend_all x1 to 2008', 'mean_ann'))} a year to 2008 and "
+        f"{_pct(cell(mom, 'trend_all x1 from 2009', 'mean_ann'))} from 2009 (t "
+        f"{cell(mom, 'trend_all x1 from 2009', 't'):.2f}), using the registered split at "
+        f"2008-12-31. The rule and the cap "
         f"were fixed in advance and are reported as run.\n\n"
         f"*Exploratory, not pre-registered.* A trend rule can earn an asset's own premium "
         f"just by being long most of the time. Holding the same position sizes always long "
@@ -476,3 +489,74 @@ def momentum_block(out: Path) -> str:
             md_table(table, fmt),
         ]
     )
+
+
+def _disclosures(out: Path) -> str:
+    """The four caveats every Pillar 7 reader needs, with their numbers read from the results."""
+    mom = pd.read_csv(out / "momentum.csv", index_col=0)
+    meta = json.loads((out / "momentum_meta.json").read_text(encoding="utf-8"))
+    capped, held = int(str(meta["trend_capped_decisions"])), int(str(meta["trend_decisions_held"]))
+    share = float(str(meta["trend_bond_share_of_gross"]))
+    long_only = cell(mom, "trend_always_long x1", "mean_ann")
+    trend = cell(mom, "trend_all x1", "mean_ann")
+    timing = (", so most of H4b's return came from timing rather than from owning the assets."
+              if long_only < trend / 2 else ".")  # fmt: skip
+    return "\n".join(
+        [
+            "- **Prior use of the data.** Pillar 4 had already run 546 single-asset timing rules, "
+            "including 12-month time-series momentum, on the nine currencies and four of the "
+            "Treasury indices, and its currency trials earned carry on every position. So these "
+            "full-history results are not a fresh test, and H4b is largely a replication of "
+            "Pillar 4 on overlapping data.",
+            "- **Forward rates are approximated.** No public forward-rate data exists, so the "
+            "forward premium is taken to be the interest differential (covered interest parity). "
+            "CIP has not held exactly since 2008 (Du, Tepper and Verdelhan 2018), so H1, H2 and "
+            "the currency legs of H4a and H4b, which earn carry at those rates, rest on an "
+            "approximation.",
+            f"- **The H4b leverage cap binds almost always.** The registered rule targets 40% "
+            f"volatility per asset over $N$; the engine's gross limit of 4 scaled it down at "
+            f"{capped} of {held} decisions (median uncapped gross "
+            f"{float(str(meta['trend_uncapped_gross_median'])):.1f}). In practice H4b is a gross-4 "
+            f"portfolio with {_pct(share, 0)} of its gross weight in Treasury indices. Holding the "
+            f"same sizes always long (exploratory, not registered) earned "
+            f"{_pct(long_only)} a year against {_pct(trend)} for the rule{timing}",
+            "- **Before and after 2009.** Each headline estimate split at 2008-12-31, reported "
+            "with no decision attached (pre-registration section 4):",
+        ]
+    )
+
+
+def summary_block(out: Path) -> str:
+    """Results summary: the Holm table, the split, the disclosures and the holdout date."""
+    table = pillar7_holm.holm_table(out)
+    return "\n\n".join(
+        [
+            "### Summary and the Holm adjustment",
+            "Each test rejects when its Holm-adjusted p-value is below 0.05, adjusting across all "
+            "five (pre-registration section 6). With $m = 5$ p-values sorted so that "
+            "$p_{(1)} \\le \\dots \\le p_{(5)}$, the adjusted value is\n\n"
+            "$$\\tilde p_{(i)} = \\min\\Big(1,\\ \\max_{j \\le i}\\,(m - j + 1)\\,p_{(j)}\\Big).$$",
+            pillar7_holm.summary_text(table),
+            pillar7_holm.holm_md(table),
+            "**Read with these disclosures.**",
+            _disclosures(out),
+            pillar7_holm.split_md(table),
+            "**The forward holdout.** Every return from the first decision on or after 2027-01-01 "
+            "is held back. It will be opened once, not before 2029-01-01, in a commit tagged "
+            "`pillar7-holdout-opened`, and reported unchanged as a sign check on each headline "
+            "test, whatever it shows.",
+        ]
+    )
+
+
+def run(settings: Settings) -> dict[str, object]:
+    """Rebuild the Pillar 7 README section from reports/pillar7 and save the Holm table."""
+    out: Path = settings.root / "reports" / "pillar7"
+    table = pillar7_holm.holm_table(out)
+    table.to_csv(out / "holm.csv", float_format="%.6g")
+    inject_file(settings.root / "README.md", "PILLAR7-SECTION", section(out))
+    log.info("pillar 7 write-up rebuilt from %s", out)
+    return {"holm": table}
+
+
+STUDY_NAME = "pillar7"  # `qrf study pillar7` (studies/registry.py)

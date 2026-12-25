@@ -11,8 +11,8 @@ Follows docs/projects/pillar-7/PREREGISTRATION.md (tag ``pillar7-preregistration
 * H2: the pooled Fama slope with currency fixed effects and Driscoll-Kraay errors, tested
   against 1. Reported alongside: each currency's own slope.
 
-Live FRED data: results carry their "data through" date. Every p-value here is unadjusted;
-the Holm adjustment across the five headline tests is made in the write-up step.
+Live FRED data: results carry their "data through" date. p-values saved here are unadjusted;
+the Holm adjustment across the five headline tests is in ``pillar7_holm`` (study ``pillar7``).
 """
 
 from __future__ import annotations
