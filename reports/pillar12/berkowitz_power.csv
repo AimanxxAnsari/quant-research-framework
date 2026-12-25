@@ -1,0 +1,17 @@
+days,forecast,rejected
+250,true GARCH variance,0.06
+250,too narrow (sd x 0.8),0.9875
+250,too wide (sd x 1.25),0.995
+250,constant variance,0.5025
+500,true GARCH variance,0.0475
+500,too narrow (sd x 0.8),1.0
+500,too wide (sd x 1.25),1.0
+500,constant variance,0.58
+1000,true GARCH variance,0.045
+1000,too narrow (sd x 0.8),1.0
+1000,too wide (sd x 1.25),1.0
+1000,constant variance,0.59
+2500,true GARCH variance,0.0525
+2500,too narrow (sd x 0.8),1.0
+2500,too wide (sd x 1.25),1.0
+2500,constant variance,0.59

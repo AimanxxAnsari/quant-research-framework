@@ -284,4 +284,6 @@ def test_event_outcome_follows_the_operator() -> None:
     assert ProbabilityForecast("<", 3.0, 0.4).event_happened(2.9)
 
 
-GOLDEN_HASH = "6bd1f6480f6b12112a873975a63282dd3bd6d6c3bbd1edc43d2e8c921e2188fe"
+# Re-pinned once in ADR-0073 (multi-observation rules), while the public ledger was still
+# empty. From the first logged entry on, this value must never change again.
+GOLDEN_HASH = "e50d7eacf6d685c453fe6332dc609a7be87560ebe5f2c04a02337aa83940541e"

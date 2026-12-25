@@ -180,3 +180,16 @@ def test_standard_methods_all_return_fully_invested_weights() -> None:
         assert w.min() >= -1e-12, m.name
     with pytest.raises(InvalidParameterError):
         al.estimate_cov(x, "nope")  # type: ignore[arg-type]
+
+
+@pytest.mark.parametrize("seed", range(4))
+def test_active_set_repairs_any_starting_support(seed: int) -> None:
+    # min variance on a correlated universe holds only some assets; starting from all of them,
+    # or from one, must reach the same answer as the solver
+    rng = np.random.default_rng(seed)
+    f = rng.normal(size=(8, 1))
+    cov = f @ f.T * 1e-3 + np.diag(rng.uniform(1e-5, 4e-4, 8))
+    target = wt.min_variance(cov)
+    c = np.zeros(8)
+    for start in (np.ones(8, bool), np.eye(8, dtype=bool)[0]):
+        np.testing.assert_allclose(wt._active_set(cov, c, start), target, atol=1e-12)

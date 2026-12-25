@@ -6,7 +6,7 @@ built, let alone logged.
 
 Conventions:
 - Times are timezone-aware UTC (``datetime`` with a zero offset), written as ISO 8601.
-- Dates (``data_through``, ``observation_date``, ``resolve_after``, ``opens_on``) are calendar
+- Dates (``data_through``, observation dates, ``resolve_after``, ``opens_on``) are calendar
   dates, written ``YYYY-MM-DD``.
 - Values are in the target's own units, stated in ``Target.units`` (for example "percent" or
   "sum of squared daily log returns, decimal").
@@ -22,6 +22,7 @@ from datetime import date, datetime, timedelta
 from typing import Any, Literal
 
 from quant_research.forecast.errors import InvalidForecastError
+from quant_research.forecast.transforms import TRANSFORMS, Transform, dates_needed
 
 JsonDict = dict[str, Any]
 
@@ -121,35 +122,55 @@ class Horizon:
 
 @dataclass(frozen=True)
 class ResolutionRule:
-    """How and when the outcome is read.
+    """How and when the outcome is read (ADR-0070, ADR-0073).
 
-    The only rule today is ``first_published``: the value for ``observation_date`` in the
-    earliest raw-store snapshot of ``source``/``dataset`` that contains it (ADR-0070). Nobody may
-    resolve before ``resolve_after``, the first day the value can exist.
+    Rule ``first_published``: each date in ``observation_dates`` is read at its own first
+    release, the earliest raw-store snapshot of ``source``/``dataset`` that contains it, and
+    the values are combined by ``transform`` (``transforms.py``). Dates are strictly
+    increasing. Nobody may resolve before ``resolve_after``, which is on or after the last date.
     """
 
     source: str
     dataset: str
-    observation_date: date
+    observation_dates: tuple[date, ...]
     resolve_after: date
+    transform: Transform = "level"
     kind: Literal["first_published"] = "first_published"
 
     def __post_init__(self) -> None:
         _need_text("source", self.source)
         _need_text("dataset", self.dataset)
-        _need_date("observation_date", self.observation_date)
+        if not isinstance(self.observation_dates, tuple) or not self.observation_dates:
+            raise InvalidForecastError("observation_dates must be a non-empty tuple of dates")
+        for d in self.observation_dates:
+            _need_date("observation date", d)
         _need_date("resolve_after", self.resolve_after)
         if self.kind != "first_published":
             raise InvalidForecastError(f"unknown resolution rule {self.kind!r}")
+        if self.transform not in TRANSFORMS:
+            raise InvalidForecastError(f"unknown transform {self.transform!r}")
+        if not dates_needed(self.transform, len(self.observation_dates)):
+            raise InvalidForecastError(
+                f"{self.transform} cannot use {len(self.observation_dates)} observation dates"
+            )
+        dates = self.observation_dates
+        if any(b <= a for a, b in zip(dates, dates[1:], strict=False)):
+            raise InvalidForecastError("observation dates must be strictly increasing")
         if self.resolve_after < self.observation_date:
-            raise InvalidForecastError("resolve_after is before the observation date")
+            raise InvalidForecastError("resolve_after is before the last observation date")
+
+    @property
+    def observation_date(self) -> date:
+        """The last observation date: the one that completes the target."""
+        return self.observation_dates[-1]
 
     def to_dict(self) -> JsonDict:
         return {
             "kind": self.kind,
             "source": self.source,
             "dataset": self.dataset,
-            "observation_date": self.observation_date.isoformat(),
+            "observation_dates": [d.isoformat() for d in self.observation_dates],
+            "transform": self.transform,
             "resolve_after": self.resolve_after.isoformat(),
         }
 
@@ -158,8 +179,9 @@ class ResolutionRule:
         return cls(
             d["source"],
             d["dataset"],
-            date.fromisoformat(d["observation_date"]),
+            tuple(date.fromisoformat(x) for x in d["observation_dates"]),
             date.fromisoformat(d["resolve_after"]),
+            d["transform"],
             d["kind"],
         )
 
@@ -345,44 +367,85 @@ class ForecastRecord:
 
 
 @dataclass(frozen=True)
-class ResolutionRecord:
-    """The outcome that settles one forecast, appended as its own record (never an edit).
+class ResolvedInput:
+    """One input value of a resolution, at its own first release.
 
     ``first_seen_at`` is the retrieval time of the raw snapshot the value came from and
     ``snapshot_sha256`` its hash, so anyone holding the raw store can check the value.
     """
 
-    forecast_id: str
-    resolved_at: datetime
     observation_date: date
     value: float
-    source: str
-    dataset: str
     first_seen_at: datetime
     snapshot_sha256: str
 
     def __post_init__(self) -> None:
+        _need_date("observation_date", self.observation_date)
+        _need_finite("value", self.value)
+        need_utc("first_seen_at", self.first_seen_at)
+        _need_sha256("snapshot_sha256", self.snapshot_sha256)
+
+    def to_dict(self) -> JsonDict:
+        return {
+            "observation_date": self.observation_date.isoformat(),
+            "value": float(self.value),
+            "first_seen_at": utc_text(self.first_seen_at),
+            "snapshot_sha256": self.snapshot_sha256,
+        }
+
+    @classmethod
+    def from_dict(cls, d: Mapping[str, Any]) -> ResolvedInput:
+        return cls(
+            date.fromisoformat(d["observation_date"]),
+            d["value"],
+            parse_utc(d["first_seen_at"]),
+            d["snapshot_sha256"],
+        )
+
+
+@dataclass(frozen=True)
+class ResolutionRecord:
+    """The outcome that settles one forecast, appended as its own record (never an edit).
+
+    ``inputs`` are the raw values in date order, each with its own snapshot hash; ``value`` is
+    the transformed outcome. The ledger recomputes ``value`` from ``inputs`` on every read.
+    """
+
+    forecast_id: str
+    resolved_at: datetime
+    value: float
+    source: str
+    dataset: str
+    inputs: tuple[ResolvedInput, ...]
+
+    def __post_init__(self) -> None:
         _need_text("forecast_id", self.forecast_id)
         need_utc("resolved_at", self.resolved_at)
-        _need_date("observation_date", self.observation_date)
         _need_finite("value", self.value)
         _need_text("source", self.source)
         _need_text("dataset", self.dataset)
-        need_utc("first_seen_at", self.first_seen_at)
-        _need_sha256("snapshot_sha256", self.snapshot_sha256)
-        if self.first_seen_at > self.resolved_at:
-            raise InvalidForecastError("the snapshot was retrieved after the resolution time")
+        if not isinstance(self.inputs, tuple) or not self.inputs:
+            raise InvalidForecastError("a resolution needs at least one input value")
+        if any(i.first_seen_at > self.resolved_at for i in self.inputs):
+            raise InvalidForecastError("a snapshot was retrieved after the resolution time")
+
+    @property
+    def observation_dates(self) -> tuple[date, ...]:
+        return tuple(i.observation_date for i in self.inputs)
+
+    @property
+    def first_seen_at(self) -> datetime:
+        """When the outcome became fully known: the latest first-seen time of any input."""
+        return max(i.first_seen_at for i in self.inputs)
 
     def to_dict(self) -> JsonDict:
         return {
             "forecast_id": self.forecast_id,
             "resolved_at": utc_text(self.resolved_at),
-            "observation_date": self.observation_date.isoformat(),
             "value": float(self.value),
             "source": self.source,
             "dataset": self.dataset,
-            "first_seen_at": utc_text(self.first_seen_at),
-            "snapshot_sha256": self.snapshot_sha256,
+            "inputs": [i.to_dict() for i in self.inputs],
         }
 
     @classmethod
@@ -390,10 +453,8 @@ class ResolutionRecord:
         return cls(
             forecast_id=d["forecast_id"],
             resolved_at=parse_utc(d["resolved_at"]),
-            observation_date=date.fromisoformat(d["observation_date"]),
             value=d["value"],
             source=d["source"],
             dataset=d["dataset"],
-            first_seen_at=parse_utc(d["first_seen_at"]),
-            snapshot_sha256=d["snapshot_sha256"],
+            inputs=tuple(ResolvedInput.from_dict(x) for x in d["inputs"]),
         )
