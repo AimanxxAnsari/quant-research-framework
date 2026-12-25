@@ -103,14 +103,15 @@ def cmd_ledger(args, settings) -> int:
     path = Path(args.ledger) if args.ledger else settings.root / commands.LEDGER_FILE
     if args.action == "verify":
         return commands.verify(settings.root, path, args.against)
+    from quant_research.forecast.raw_source import RawStoreSource
+
+    source = RawStoreSource(RawStore(settings.raw_dir))
     if args.action == "log":
         from quant_research.studies import pillar12_p11
 
         return commands.log(settings.root, path, list(pillar12_p11.from_settings(settings)),
-                            dry_run=args.dry_run)  # fmt: skip
-    from quant_research.forecast.raw_source import RawStoreSource
-
-    return commands.resolve(path, RawStoreSource(RawStore(settings.raw_dir)), args.dry_run)
+                            dry_run=args.dry_run, source=source)  # fmt: skip
+    return commands.resolve(path, source, args.dry_run)
 
 
 def cmd_app(args, settings) -> int:

@@ -18,10 +18,15 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from quant_research.forecast.chain import assert_append_only
-from quant_research.forecast.errors import LedgerError
+from quant_research.forecast.errors import LedgerError, ResolutionError
 from quant_research.forecast.ledger import Ledger
 from quant_research.forecast.resolve import SnapshotSource
-from quant_research.forecast.runner import Forecaster, log_forecasts, resolve_due
+from quant_research.forecast.runner import (
+    Forecaster,
+    latest_raw_date,
+    log_forecasts,
+    resolve_due,
+)
 
 LEDGER_FILE = Path("ledger") / "forecasts.jsonl"
 PREREG_TAG = "pillar12-preregistration"
@@ -64,14 +69,15 @@ def _commit_or_refuse(root: Path) -> str:
 
 
 def log(root: Path, path: Path, forecasters: list[Forecaster], dry_run: bool = False,
-        now: datetime | None = None) -> int:  # fmt: skip
+        now: datetime | None = None, source: SnapshotSource | None = None) -> int:  # fmt: skip
     """Log new forecasts. Returns 1 if a guard refuses or a forecaster skipped a series."""
     try:
         commit = _git(root, "rev-parse", "HEAD").stdout.strip() if dry_run else (
             _commit_or_refuse(root))  # fmt: skip
+        stale = latest_raw_date(source) if source is not None else None
         new = log_forecasts(Ledger(path), forecasters, now or datetime.now(UTC), commit,
-                            dry_run)  # fmt: skip
-    except LedgerError as exc:
+                            dry_run, stale)  # fmt: skip
+    except (LedgerError, ResolutionError) as exc:
         print(f"ledger log refused: {exc}")
         return 1
     verb = "would log" if dry_run else "logged"

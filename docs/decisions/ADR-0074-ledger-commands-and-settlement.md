@@ -39,8 +39,11 @@ raw store, and check in CI that nobody rewrote the file. Three things were open:
 - `qrf ledger verify [--against REF]` replays the chain and the rules; with a ref it also checks
   that the file is the ref's file plus new entries. CI runs it against `main` on every push and
   pull request.
-- `qrf ledger log` runs the registered forecasters (Pillar 11 for now) and appends new records;
-  ids already logged are skipped, so a second run in a week adds nothing.
+- `qrf ledger log` runs the registered forecasters (Pillar 11 for now) and appends new records.
+  Each stream (model, target series, horizon) gets at most one forecast per ISO week, so a
+  refresh between two runs in the same week cannot add a second origin. The run is refused,
+  with nothing written, if the raw store already holds a date after a record's
+  `data_through`: the clean layer would be behind, and the first target value already public.
 - `qrf ledger resolve` settles every due, open forecast through `RawStoreSource` (every stored
   snapshot, parsed, with its own hash). Inputs not yet published leave a forecast pending;
   any other problem is reported as failed and the command exits 1, but the run continues.

@@ -3,20 +3,21 @@
     log_forecasts(ledger, forecasters, created_at, commit)  -> records appended
     resolve_due(ledger, source, now)                        -> what was settled, and why not
 
-Both are idempotent: a forecast id already in the ledger is skipped, and a forecast already
-resolved is left alone, so running twice in a week adds nothing new. Forecasters are injected
+Both are idempotent: a stream (model, series, horizon) that already has a forecast this ISO week
+is skipped, and a forecast already resolved is left alone, so running twice in a week adds
+nothing new. Forecasters are injected
 (``Forecaster`` protocol), so the run can be tested without the warehouse.
 """
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import date, datetime
 from typing import Protocol
 
 from quant_research.errors import QuantResearchError
-from quant_research.forecast.errors import PendingResolution
+from quant_research.forecast.errors import LedgerError, PendingResolution
 from quant_research.forecast.ledger import Ledger, is_open
 from quant_research.forecast.records import ForecastRecord, ResolutionRecord
 from quant_research.forecast.resolve import SnapshotSource, resolve
@@ -35,25 +36,65 @@ class Forecaster(Protocol):
         ...
 
 
+def stream_key(rec: ForecastRecord) -> tuple[str, str, int, str]:
+    """What makes two forecasts the same weekly stream: model, target series and horizon."""
+    return (rec.source_model, rec.target.series_id, rec.horizon.length, rec.horizon.unit)
+
+
+def _week(t: datetime) -> tuple[int, int]:
+    iso = t.isocalendar()
+    return (iso.year, iso.week)
+
+
 def log_forecasts(
     ledger: Ledger,
     forecasters: Sequence[Forecaster],
     created_at: datetime,
     source_commit: str,
     dry_run: bool = False,
+    latest_raw: Callable[[ForecastRecord], date | None] | None = None,
 ) -> list[ForecastRecord]:
-    """Append every new forecast (ids already logged are skipped); return the new ones."""
-    known = set(ledger.state().forecasts)
+    """Append every new forecast and return the new ones.
+
+    Skipped: an id already logged, and a stream (``stream_key``) that already has a forecast
+    created in the same ISO week, so each stream gets at most one origin per week even if the
+    data is refreshed between two runs. If ``latest_raw`` is given and the raw store already
+    holds a date after a record's ``data_through``, the forecast would be made on stale data
+    and its first target value would already be public, so the run is refused.
+    """
+    state = ledger.state()
+    known = set(state.forecasts)
+    week = _week(created_at)
+    done = {stream_key(r) for r in state.forecasts.values() if _week(r.created_at) == week}
     new: list[ForecastRecord] = []
     for f in forecasters:
         for rec in f.forecasts(created_at, source_commit):
-            if rec.forecast_id in known:
+            if rec.forecast_id in known or stream_key(rec) in done:
                 continue
-            if not dry_run:
-                ledger.append_forecast(rec)
-            known.add(rec.forecast_id)
+            last = latest_raw(rec) if latest_raw is not None else None
+            if last is not None and last > rec.data_through:
+                raise LedgerError(
+                    f"{rec.forecast_id}: the raw store has data to {last}, after the forecast's "
+                    f"data_through {rec.data_through}; rebuild the clean layer before logging"
+                )
             new.append(rec)
+            known.add(rec.forecast_id)
+            done.add(stream_key(rec))
+    if not dry_run:
+        for rec in new:  # only after every record passed the checks
+            ledger.append_forecast(rec)
     return new
+
+
+def latest_raw_date(source: SnapshotSource) -> Callable[[ForecastRecord], date | None]:
+    """Last observation date in the newest raw snapshot of a record's resolution dataset."""
+
+    def last(rec: ForecastRecord) -> date | None:
+        rule = rec.resolution
+        snaps = source.snapshots(rule.source, rule.dataset)
+        return max(snaps[-1].values) if snaps and snaps[-1].values else None
+
+    return last
 
 
 @dataclass

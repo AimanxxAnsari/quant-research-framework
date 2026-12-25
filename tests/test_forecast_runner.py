@@ -25,6 +25,7 @@ from quant_research.forecast.raw_source import RawStoreSource
 from quant_research.forecast.records import (
     DistributionForecast,
     ForecastRecord,
+    Horizon,
     ResolutionRule,
 )
 from quant_research.forecast.runner import log_forecasts, resolve_due
@@ -56,6 +57,7 @@ def fx_forecast(fid: str, n: int, at: datetime, opens_on: date | None = None) ->
     rule = ResolutionRule("fred", "DEXUSEU", (ORIGIN,), ORIGIN + timedelta(days=1),
                           "sum_log_returns", next_count=n)  # fmt: skip
     return replace(make_forecast(fid, at=at, opens_on=opens_on), resolution=rule,
+                   horizon=Horizon(n, "business_day"),
                    payload=DistributionForecast("normal", {"loc": 0.0, "scale": 0.01}))  # fmt: skip
 
 
@@ -191,3 +193,34 @@ def test_cli_verify_and_dry_run(tmp_path: Path, capsys: Cap) -> None:
     assert "1 forecasts" in capsys.readouterr().out
     path.write_text(path.read_text().replace('"scale":0.01', '"scale":0.02'))
     assert main(["ledger", "verify", "--ledger", str(path)]) == 1
+
+
+def test_one_origin_per_stream_per_week(tmp_path: Path) -> None:
+    ledger = Ledger(tmp_path / "l.jsonl")
+    monday = datetime(2027, 1, 4, 22, tzinfo=UTC)
+    log_forecasts(
+        ledger, [FakeForecaster([fx_forecast("a-2027-01-04", 1, monday)])], monday, "abc1234"
+    )
+    # data refreshed mid-week: a new origin and id for the same stream, same ISO week
+    thursday = monday + timedelta(days=3)
+    later = FakeForecaster([replace(fx_forecast("a-2027-01-06", 1, thursday),
+                                    data_through=date(2027, 1, 6))])  # fmt: skip
+    assert log_forecasts(ledger, [later], thursday, "abc1234") == []
+    assert len(log_forecasts(ledger, [later], monday + timedelta(days=7), "abc1234")) == 1
+
+
+def test_logging_on_a_clean_layer_behind_the_raw_store_is_refused(tmp_path: Path) -> None:
+    from quant_research.forecast.errors import LedgerError
+    from quant_research.forecast.runner import latest_raw_date
+
+    ledger = Ledger(tmp_path / "l.jsonl")
+    src = RawStoreSource(raw_store(tmp_path), {"fred": fred.parse})  # raw runs to 8 Jan
+    at = datetime(2027, 1, 9, 22, tzinfo=UTC)
+    ok = replace(fx_forecast("ok", 1, at), data_through=date(2027, 1, 8))
+    stale = replace(fx_forecast("stale", 2, at), data_through=date(2027, 1, 5))
+    with pytest.raises(LedgerError, match="rebuild the clean layer"):
+        log_forecasts(ledger, [FakeForecaster([ok, stale])], at, "abc1234",
+                      latest_raw=latest_raw_date(src))  # fmt: skip
+    assert not ledger.path.exists()  # nothing half-written
+    assert len(log_forecasts(ledger, [FakeForecaster([ok])], at, "abc1234",
+                             latest_raw=latest_raw_date(src))) == 1  # fmt: skip
