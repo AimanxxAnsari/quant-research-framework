@@ -3,7 +3,8 @@
 Package: `src/quant_research/forecast/`. Decisions: [ADR-0070](../decisions/ADR-0070-pillar12-forecast-ledger-scope.md)
 (scope), [ADR-0071](../decisions/ADR-0071-forecast-record-format.md) (record format),
 [ADR-0072](../decisions/ADR-0072-scoring-conventions.md) (scoring conventions),
-[ADR-0073](../decisions/ADR-0073-multi-observation-targets.md) (targets built from several observations).
+[ADR-0073](../decisions/ADR-0073-multi-observation-targets.md) (targets built from several observations),
+[ADR-0074](../decisions/ADR-0074-ledger-commands-and-settlement.md) (ledger commands, h-day settlement, Treasury targets).
 
 ## Purpose
 Keep an honest public track record of forecasts. Each forecast is logged when it is made,
@@ -15,9 +16,9 @@ charts and scores then come from the ledger alone.
 | Step | Content | Status |
 |---|---|---|
 | 12.1 | Record format, hash chain, append-only ledger with sealed entries, first-published resolution; ADR-0070, ADR-0071 | PR #42 |
-| 12.2 | Proper scores and calibration: Brier with CORP reliability and MCB/DSC/UNC, log score, PIT and Berkowitz, pinball, FZ0; seeded simulation study; ADR-0072 | this PR |
-| 12.3 | Coordinator's weekly logging command (below); Pillar 11 forecasts first | coordinator |
-| 12.4 | Pre-registration of what is scored and when (or ADR-0070 serves; owner to decide) | owner |
+| 12.2 | Proper scores and calibration: Brier with CORP reliability and MCB/DSC/UNC, log score, PIT and Berkowitz, pinball, FZ0; seeded simulation study; ADR-0072 | PR #47; follow-up #55 (ADR-0073) |
+| 12.3 | `qrf ledger verify / log / resolve`, raw-store adapter, Pillar 11 forecaster, CI check; ADR-0074 | this PR |
+| 12.4 | Separate pre-registration of what is logged and scored, and the pass/fail rules (owner decision, 2026-12-25) | draft PR |
 | 12.5 | First calibration write-up, generated from the ledger, after 3 to 6 months of resolved forecasts | later |
 
 ## Modules
@@ -28,6 +29,9 @@ charts and scores then come from the ledger alone.
 | `chain.py` | `canonical`, `entry_hash`, `Entry`, `verify_lines(lines, expected_head)`, `assert_append_only(old, new)` |
 | `ledger.py` | `Ledger(path)`: `state`, `append_forecast`, `append_resolution`, `resolved_pairs(today)`; `ensure_open`, the one sealed-date guard |
 | `transforms.py` | `apply_transform`: `level`, `difference`, `pct_change`, `sum_sq_log_returns` (ADR-0073) |
+| `raw_source.py` | `RawStoreSource`: every stored raw snapshot of a dataset, parsed, with its own hash |
+| `runner.py` | `Forecaster` protocol, `log_forecasts` (idempotent), `resolve_due` (resolved, pending, sealed, failed) |
+| `commands.py` | `qrf ledger verify / log / resolve`; `LEDGER_FILE`, the pre-registration tag guard |
 | `resolve.py` | `VintageSnapshot`, `SnapshotSource` protocol, `first_published`, `resolve` (every input at its own first release) |
 | `scores.py` | `brier`, `log_score_binary`, `log_score_normal`, `log_score_t`, `pinball`, `fz0`, `normal_var_es` (known answer) |
 | `calibration.py` | `reliability` (CORP curve), `decompose` (MCB, DSC, UNC for Brier or log score), `mcb_test` (resampling p-value) |
@@ -96,21 +100,25 @@ The simulation study (`qrf study pillar12`, README Pillar 12 section) measures h
 resolved calls the calibration test needs, and what the Berkowitz test misses. Both feed the
 minimum sample in the Pillar 12 pre-registration.
 
-## Next step for the coordinator: the weekly logging command
-Not built in 12.1 or 12.2, on purpose. A proposed shape for step 12.3:
+## The weekly run (step 12.3)
+After the coordinator's `qrf refresh`:
 
-1. `qrf ledger log` runs after the weekly `qrf refresh`. For each registered forecaster
-   (Pillar 11 first) it computes the forecasts from the warehouse, builds `ForecastRecord`s
-   with `created_at` = now (UTC), `data_through` = the last date used, `source_commit` = the
-   current commit (refusing a dirty tree), and appends them.
-2. `qrf ledger resolve` settles every forecast past `resolve_after` through a `RawStore`
-   adapter that implements `SnapshotSource`. Sealed entries before `opens_on` are skipped and
-   listed.
-3. `qrf ledger verify` replays the file; CI runs it and `assert_append_only` against the
-   ledger on `main`, so a pull request that edits an old entry fails.
-4. The coordinator commits the new entries with the head hash in the commit message, pushes,
-   and tags the head monthly (for example `ledger-2027-01`).
+```bash
+uv run qrf ledger resolve      # settle due forecasts from the raw store
+uv run qrf ledger log          # log this week's forecasts (needs a clean tree and the tag)
+uv run qrf ledger verify       # replay the chain and the rules
+git add ledger/forecasts.jsonl && git commit -m "chore: weekly ledger run"   # then push
+```
 
-Open choices for the coordinator: where the file lives (proposed: `ledger/forecasts.jsonl` at
-the repo root, so it is not mistaken for a generated report), and the `qrf ledger` subcommands
-in `cli.py`, which is a shared file.
+`--dry-run` shows what `log` or `resolve` would do without writing. The coordinator tags the
+head monthly (for example `ledger-2027-01`). CI runs `qrf ledger verify --against` the tip of
+`main`, so a pull request that edits or drops an existing entry fails.
+
+| Forecaster | Target | Settled from | Transform |
+|---|---|---|---|
+| Pillar 11 GARCH(1,1)-N and Roll21, FX | h-day log return, N(0, V_h) | H.10 series as quoted (DEXUSEU, ...) | `sum_log_returns`, origin + next h |
+| Pillar 11 GARCH(1,1)-N and Roll21, Treasuries | h-day par-bond log return, N(0, V_h) | raw H.15 yields (DGS2 ... DGS30) | `par_bond_sum_log_returns:M`, origin + next h |
+
+The par-bond transform recomputes each daily index return from two consecutive raw yields
+with the same function that builds the index, so no rebuilt index level is ever needed
+(ADR-0074). On the real raw store it matches the clean-layer index return to 1.5e-15.
