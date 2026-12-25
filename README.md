@@ -30,7 +30,8 @@ and assumptions.
 - Managed money does not detectably follow weekly inventory surprises in crude or natural gas,
   in a pre-registered test on CFTC and EIA data ([Pillar 3](#pillar-3-futures-lab)).
 - Pairs and butterfly rules on Treasuries and currencies do not beat cash once the number of
-  pairs and settings tried is allowed for, as stated in advance; the holdout is still sealed
+  pairs and settings tried is allowed for, as stated in advance, and none beats cash in the
+  holdout either
   ([Pillar 6](#pillar-6-pairs-and-statistical-arbitrage)).
 - Currency carry earns a positive premium and uncovered interest parity is rejected; bond carry
   and currency momentum show nothing; a volatility-scaled trend portfolio is strongly positive
@@ -51,13 +52,13 @@ and assumptions.
 | 3 | Energy futures: contract mapping, roll engine, curves, convenience yield, Schwartz-Smith | Built: calendar, simulated market, roll engine, curve analytics, Kalman fit, CFTC/EIA data and a pre-registered positioning study (null result) ([design](docs/design/futures-lab.md)) |
 | 4 | Backtesting engine, costs, walk-forward, purged CV, Deflated Sharpe, PBO | Built: two engines, validation toolkit, pre-registered study on public data (bonds, FX), engine lab app ([design](docs/design/backtester.md)) |
 | 5 | Synthetic data and known-answer tests: how often methods fool you | Built |
-| 6 | Pairs, cointegration, Kalman hedge ratios, PCA statistical arbitrage, copulas | Built and run: toolkit checked on simulated markets, pre-registered study on Treasury butterflies and FX pairs, development results published; holdout A not yet opened ([design](docs/design/pairs.md), [pre-registration](docs/projects/pillar-6/PREREGISTRATION.md)) |
+| 6 | Pairs, cointegration, Kalman hedge ratios, PCA statistical arbitrage, copulas | Built and run: toolkit checked on simulated markets, pre-registered study on Treasury butterflies and FX pairs, development results and holdout A published (tag `pillar6-holdout-a-opened`); holdout B frozen, opens from 2027-12-01 ([design](docs/design/pairs.md), [pre-registration](docs/projects/pillar-6/PREREGISTRATION.md), [write-up](docs/projects/pillar-6/PROJECT.md)) |
 | 7 | Trend, carry, cross-sectional momentum, FX forward-premium regression | Built and run: FX carry and the Fama regression, Treasury carry and roll-down, currency momentum and trend, all pre-registered; 3 of 5 tests survive Holm (FX carry, Fama slope, trend); frozen at tag `pillar7-full-history`, forward holdout from 2027-01-01 opens not before 2029-01-01 ([design](docs/design/trend-carry.md), [pre-registration](docs/projects/pillar-7/PREREGISTRATION.md), [write-up](docs/projects/pillar-7/PROJECT.md)) |
-| 9 | Risk engine: VaR / ES, backtests, stress tests, EVT, copulas | Planned |
-| 10 | Portfolio construction, factor models, yield-curve PCA, Nelson-Siegel-Svensson, short-rate models | Planned |
+| 9 | Risk engine: VaR / ES, backtests, stress tests, EVT, copulas | In progress: measures, backtests with measured size and power, books, copulas and stress built on simulated data; pre-registration drafted for owner approval ([design](docs/design/risk.md)) |
+| 10 | Portfolio construction, factor models, yield-curve PCA, Nelson-Siegel-Svensson, short-rate models | In progress: allocators, instability study, curve and short-rate models and factors built on simulated data; pre-registration drafted for owner approval ([design](docs/design/portfolio.md)) |
 | 11 | Volatility clustering, GARCH family, HAR on daily data, forecast evaluation, volatility targeting (in place of the variance risk premium, ADR-0060) | Built: nine models, robust-loss evaluation checked by simulation, pre-registered real-data study on 9 currencies and 7 Treasury indices ([design](docs/design/volatility.md), [pre-registration](docs/projects/pillar-11/PREREGISTRATION.md), [write-up](docs/projects/pillar-11/PROJECT.md)) |
-| 12 | Forecast ledger and calibration | Planned |
-| 13 | Regime models: HMM, Markov switching, change points | Planned |
+| 12 | Forecast ledger and calibration | In progress: hash-chained ledger, multi-observation targets and proper scores built and checked by simulation; logging real forecasts is next ([design](docs/design/forecast-ledger.md)) |
+| 13 | Regime models: HMM, Markov switching, change points | In progress: Markov switching with real-time refits, change points and the simulation study built; pre-registration drafted for owner approval ([design](docs/design/regimes.md)) |
 
 ## Pillar 0: data foundation
 
@@ -1640,6 +1641,7 @@ trade marks of the Bank of England.
 - [Pillar 2 write-up](docs/projects/pillar-2/PROJECT.md)
 - [Pillar 5 write-up](docs/projects/pillar-5/PROJECT.md)
 - [Pillar 4 write-up](docs/projects/pillar-4/PROJECT.md) and [pre-registration](docs/projects/pillar-4/PREREGISTRATION.md)
+- [Pillar 6 write-up](docs/projects/pillar-6/PROJECT.md) and [pre-registration](docs/projects/pillar-6/PREREGISTRATION.md)
 - [Pillar 7 write-up](docs/projects/pillar-7/PROJECT.md) and [pre-registration](docs/projects/pillar-7/PREREGISTRATION.md)
 - [Pillar 11 write-up](docs/projects/pillar-11/PROJECT.md) and [pre-registration](docs/projects/pillar-11/PREREGISTRATION.md)
 - [Backtester design](docs/design/backtester.md)
