@@ -61,22 +61,24 @@ def monthly_flags(settings: Settings, days: pd.DatetimeIndex) -> dict[str, pd.Se
     return out
 
 
-def fx_market(settings: Settings, bonds: Sequence[str] = ()) -> Market:
+def fx_market(settings: Settings, bonds: Sequence[str] = (),
+              end: pd.Timestamp = HISTORY_END) -> Market:  # fmt: skip
     """All nine currencies on one calendar, plus any ``bonds`` (par-bond indices, ADR-0017).
 
     Each currency starts trading on the first date it has both a fixing and a short rate; the
-    market ends on the first date any rate stops, or at the end of the pre-registered full
-    history, whichever is earlier. With bonds the calendar is the union of fixing and index
-    dates, and a value missing on a date the others have is carried for at most
-    ``PRICE_FILL_DAYS`` days. Without bonds the market is exactly the FX market of H1."""
+    market ends on the first date any rate stops, or at ``end`` (the end of the pre-registered
+    full history unless a forward holdout moves it), whichever is earlier. With bonds the
+    calendar is the union of fixing and index dates, and a value missing on a date the others
+    have is carried for at most ``PRICE_FILL_DAYS`` days. Without bonds the market is exactly
+    the FX market of H1."""
     ids = fx_series_ids(settings)
     spot = access.fx_usd_per_foreign(settings, [ids[c] for c in CURRENCIES])
     spot.columns = list(CURRENCIES)
     short = {c: rates.short_rates(settings, [c])[c] for c in ("USD", *CURRENCIES)}
-    end = min(HISTORY_END, *(s.index[-1] for s in short.values()))
-    spot = spot.loc[:end].dropna(how="all")
+    last = min(end, *(s.index[-1] for s in short.values()))
+    spot = spot.loc[:last].dropna(how="all")
     if bonds:
-        px = access.prices(settings, list(bonds)).loc[:end]
+        px = access.prices(settings, list(bonds)).loc[:last]
         px.index = pd.DatetimeIndex(px.index)
         calendar = pd.DatetimeIndex(spot.index).union(pd.DatetimeIndex(px.dropna(how="all").index))
         spot = pd.concat([spot.reindex(calendar), px.reindex(calendar)], axis=1)
