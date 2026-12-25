@@ -15,8 +15,8 @@ measured, and add copula, stress and reverse-stress tools for joint crashes.
 |---|---|---|
 | 9.1 | `RiskMeasure` interface, six measures, closed forms, GPD tails, known-answer tests | PR #40 |
 | 9.2 | VaR and ES backtests; size and power on simulated GARCH-t data; `qrf study pillar9` | PR #44 (stacked on #40) |
-| 9.3 | Books, d-dimensional copulas, stress windows, curve shocks, reverse stress, 10-day sensitivity | open PR (stacked on #44) |
-| 9.4 | Pre-registration of the real-data study (owner approval) | planned |
+| 9.3 | Books, d-dimensional copulas, stress windows, curve shocks, reverse stress, 10-day sensitivity | PR #48 (stacked on #44) |
+| 9.4 | Pre-registration of the real-data study (owner approval) | draft PR, [PREREGISTRATION.md](../projects/pillar-9/PREREGISTRATION.md) |
 | 9.5 | Real-data study and README section | planned |
 
 ## Units and timing
