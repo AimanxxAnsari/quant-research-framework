@@ -1204,3 +1204,7 @@ trade marks of the Bank of England.
 - [Development log](docs/devlog/)
 - [Learning notes](docs/learning/)
 - [References](references.bib)
+
+## Licence
+
+The code is released under the [MIT licence](LICENSE); data keep their own terms, listed in [Data sources and terms](#data-sources-and-terms).
