@@ -1202,9 +1202,10 @@ across the 7 methods):
 | HRP | 0.26 | 0.28 | -0.02 | 0.835 | 1.000 | not significant |
 
 - **H1.** None of the 7 methods beats 1/N after Holm. Before the adjustment 1 had p below 0.05 (shrunk mean-variance).
-- **H2.** The best method on the full history is inverse vol (net Sharpe 0.31). Counting 1.4 effective trials, its deflated Sharpe ratio is 0.98, above 0.95, so it counts as significant.
+- **H2.** The best method on the full history is inverse vol (net Sharpe 0.31). Counting 1.4 effective trials, its deflated Sharpe ratio is 0.98, above 0.95, so it counts as significant: its Sharpe ratio is above zero even after allowing for the trials. That says nothing about beating 1/N, which is what H1 tests.
 - **H3.** The probability of backtest overfitting from picking the in-sample best of the eight is 0.54.
-- Expected in advance: minimum variance concentrates in the 2-year index. Its average 2-year weight is 83%.
+- Expected in advance: minimum variance and HRP beat 1/N. Their Sharpe differences against 1/N are min variance (sample) -0.10 (not significant), HRP -0.02 (not significant).
+- Expected: minimum variance concentrates in the 2-year index. Its average 2-year weight is 83%.
 - Expected: shrunk mean-variance trades most. It trades 3.6 times NAV a year; the most active method is shrunk mean-variance (3.6 times).
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="reports/pillar10/figures/real_sharpe-dark.png"><img src="reports/pillar10/figures/real_sharpe.png" alt="net Sharpe ratio by method, full history and before and after 2008" width="100%"></picture>
@@ -1282,7 +1283,7 @@ the same variant):
 | ERC | currencies only | 0.09 | -0.02 | 0.519 | 476 |
 | HRP | currencies only | 0.08 | -0.04 | 0.520 | 476 |
 
-Largest gross exposure of the unconstrained methods: min variance (sample) 8.0x, shrunk mean-variance 16.6x.
+By variant: 120-month window, 7 of 7 above 1/N and 0 with unadjusted p below 0.05; expanding window, 1 of 7 above 1/N and 1 with unadjusted p below 0.05; unconstrained, 0 of 2 above 1/N and 0 with unadjusted p below 0.05; EWMA covariance, 2 of 3 above 1/N and 0 with unadjusted p below 0.05; Treasuries only, 0 of 7 above 1/N and 1 with unadjusted p below 0.05; currencies only, 0 of 7 above 1/N and 1 with unadjusted p below 0.05. Largest gross exposure of the unconstrained methods: min variance (sample) 8.0x, shrunk mean-variance 16.6x.
 
 **Curve models** (Treasury par curve, 1993-10-01 to 2026-12-03,
 8294 days with every tenor from 3 months to 20 years; 3
@@ -1296,7 +1297,8 @@ GSW curve was skipped: there is no GSW collector in the warehouse.
 <picture><source media="(prefers-color-scheme: dark)" srcset="reports/pillar10/figures/real_curve_factors-dark.png"><img src="reports/pillar10/figures/real_curve_factors.png" alt="Nelson-Siegel factor paths and Svensson fit error by year" width="100%"></picture>
 
 **Short rates** (monthly 3-month Treasury yield, 1981-09 to 2026-12,
-544 months; 1 quotes of 0.00% floored at 0.005% for CIR only).
+544 months; 1 quote of 0.00% floored at 0.005% for CIR
+only).
 Standard errors from the observed information. Rates are decimals per year. These describe the
 series; they are not pricing models.
 

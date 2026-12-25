@@ -132,7 +132,9 @@ def _h1_notes(h1: pd.DataFrame, h23: dict[str, Any]) -> list[str]:
         f"- **H2.** The best method on the full history is {h23['best']} (net Sharpe "
         f"{h23['best_sharpe_annual']:.2f}). Counting {h23['n_trials_effective']:.1f} effective "
         f"trials, its deflated Sharpe ratio is {h23['dsr']:.2f}, "
-        + ("above 0.95, so it counts as significant."
+        + ("above 0.95, so it counts as significant: its Sharpe ratio is above zero even "
+           "after allowing for the trials. That says nothing about beating 1/N, which is "
+           "what H1 tests."
            if h23["dsr"] > 0.95 else "not above 0.95, so it is not significant."),
         f"- **H3.** The probability of backtest overfitting from picking the in-sample best of "
         f"the eight is {h23['pbo']:.2f}.",
@@ -141,11 +143,15 @@ def _h1_notes(h1: pd.DataFrame, h23: dict[str, Any]) -> list[str]:
 
 
 def _expectations(h1: pd.DataFrame, pos: pd.DataFrame) -> list[str]:
+    diffs = ", ".join(f"{m} {cell(h1, m, 'difference'):+.2f} ({h1.loc[m, 'verdict']!s})"
+                      for m in ("min variance (sample)", "HRP"))  # fmt: skip
     mv2 = cell(pos, "min variance (sample)", "2Y weight")
     smv_turn = cell(pos, "shrunk mean-variance", "turnover a year")
     top_turn = str(pos["turnover a year"].idxmax())
     return [
-        f"- Expected in advance: minimum variance concentrates in the 2-year index. Its average "
+        "- Expected in advance: minimum variance and HRP beat 1/N. Their Sharpe differences "
+        f"against 1/N are {diffs}.",
+        f"- Expected: minimum variance concentrates in the 2-year index. Its average "
         f"2-year weight is {mv2:.0%}.",
         f"- Expected: shrunk mean-variance trades most. It trades {smv_turn:.1f} times NAV a "
         f"year; the most active method is {top_turn} "
@@ -182,10 +188,20 @@ def _fmt_sens(sens: pd.DataFrame, gross: pd.DataFrame) -> str:
     t["difference"] = [("" if np.isnan(v) else f"{v:+.2f}") for v in t["difference"]]
     t["p_value"] = [("" if np.isnan(v) else f"{v:.3f}") for v in t["p_value"]]
     note = ", ".join(f"{k} {v:.1f}x" for k, v in gross["max gross"].items() if k != rr.BENCHMARK)
-    return (
-        md_table(t, {"sharpe": "{:.2f}", "difference": "{:+.2f}", "p_value": "{:.3f}"})
-        + f"\n\nLargest gross exposure of the unconstrained methods: {note}."
-    )
+    parts = []
+    for variant, g in sens.groupby("variant", sort=False):
+        d = g["difference"].dropna()
+        parts.append(
+            f"{variant}, {int((d > 0).sum())} of {len(d)} above 1/N and "
+            f"{int((g['p_value'] < 0.05).sum())} with unadjusted p below 0.05"
+        )
+    return (md_table(t, {"sharpe": "{:.2f}"})
+            + "\n\nBy variant: " + "; ".join(parts) + ". Largest gross exposure of the "
+            f"unconstrained methods: {note}.")  # fmt: skip
+
+
+def _quotes(n: int) -> str:
+    return "1 quote" if n == 1 else f"{n} quotes"
 
 
 def _descriptive(r: dict[str, Any]) -> str:
@@ -215,7 +231,8 @@ GSW curve was skipped: there is no GSW collector in the warehouse.
 {picture_md(FIG_CURVE, "Nelson-Siegel factor paths and Svensson fit error by year")}
 
 **Short rates** (monthly 3-month Treasury yield, {srm["first"]} to {srm["last"]},
-{srm["months"]} months; {srm["floored_months"]} quotes of 0.00% floored at 0.005% for CIR only).
+{srm["months"]} months; {_quotes(int(srm["floored_months"]))} of 0.00% floored at 0.005% for CIR
+only).
 Standard errors from the observed information. Rates are decimals per year. These describe the
 series; they are not pricing models.
 
