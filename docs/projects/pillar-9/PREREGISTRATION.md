@@ -1,9 +1,9 @@
 # Pre-registration: VaR and ES forecasts on FX, Treasuries and two books, and how they backtest
 
-**Status: DRAFT. Not approved.** It needs the owner's explicit approval, given to the
-coordinator. Once approved, the coordinator merges it and tags `pillar9-preregistration`, and
-only then is any real-data statistic computed. Any later change is a new, dated section at the
-end; nothing above it is edited. Section 9 lists the choices the owner still has to confirm.
+**Status: approved.** The owner approved this plan, with every choice in section 9 as
+recommended, directly to the coordinator on 2026-12-25. The coordinator merges it and tags
+`pillar9-preregistration`; only then is any real-data statistic computed. Any later change is
+a new, dated section at the end; nothing above it is edited.
 
 **What was looked at before writing this:** nothing new. The series and their start dates are
 the ones registered and used by Pillar 11 (its pre-registration, section 2). No return, VaR,
@@ -154,21 +154,19 @@ correction across families: they answer different questions and each is reported
 Nothing in sections 3 to 5 is tuned after the data are seen: no other window, level, tail
 share, refit frequency, benchmark or sample for a confirmatory result.
 
-## 9. Choices for the owner to confirm before approval (drafted with a recommendation)
+## 9. Choices confirmed by the owner (2026-12-25, owner to coordinator)
 1. **Equal-risk book:** all 16 series, three-year covariance, monthly refits, starting early
-   2002 (recommended). Alternative: let series enter as they get three years of history, which
-   starts the book in 1976 but changes its membership over time.
-2. **FZ0 benchmark:** historical simulation (recommended, the industry default and the Nolde and
-   Ziegel "standard model"). Alternative: GARCH-t.
-3. **DQ critical values by simulation** (recommended, because of the measured over-rejection).
-   Alternative: chi-square, read with the 10% size in mind.
-4. **Holm within each of the four families** (recommended). Alternative: one family of 342.
-5. **Stress window dates** in section 6 (proposed by the worker; dates chosen from the event
-   history, not from the data).
-6. **Trend book from Pillar 7's daily net asset value**, ending before Pillar 7's sealed forward
-   holdout (recommended). Checked: the weights engine returns a daily NAV, so daily returns
-   exist. Alternative: drop the trend book, keeping Pillar 7's holdout fully untouched by any
-   new computation on that strategy.
+   2002. (Rejected: letting series enter as they get three years of history, which starts the
+   book in 1976 but changes its membership over time.)
+2. **FZ0 benchmark:** historical simulation, the industry default and the Nolde and Ziegel
+   "standard model". (Rejected: GARCH-t.)
+3. **DQ critical values by simulation**, because of the measured over-rejection. (Rejected:
+   chi-square, read with the 10% size in mind.)
+4. **Holm within each of the four families.** (Rejected: one family of 342.)
+5. **Stress window dates** as in section 6, chosen from the event history, not from the data.
+6. **Trend book from Pillar 7's daily net asset value**, measured as excess return over USD cash
+   and ending before Pillar 7's sealed forward holdout: no trend-book return from a decision on
+   or after 2027-01-01 is ever computed. (Rejected: dropping the trend book.)
 
 ## Deviations
 None yet.
