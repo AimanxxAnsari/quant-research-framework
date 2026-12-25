@@ -1,0 +1,21 @@
+{
+  "methods": [
+    "1/N",
+    "inverse vol",
+    "min variance (sample)",
+    "min variance (Ledoit-Wolf)",
+    "min variance (OAS)",
+    "shrunk mean-variance",
+    "ERC",
+    "HRP"
+  ],
+  "window": 60,
+  "min_assets": 8,
+  "first_decision_on_or_after": "2027-01-01",
+  "not_before": "2029-01-01",
+  "cost_multiplier": 1.0,
+  "test": "none: Sharpe difference against 1/N and whether its sign matches H1",
+  "frozen_by_commit": "6b3a4e9e8dfb76c0093ce2a36d1888b3e91d3795",
+  "full_history_tag": "pillar10-full-history",
+  "opened_tag": "pillar10-holdout-opened"
+}
