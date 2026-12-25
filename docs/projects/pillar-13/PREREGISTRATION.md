@@ -1,17 +1,11 @@
 # Pre-registration: do filtered volatility regimes improve a simple exposure rule?
 
-**Status:** DRAFT, waiting for the owner's explicit approval, given to the coordinator. Once
-approved, the coordinator merges it and tags `pillar13-preregistration` before any real-data
-statistic is computed. Any later change goes in a new, dated section at the end; nothing above
-it is edited.
-
-**Open choices the owner must confirm before approval** (marked OWNER TO CONFIRM below):
-1. The definition of the exposure rules (section 4). The approved decisions say "a simple
-   exposure rule" but do not define it.
-2. The Holm family (section 5): one family of 32 tests (recommended), or two families of 16.
-3. Whether to add a forward holdout, as Pillar 7 did (section 7).
-4. How regime forecasts go into the Pillar 12 ledger, since a hidden state cannot be resolved
-   (section 7).
+**Status:** approved by the owner on 2026-12-25 (given to the coordinator), with the four open
+choices settled as recommended: both like-for-like rule pairs (section 4), one Holm family of
+32 tests (section 5), a forward holdout from 2027-12-01 (section 7), and the Pillar 12 ledger
+target (section 7). The coordinator merges this document and tags `pillar13-preregistration`
+before any real-data statistic is computed. Any later change goes in a new, dated section at
+the end; nothing above it is edited.
 
 **What was looked at before writing this:** the first and last date of each series below. No
 return, regime probability or change point of real data has been computed in this pillar. All
@@ -87,8 +81,8 @@ refit at or before t. Smoothed probabilities are never used in a rule. A failed 
 the previous parameters; if more than 5% of refits fail on a series, that goes in the
 Deviations section.
 
-**Rules** (OWNER TO CONFIRM; the recommendation is to register both pairs, each tested only
-against its like-for-like baseline). The weight is set at the close of day t and earned on day
+**Rules.** Both pairs are registered, and each regime rule is tested only against its
+like-for-like baseline (owner's approval, 2026-12-25). The weight is set at the close of day t and earned on day
 t+1, with costs exactly as in Pillar 11, section 5 (FX 1 bp of notional; Treasuries 0.25 bp of
 yield times modified duration; swept at 0x to 3x):
 
@@ -99,18 +93,15 @@ yield times modified duration; swept at 0x to 3x):
 
 $\sigma^*$ is the annualised volatility of the series' first 1,000 returns, as in Pillar 11.
 
-*Alternative the owner may prefer:* register only pair A (the closest to Pillar 11, 16
-tests), or only pair B (the simplest rules, 16 tests).
-
 ## 5. Confirmatory tests
 | ID | Question | Method | Decision rule |
 |---|---|---|---|
 | H1 | Does regime targeting change the net Sharpe ratio against GARCH-t targeting? | Per series: Sharpe(regime targeting) minus Sharpe(GARCH-t targeting) at 1x costs; stationary bootstrap of the paired daily returns, mean block 21 days, 2,000 reps, seed 2026; two-sided p-value (`vol.targeting.sharpe_difference`) | Holm across the family at 5% |
 | H2 | Does the binary regime rule change the net Sharpe ratio against the binary threshold rule? | The same bootstrap, per series | Holm across the family at 5% |
 
-**Family (OWNER TO CONFIRM):** one Holm family of all 32 tests (16 series times H1 and H2)
-is recommended, so the claim "regimes help somewhere" pays for every place it could have
-appeared. The alternative is two families of 16. Every test, and every sensitivity run in
+**Family:** one Holm family of all 32 tests (16 series times H1 and H2), so the claim
+"regimes help somewhere" pays for every place it could have appeared (owner's approval,
+2026-12-25). Every test, and every sensitivity run in
 section 6, is logged as a trial in the Pillar 4 trial log (ADR-0011).
 
 Also reported per series and rule, without a test: annualised volatility, volatility of
@@ -136,16 +127,27 @@ average turnover, average leverage, share of days at the cap, and the share of d
 ## 7. Forecast ledger and holdout
 - The next-day regime probabilities of every series are saved as a dated table under
   `reports/pillar13/` (origin date, probability per state, refit date, commit).
-- **Scoring them in the Pillar 12 ledger (OWNER TO CONFIRM, with the Pillar 12 worker):** the
-  ledger resolves a forecast against a published value (ADR-0071), and a hidden state is never
-  published. The proposal is to log, for each series at each month end, a `probability`
-  record for an observable event the regime model implies: that realised volatility over the
-  next 21 trading days will be above the series' expanding median of 21-day realised
-  volatility. This is outside the confirmatory tests in section 5 and changes none of them.
-- **Forward holdout (OWNER TO CONFIRM):** the recommendation is to freeze the code at the tag
-  and rerun H1 and H2, unchanged, on data after a date set by the coordinator (for example
-  2027-12-01, matching Pillar 4's holdout B). The full-history result above is not a clean
-  test because of the disclosure in section 2.
+- **Pillar 12 ledger** (owner's approval, 2026-12-25). The ledger resolves a forecast against
+  a published value (ADR-0071), and a hidden state is never published. So, for each series at
+  each month end, the model logs a `probability` record for an observable event it implies:
+  that realised volatility over the next 21 trading days will end above the series' expanding
+  median of 21-day realised volatility. The record format and the resolution are agreed with
+  the Pillar 12 worker before the first record is logged. This is outside the confirmatory
+  tests in section 5 and changes none of them.
+- **Full history:** each series from its start (section 3) to the "data through" date of the
+  run, which falls before 2027-12-01. H1 and H2 above are judged on this period.
+- **Forward holdout** (owner's approval, 2026-12-25): every rule return dated on or after
+  2027-12-01, with the code and settings frozen at the tag. The regime model keeps refitting
+  every 21 days on the expanding window exactly as in section 4. Any days between the
+  full-history "data through" date and 2027-12-01 belong to neither period and are not
+  reported.
+- **When and how it opens:** once, **not before 2029-12-01** (about 500 daily returns per
+  series), in a commit tagged `pillar13-holdout-opened`, and reported unchanged whatever it
+  shows. Two years of daily returns give little power, so for each series and each of H1 and
+  H2 the holdout reports the Sharpe difference, its 95% interval from the same bootstrap, and
+  whether it has the same sign as the full-history estimate. No p-value threshold is applied.
+  The full-history result is not a clean test because of the disclosure in section 2; the
+  holdout is.
 
 ## 8. Checks already done on simulated data (steps 13.1 to 13.3)
 - The filter and smoother match statsmodels `MarkovRegression` exactly at given parameters;
