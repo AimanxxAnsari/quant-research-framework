@@ -19,7 +19,7 @@ each piece works, so the pre-registration (step 9.4) can refer to fixed definiti
 | Stressed correlation | Calm against stressed days (a mask), plus Longin-Solnik exceedance correlation | Rolling correlation only: no tail view |
 | Historical windows | Dates only in `risk/stress.py`: 1994 bond rout, 2008 crisis, March 2020, 2022 rates shock; final dates fixed in the pre-registration | Windows picked after seeing losses: hindsight |
 | Curve shocks | Move a PCA factor (level, slope, curvature from `pairs.pca.fit_curve_pca`) by k daily sds times sqrt(h); bond P&L -D dy + C dy^2 / 2 with par-bond durations | Hand-picked parallel shifts: no link to how the curve actually moves |
-| Reverse stress | Worst loss inside x' Sigma^{-1} x <= k^2, k^2 the 99% chi-square quantile; closed form for linear books, SLSQP in whitened coordinates otherwise | Search over hand-picked scenarios: misses the worst plausible one. Raw coordinates: SLSQP is badly scaled |
+| Reverse stress | Worst loss inside x' Sigma^{-1} x <= k^2, k^2 the 99% chi-square quantile; closed form for linear books; otherwise BFGS over directions on the boundary (whitened coordinates), valid when the loss grows along every ray (linear or positively convex books) | Search over hand-picked scenarios: misses the worst plausible one. SLSQP with the constraint: badly scaled in raw coordinates and, even whitened, stopped with a line-search error on Linux CI |
 | 10-day horizon | Simulate the GARCH recursion forward 10 days from today's variance; compare with sqrt(10) x 1-day | Overlapping 10-day backtests as the headline: about 25 independent observations a year |
 
 ## Consequences
