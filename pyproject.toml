@@ -4,6 +4,8 @@ version = "0.1.0"
 description = "Cross-asset quant research framework: point-in-time data foundation, statistics, futures, backtesting and validation, risk, portfolio construction, volatility and regime models."
 readme = "README.md"
 requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE"]
 dependencies = [
     "arch>=9.0.0",
     "duckdb>=1.1",
