@@ -27,7 +27,7 @@ seven estimated allocation methods deliver a higher net Sharpe ratio than 1/N?
 - Minimum variance and HRP beat 1/N, because 1/N spreads capital equally across assets whose
   volatilities differ more than tenfold, so it is dominated by the currencies and the long
   bonds. This is what the bonds-and-currencies simulation showed (step 10.2). Whether the
-  difference is significant after Holm is doubtful: a Sharpe difference test on about 36 years
+  difference is significant after Holm is doubtful: a Sharpe difference test on a few decades
   of monthly data has little power.
 - Shrunk mean-variance has the highest turnover and the widest spread of outcomes, and does
   not beat 1/N significantly (DeMiguel, Garlappi and Uppal 2009; step 10.2).
@@ -107,9 +107,9 @@ tuned: no other window, gamma, linkage or estimator is tried for a headline resu
 ## 6. Tests and decision rules
 | ID | Question | Method | Decision rule |
 |---|---|---|---|
-| H1 | Does method k (2 to 8) have a higher net Sharpe ratio than 1/N? | Ledoit-Wolf (2008) studentised circular block bootstrap of the monthly Sharpe difference (`pairs.sharpe_diff.sharpe_difference`), block length 6 months, 5,000 resamples, seed 2026; one-sided p-values | Holm across the 7 tests at 5% family-wise error. Adjusted and unadjusted p-values reported |
-| H2 | Is the best method's Sharpe ratio real once eight trials are counted? | Deflated Sharpe ratio (`validation.sharpe.deflated_sharpe`) with the effective number of trials from the eight return series | report DSR; called significant only if above 0.95 |
-| H3 | Would picking the in-sample best method have overfitted? | Probability of backtest overfitting by CSCV (`validation.pbo.cscv`), 16 blocks, on the eight monthly net return series | report PBO; no threshold, reported as is |
+| H1 | Does method k (2 to 8) have a different net Sharpe ratio from 1/N? | Ledoit-Wolf (2008) studentised circular block bootstrap of the monthly Sharpe difference (`pairs.sharpe_diff.sharpe_difference(a, b, block=6, reps=5000, seed=2026)`), which returns a two-sided p-value | Holm across the 7 tests at 5% family-wise error. A method beats 1/N if its Holm-adjusted p is below 0.05 and its Sharpe difference is positive; one below 0.05 with a negative difference is reported as losing. Adjusted and unadjusted p-values reported |
+| H2 | Is the best method's Sharpe ratio real once eight trials are counted? | Deflated Sharpe ratio (`validation.sharpe.deflated_sharpe`) of the method with the highest full-history net Sharpe: per-month Sharpe, its skewness and kurtosis, the variance of the eight methods' per-month Sharpe ratios, and the effective number of trials from `validation.sharpe.effective_number_of_trials` on the eight monthly return series | report DSR; called significant only if above 0.95 |
+| H3 | Would picking the in-sample best method have overfitted? | Probability of backtest overfitting by CSCV (`validation.pbo.cscv(returns, n_blocks=16)`) on the (months, 8) matrix of monthly net returns on common dates | report PBO; no threshold, reported as is |
 
 **Reported alongside, no decision:** annualised net Sharpe, volatility, worst drawdown,
 annual turnover, average number of assets held, maximum weight, average risk contribution by
