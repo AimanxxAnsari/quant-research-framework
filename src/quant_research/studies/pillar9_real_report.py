@@ -196,7 +196,7 @@ def failed_table(cov: pd.DataFrame) -> pd.DataFrame:
     wide = wide[wide.max(axis=1) > 0]
     if wide.empty:
         return pd.DataFrame({"Portfolio": ["none"], "Failed refits": ["0%"]})
-    return wide.map(lambda v: f"{v:.0%}").rename_axis("Portfolio").reset_index()
+    return wide.map(lambda v: f"{v:.1%}").rename_axis("Portfolio").reset_index()
 
 
 def traffic_table(tl: pd.DataFrame) -> pd.DataFrame:
