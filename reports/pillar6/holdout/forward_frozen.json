@@ -1,0 +1,16 @@
+{
+  "selections": {
+    "curve": [
+      "curve|2-10-30|distance"
+    ],
+    "fx-short": [
+      "fx-short|AUD/CAD|distance"
+    ],
+    "fx-screen": [
+      "fx-screen|screen|sscore static 1.25"
+    ]
+  },
+  "holdout_a_last": "2026-12-09",
+  "not_before": "2027-12-01",
+  "starts_after": "2026-12-09"
+}
