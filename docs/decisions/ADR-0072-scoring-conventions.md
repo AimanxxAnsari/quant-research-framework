@@ -14,7 +14,7 @@ change the numbers, so they are fixed here before any real forecast is scored.
 | Orientation | Every score is negatively oriented: lower is better | Mixed orientation (for example a positive log likelihood): easy to read a table the wrong way round |
 | Per-forecast output | Score functions return one value per forecast; callers average | Returning only the mean: no room for weighting or paired tests later |
 | Reliability diagram | CORP: isotonic regression (PAV) of outcomes on forecasts, tied forecasts pooled first | Fixed bins: the diagram changes with the bin choice and is unstable on small samples |
-| PAV implementation | scipy's `isotonic_regression` (C), checked in tests against a plain Python PAV | Own Python PAV in the hot path: the resampling test calls it tens of thousands of times, far too slow |
+| PAV implementation | scipy's `isotonic_regression` (C), checked in tests against a plain Python PAV | Own Python PAV in the hot path: measured about 23 times slower (162 against 7 microseconds on 500 values), and the study's power table makes about a million PAV calls |
 | Decomposition | MCB, DSC, UNC from the CORP recalibration, for Brier and log score; the identity holds exactly | Murphy's binned split: depends on bins and has a within-bin term |
 | Calibration test | Resample outcomes from the forecasts (y* ~ Bernoulli(p)), p-value = share of resampled MCB at least the observed, counting the observed sample | Hosmer-Lemeshow: binned, and its chi-squared reference is poor on small samples |
 | Log score at p = 0 or 1 | Raise if an outcome given probability 0 happens | Returning inf or clipping p: the mean hides which forecast caused it, or the score is quietly changed |
