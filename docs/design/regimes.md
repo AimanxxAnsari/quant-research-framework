@@ -1,7 +1,8 @@
 # Regime models (Pillar 13)
 
 Package: `src/quant_research/regimes/`. Decisions: [ADR-0080](../decisions/ADR-0080-pillar13-scope.md)
-(scope), [ADR-0081](../decisions/ADR-0081-regime-conventions.md) (conventions).
+(scope), [ADR-0081](../decisions/ADR-0081-regime-conventions.md) (conventions),
+[ADR-0082](../decisions/ADR-0082-change-points-and-baseline.md) (change points and baseline).
 
 ## Purpose
 Find volatility regimes in daily Treasury and FX returns, in a way that could be used in real
@@ -12,8 +13,8 @@ checked on simulated data with known states.
 | Step | Content | Status |
 |---|---|---|
 | 13.1 | Markov-switching model: Hamilton filter, Kim smoother, EM, Viterbi; real-time refits; known-answer tests and statsmodels cross-check | in review |
-| 13.2 | PELT, Bayesian online change points, the volatility-threshold baseline | to do |
-| 13.3 | Simulation study, `qrf study pillar13` | to do |
+| 13.2 | PELT, Bayesian online change points, the volatility-threshold baseline | in review |
+| 13.3 | Simulation study, `qrf study pillar13` | in review |
 | 13.4 | Pre-registration of the real-data question | to do (owner approval) |
 | 13.5 | Real-data study and README section | to do |
 
@@ -45,7 +46,36 @@ All recursions run on logs. States are sorted by variance after every fit.
 | `markov.py` | `MarkovSwitchingParams` (frozen, validated, `sorted_by_variance`), `hamilton_filter`, `kim_smoother`, `viterbi` |
 | `em.py` | `EMConfig`, `fit_markov_switching` (multi-start or warm start), `MarkovSwitchingFit` with BIC |
 | `realtime.py` | `RefitSpec`, `realtime_probabilities`: expanding refits every 21 days, filtered and next-day probabilities, refit table |
-| `evaluate.py` | `switches`, `detection_delays`, `accuracy`, `event_average` for scoring against known states |
+| `evaluate.py` | `switches`, `detection_delays`, `accuracy`, `event_average` for scoring against known states; `score_alarms` for change points |
+| `changepoints.py` | `pelt` (and `optimal_partitioning`, its unpruned reference), `bocpd` with alarms |
+| `threshold.py` | `vol_threshold`: EWMA volatility above its expanding median |
+| `simulate.py` | `piecewise_normal`: segments with known change days |
+
+## Change points and the baseline
+**PELT** minimises $\sum_{\text{segments}} n_s \ln \hat\sigma_s^2 + \beta \cdot (\text{changes})$ with
+$\beta = 3 \ln T$, pruning any candidate start $s$ with $F(s) + C(s, t) > F(t)$; this is exact
+for this cost.
+
+**BOCPD** keeps the run-length posterior $p(r_t \mid r_{1:t})$. With hazard $H$ and the Student-t
+predictive $\pi_t^{(r)}$ of a Normal-Gamma segment:
+
+$$p(r_t = r + 1, x_{1:t}) = p(r_{t-1} = r, x_{1:t-1})\, \pi_t^{(r)} (1 - H), \qquad p(r_t = 0, x_{1:t}) = \sum_r p(r_{t-1} = r, x_{1:t-1})\, \pi_t^{(r)} H.$$
+
+An alarm is raised when the most probable run length drops (ADR-0082).
+
+**Volatility threshold:** turbulent on day $t$ when $f_t > \operatorname{median}(f_1, \dots, f_t)$,
+with $f_t$ the EWMA forecast of day $t+1$'s variance.
+
+## Simulation study (13.3)
+`studies/pillar13_sim.py` runs four markets with fixed seeds (40 paths of 3,000 days each):
+the Pillar 5 regime generator, the same chain with equal means (only volatility switches),
+GARCH(1,1)-t with no regimes, and constant-volatility normal returns. On each path the
+two-state model is refitted every 21 days from day 1,000, and six rules are run on the
+out-of-sample days: buy and hold, regime targeting, GARCH-t targeting, EWMA targeting, binary
+regime and binary threshold (definitions in the module docstring and ADR-0080). Paths run in
+parallel processes; each path's seed fixes its result, so the output does not depend on the
+number of workers. `studies/pillar13.py` writes `reports/pillar13/sim_*.csv`, two charts and
+the README section.
 
 ## Three probabilities, and which one a decision may use
 | Probability | Information | Use |
@@ -68,3 +98,11 @@ All recursions run on logs. States are sorted by variance after every fit.
 | Labels | the same fit from a start with the states swapped |
 | EM vs statsmodels MLE (fitted on percent returns) | sigmas within 1%, staying probabilities within 0.002, log-likelihood within 3 (the first-day convention differs) |
 | Pure normal data | BIC prefers one state |
+| PELT vs unpruned optimal partitioning | identical change days (five seeds, two settings) |
+| PELT on three-segment volatility changes | every change found within 30 days, no false ones, median error at most 5 days |
+| PELT on 2,000 days of pure noise | at most one change across ten samples |
+| BOCPD with a near-zero hazard | predictive equals the closed-form Normal-Gamma Student t to 1e-9 |
+| BOCPD, cutting the sample after day t | run length, predictive and alarms up to t unchanged |
+| BOCPD on volatility changes | at least 90% detected, median delay at most 20 days, fewer than 3 false alarms per 1,000 days |
+| BOCPD on pure noise | fewer than 2 false alarms per 1,000 days |
+| Volatility threshold | equals the Pillar 11 EWMA, no look-ahead, flags a tripling of volatility |

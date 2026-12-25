@@ -13,13 +13,16 @@ only appends: there is no update or delete. Rules checked on the way in:
 - a resolution must match its forecast's rule (source, dataset, observation date) and comes no
   earlier than ``resolve_after``;
 - a sealed forecast (``opens_on`` set) is never resolved or scored before ``opens_on``;
-- the value must have been first seen after the forecast was made, or it was no forecast.
+- the outcome must equal the rule's transform of its inputs (recomputed on every read);
+- the outcome must not have been fully known when the forecast was made: the latest input
+  was first seen after ``created_at``, or it was no forecast.
 
 The clock is always passed in (``resolved_at``, ``today``); nothing here reads the system time.
 """
 
 from __future__ import annotations
 
+import math
 import os
 from dataclasses import dataclass
 from datetime import date, datetime
@@ -34,6 +37,7 @@ from quant_research.forecast.chain import (
 )
 from quant_research.forecast.errors import (
     DuplicateForecastError,
+    InvalidForecastError,
     LedgerIntegrityError,
     ResolutionError,
     SealedForecastError,
@@ -43,6 +47,7 @@ from quant_research.forecast.records import (
     JsonDict,
     ResolutionRecord,
 )
+from quant_research.forecast.transforms import apply_transform
 
 
 def is_open(record: ForecastRecord, today: date) -> bool:
@@ -111,7 +116,7 @@ def _check_rules(entries: tuple[Entry, ...]) -> LedgerState:
             try:  # a chain rebuilt by hand must still keep the resolution rules
                 ensure_open(target, r.resolved_at.date())
                 _check_resolution(target, r)
-            except (SealedForecastError, ResolutionError) as exc:
+            except (SealedForecastError, ResolutionError, InvalidForecastError) as exc:
                 raise LedgerIntegrityError(f"entry {e.seq}: {exc}") from exc
             resolutions[r.forecast_id] = r
     return LedgerState(entries, forecasts, resolutions)
@@ -119,15 +124,22 @@ def _check_rules(entries: tuple[Entry, ...]) -> LedgerState:
 
 def _check_resolution(f: ForecastRecord, r: ResolutionRecord) -> None:
     rule = f.resolution
-    if (r.source, r.dataset, r.observation_date) != (
+    if (r.source, r.dataset, r.observation_dates) != (
         rule.source,
         rule.dataset,
-        rule.observation_date,
+        rule.observation_dates,
     ):
         raise ResolutionError(
             f"resolution of {f.forecast_id!r} reads {r.source}/{r.dataset} on "
-            f"{r.observation_date}, but the rule says {rule.source}/{rule.dataset} on "
-            f"{rule.observation_date}"
+            f"{[d.isoformat() for d in r.observation_dates]}, but the rule says "
+            f"{rule.source}/{rule.dataset} on {[d.isoformat() for d in rule.observation_dates]}"
+        )
+    expected = apply_transform(rule.transform, [i.value for i in r.inputs])
+    # Recomputed with the same code, so only last-digit libm differences are tolerated.
+    if not math.isclose(r.value, expected, rel_tol=1e-12, abs_tol=1e-12):
+        raise ResolutionError(
+            f"resolution of {f.forecast_id!r} says {r.value!r}, but {rule.transform} of its "
+            f"inputs gives {expected!r}"
         )
     if r.resolved_at.date() < rule.resolve_after:
         raise ResolutionError(

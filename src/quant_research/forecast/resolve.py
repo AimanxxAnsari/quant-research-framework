@@ -1,6 +1,8 @@
 """Settle a forecast on the value first published for its observation date (ADR-0070).
 
-Macro series such as CPI are revised after release. A forecast is judged on what was first
+Macro series such as CPI are revised after release. A target built from several observations
+(a year-on-year change, a variance over h days) reads every input at its own first release,
+each with its own snapshot hash (ADR-0073). A forecast is judged on what was first
 published, because that is what the forecaster was trying to call, and a later revision must
 never flip a score that was already counted. The raw store (ADR-0003) keeps every download as
 an immutable, hashed snapshot, so "first published" is read as: the value in the earliest
@@ -25,7 +27,13 @@ from datetime import date, datetime
 from typing import Protocol
 
 from quant_research.forecast.errors import InvalidForecastError, ResolutionError
-from quant_research.forecast.records import ForecastRecord, ResolutionRecord, need_utc
+from quant_research.forecast.records import (
+    ForecastRecord,
+    ResolutionRecord,
+    ResolvedInput,
+    need_utc,
+)
+from quant_research.forecast.transforms import apply_transform
 
 
 @dataclass(frozen=True)
@@ -82,20 +90,23 @@ def first_published(snapshots: Sequence[VintageSnapshot], observation_date: date
 def resolve(
     record: ForecastRecord, source: SnapshotSource, resolved_at: datetime
 ) -> ResolutionRecord:
-    """Build the resolution record for ``record`` from its first-published outcome.
+    """Build the resolution record for ``record`` from first-published inputs (ADR-0073).
 
-    The ledger checks the rest (sealed dates, ``resolve_after``, look-ahead) when the record is
-    appended, so this function stays a pure lookup.
+    Each observation date is read at its own first release, with its own snapshot hash, and
+    the rule's transform turns the inputs into the outcome. The ledger checks the rest (sealed
+    dates, ``resolve_after``, look-ahead) when the record is appended.
     """
     rule = record.resolution
-    found = first_published(source.snapshots(rule.source, rule.dataset), rule.observation_date)
+    snaps = source.snapshots(rule.source, rule.dataset)
+    inputs = []
+    for d in rule.observation_dates:
+        found = first_published(snaps, d)
+        inputs.append(ResolvedInput(d, found.value, found.first_seen_at, found.snapshot_sha256))
     return ResolutionRecord(
         forecast_id=record.forecast_id,
         resolved_at=resolved_at,
-        observation_date=rule.observation_date,
-        value=found.value,
+        value=apply_transform(rule.transform, [i.value for i in inputs]),
         source=rule.source,
         dataset=rule.dataset,
-        first_seen_at=found.first_seen_at,
-        snapshot_sha256=found.snapshot_sha256,
+        inputs=tuple(inputs),
     )

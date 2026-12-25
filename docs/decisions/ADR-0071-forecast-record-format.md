@@ -1,7 +1,8 @@
 # ADR-0071: Forecast record format and ledger conventions
 
 - **Date:** 2026-12-25
-- **Status:** accepted
+- **Status:** accepted; resolution rule and resolution fields amended by
+  [ADR-0073](ADR-0073-multi-observation-targets.md) before the first entry
 
 ## Context
 ADR-0070 makes the forecast ledger a public, append-only, hash-chained file. Once real

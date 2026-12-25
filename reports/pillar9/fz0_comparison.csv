@@ -1,0 +1,11 @@
+comparison,days,right,wrong
+Two equally noisy oracles (size),1000,,0.045
+"Oracle vs Normal, true volatility",1000,0.057,0.015
+Oracle vs Oracle x 0.8,1000,0.4945,0.0
+Oracle vs Constant volatility (t),1000,0.69,0.0
+Oracle vs Historical simulation 250d,1000,0.6565,0.0
+Two equally noisy oracles (size),2500,,0.047
+"Oracle vs Normal, true volatility",2500,0.1515,0.0015
+Oracle vs Oracle x 0.8,2500,0.9075,0.0
+Oracle vs Constant volatility (t),2500,0.968,0.0
+Oracle vs Historical simulation 250d,2500,0.9645,0.0

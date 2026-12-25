@@ -2,7 +2,8 @@
 
 Package: `src/quant_research/forecast/`. Decisions: [ADR-0070](../decisions/ADR-0070-pillar12-forecast-ledger-scope.md)
 (scope), [ADR-0071](../decisions/ADR-0071-forecast-record-format.md) (record format),
-[ADR-0072](../decisions/ADR-0072-scoring-conventions.md) (scoring conventions).
+[ADR-0072](../decisions/ADR-0072-scoring-conventions.md) (scoring conventions),
+[ADR-0073](../decisions/ADR-0073-multi-observation-targets.md) (targets built from several observations).
 
 ## Purpose
 Keep an honest public track record of forecasts. Each forecast is logged when it is made,
@@ -26,7 +27,8 @@ charts and scores then come from the ledger alone.
 | `records.py` | `Target`, `Horizon`, `ResolutionRule`, payloads (`ProbabilityForecast`, `QuantileForecast`, `DistributionForecast`), `ForecastRecord`, `ResolutionRecord`; all frozen and validated on construction |
 | `chain.py` | `canonical`, `entry_hash`, `Entry`, `verify_lines(lines, expected_head)`, `assert_append_only(old, new)` |
 | `ledger.py` | `Ledger(path)`: `state`, `append_forecast`, `append_resolution`, `resolved_pairs(today)`; `ensure_open`, the one sealed-date guard |
-| `resolve.py` | `VintageSnapshot`, `SnapshotSource` protocol, `first_published`, `resolve` |
+| `transforms.py` | `apply_transform`: `level`, `difference`, `pct_change`, `sum_sq_log_returns` (ADR-0073) |
+| `resolve.py` | `VintageSnapshot`, `SnapshotSource` protocol, `first_published`, `resolve` (every input at its own first release) |
 | `scores.py` | `brier`, `log_score_binary`, `log_score_normal`, `log_score_t`, `pinball`, `fz0`, `normal_var_es` (known answer) |
 | `calibration.py` | `reliability` (CORP curve), `decompose` (MCB, DSC, UNC for Brier or log score), `mcb_test` (resampling p-value) |
 | `pit.py` | `pit_normal`, `pit_t`, `z_normal`, `z_t` (normal scores without float saturation), `berkowitz`, `berkowitz_z` |
@@ -49,10 +51,11 @@ on GitHub, or the coordinator's monthly tag.
 | Chain, canonical form, `seq` order | `LedgerIntegrityError` |
 | Forecast ids are unique | `DuplicateForecastError` (on append) |
 | Entry times never go backwards | `LedgerIntegrityError` |
-| A resolution names a logged, unresolved forecast and matches its rule (source, dataset, observation date) | `ResolutionError` |
+| A resolution names a logged, unresolved forecast and matches its rule (source, dataset, observation dates) | `ResolutionError` |
+| The outcome equals the rule's transform of the recorded inputs | `ResolutionError` |
 | No resolution before `resolve_after` | `ResolutionError` |
 | No resolution of a sealed forecast before `opens_on`; scoring skips it too | `SealedForecastError` |
-| The outcome was first seen after the forecast was made | `ResolutionError` |
+| The last input was first seen after the forecast was made | `ResolutionError` |
 
 When the file is replayed, the same resolution rules run again, so a chain someone rebuilt by
 hand (with fresh hashes) that settles a sealed forecast early still fails.
@@ -63,6 +66,17 @@ contains the observation date, and returns its value, retrieval time and SHA-256
 revisions are ignored. The raw store keeps every download (ADR-0003), so this works for
 revised series such as CPI without a new data source. It is the first value our downloads
 saw, so the retrieval time is an upper bound on the release time (ADR-0070).
+
+Targets built from several observations (ADR-0073) name their dates and a transform. Each
+input is read at its own first release and stored with its own snapshot hash, and the outcome
+is the transform of the inputs:
+
+| Target | Dates | Transform |
+|---|---|---|
+| A level, such as the unemployment rate | 1 | `level` |
+| A change, such as a yield move over a month | 2 | `difference` |
+| Year-on-year CPI inflation, percent | 2, a year apart | `pct_change` |
+| Variance over $h$ days (Pillar 11) | $h + 1$ prices | `sum_sq_log_returns`: $\sum_{i=1}^{h} (\ln x_i - \ln x_{i-1})^2$ |
 
 ## Scoring (step 12.2)
 All scores are lower-is-better and returned per forecast (ADR-0072).
