@@ -58,3 +58,48 @@ The affected tests from both runs:
 | FX short list, corrected | 1.000 | 0 | 0.454 | 1.000 |
 | FX screen, first run | 1.000 | 0 | 0.711 | 1.000 |
 | FX screen, corrected | 1.000 | 0 | 0.739 | 1.000 |
+
+### Real data: holdout A (opened once)
+
+Holdout A runs from 2020-01-02 to 2026-12-09 (data through
+2026-12-09). It was opened once, on 2026-12-25, from commit
+`0357d42`, with the selections fixed by the development results. A first attempt the
+same day stopped in the development re-check before any holdout statistic was computed: a few
+Kalman trials differed from the committed development Sharpe ratios by more than the old
+tolerance, most likely from a system maths library change. The tolerance was raised to
+1e-06 in a dated Deviation (pre-registration, 2026-12-25) before this
+run. In this run the largest development gap was 1.8e-08, and
+4 trials were over 1e-9.
+
+- The trial picked in each family (the best development trial, as no trial survived StepM or BHY) has a 95% interval that lies above zero in no family.
+- Treasury butterflies, 2-10-30 distance: Sharpe ratio -0.10 (interval -0.85 to +0.65, includes zero).
+- FX short list, AUD/CAD distance: Sharpe ratio +0.48 (interval -0.28 to +1.24, includes zero).
+- FX screen, sscore static 1.25: Sharpe ratio -0.13 (interval -0.87 to +0.62, includes zero).
+- Treasury butterflies, average of all trials: Sharpe ratio -4.42 (interval -5.18 to -3.66, below zero).
+- FX short list, average of all trials: Sharpe ratio -0.26 (interval -1.01 to +0.49, includes zero).
+- FX screen, average of all trials: Sharpe ratio -0.43 (interval -1.17 to +0.32, includes zero).
+- After Holm across the three families, the stop-loss changes the family average's Sharpe ratio significantly in no family. Before the adjustment it would be significant for Treasury butterflies (-0.45, p = 0.028).
+
+**Picked trials and family averages, without and with the stop-loss** (Lo 2002 intervals):
+
+|  | Sharpe, no stop | 95% interval, no stop | Sharpe, stop-loss | 95% interval, stop-loss | days |
+|---|---|---|---|---|---|
+| Treasury butterflies: 2-10-30 distance | -0.10 | -0.85 to 0.65 | -0.21 | -0.95 to 0.54 | 1735 |
+| Treasury butterflies: family average | -4.42 | -5.18 to -3.66 | -4.87 | -5.63 to -4.10 | 1735 |
+| FX short list: AUD/CAD distance | 0.48 | -0.28 to 1.24 | 0.63 | -0.13 to 1.39 | 1688 |
+| FX short list: family average | -0.26 | -1.01 to 0.49 | -0.24 | -0.99 to 0.50 | 1731 |
+| FX screen: sscore static 1.25 | -0.13 | -0.87 to 0.62 | -0.13 | -0.87 to 0.62 | 1731 |
+| FX screen: family average | -0.43 | -1.17 to 0.32 | -0.43 | -1.17 to 0.32 | 1731 |
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="reports/pillar6/figures/real_holdout-dark.png"><img src="reports/pillar6/figures/real_holdout.png" alt="Holdout A Sharpe ratios with 95% intervals" width="100%"></picture>
+
+**Stop-loss against no stop on holdout A** (H6, Ledoit-Wolf test on each family's average):
+
+|  | difference (stop minus no stop) | p | p (Holm) |
+|---|---|---|---|
+| Treasury butterflies | -0.45 | 0.028 | 0.084 |
+| FX short list | +0.02 | 0.922 | 1.000 |
+| FX screen | +0.00 | 1.000 | 1.000 |
+
+Holdout B is frozen with the same selections: it uses data after 2026-12-09 and opens
+on or after 2027-12-01.
