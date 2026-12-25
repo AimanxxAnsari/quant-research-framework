@@ -1,0 +1,101 @@
+"""Settle a forecast on the value first published for its observation date (ADR-0070).
+
+Macro series such as CPI are revised after release. A forecast is judged on what was first
+published, because that is what the forecaster was trying to call, and a later revision must
+never flip a score that was already counted. The raw store (ADR-0003) keeps every download as
+an immutable, hashed snapshot, so "first published" is read as: the value in the earliest
+snapshot, by retrieval time, that contains the observation date. That snapshot's hash goes in
+the resolution record, so anyone with the raw store can check it.
+
+Caveat: this is the first value the raw store saw. Downloads happen on the refresh schedule,
+so the retrieval time is an upper bound on the release time, and a revision made between the
+release and the next download would be missed. ALFRED vintages would close that gap; they are
+left for later (ADR-0070).
+
+The snapshot source is injected (``SnapshotSource``), so this module needs no warehouse and
+the tests use small fakes. An adapter over ``RawStore`` comes with the logging command.
+"""
+
+from __future__ import annotations
+
+import math
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
+from datetime import date, datetime
+from typing import Protocol
+
+from quant_research.forecast.errors import InvalidForecastError, ResolutionError
+from quant_research.forecast.records import ForecastRecord, ResolutionRecord, need_utc
+
+
+@dataclass(frozen=True)
+class VintageSnapshot:
+    """One raw download parsed into observation date -> value, with its hash and time."""
+
+    sha256: str
+    retrieved_at: datetime
+    values: Mapping[date, float]
+
+    def __post_init__(self) -> None:
+        need_utc("retrieved_at", self.retrieved_at)
+
+
+class SnapshotSource(Protocol):
+    """Anything that can list the parsed snapshots of one raw dataset."""
+
+    def snapshots(self, source: str, dataset: str) -> Sequence[VintageSnapshot]:
+        """Every stored snapshot of ``source``/``dataset``, in any order."""
+        ...
+
+
+@dataclass(frozen=True)
+class FirstPublished:
+    """The first value seen for an observation date, and where it was seen."""
+
+    value: float
+    first_seen_at: datetime
+    snapshot_sha256: str
+
+
+def first_published(snapshots: Sequence[VintageSnapshot], observation_date: date) -> FirstPublished:
+    """Value for ``observation_date`` in the earliest snapshot that has it.
+
+    Raises ``ResolutionError`` if no snapshot has the date yet, and ``InvalidForecastError`` if
+    the first value is not finite (a missing value must not settle a forecast). Two snapshots
+    with the same retrieval time are ambiguous and also raise.
+    """
+    ordered = sorted(snapshots, key=lambda s: s.retrieved_at)
+    times = [s.retrieved_at for s in ordered]
+    if len(set(times)) != len(times):
+        raise ResolutionError("two snapshots share a retrieval time; first release is ambiguous")
+    for snap in ordered:
+        if observation_date in snap.values:
+            value = float(snap.values[observation_date])
+            if not math.isfinite(value):
+                raise InvalidForecastError(
+                    f"first published value for {observation_date} is not finite"
+                )
+            return FirstPublished(value, snap.retrieved_at, snap.sha256)
+    raise ResolutionError(f"no snapshot contains {observation_date.isoformat()} yet")
+
+
+def resolve(
+    record: ForecastRecord, source: SnapshotSource, resolved_at: datetime
+) -> ResolutionRecord:
+    """Build the resolution record for ``record`` from its first-published outcome.
+
+    The ledger checks the rest (sealed dates, ``resolve_after``, look-ahead) when the record is
+    appended, so this function stays a pure lookup.
+    """
+    rule = record.resolution
+    found = first_published(source.snapshots(rule.source, rule.dataset), rule.observation_date)
+    return ResolutionRecord(
+        forecast_id=record.forecast_id,
+        resolved_at=resolved_at,
+        observation_date=rule.observation_date,
+        value=found.value,
+        source=rule.source,
+        dataset=rule.dataset,
+        first_seen_at=found.first_seen_at,
+        snapshot_sha256=found.snapshot_sha256,
+    )

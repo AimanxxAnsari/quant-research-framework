@@ -1,0 +1,70 @@
+# Regime models (Pillar 13)
+
+Package: `src/quant_research/regimes/`. Decisions: [ADR-0080](../decisions/ADR-0080-pillar13-scope.md)
+(scope), [ADR-0081](../decisions/ADR-0081-regime-conventions.md) (conventions).
+
+## Purpose
+Find volatility regimes in daily Treasury and FX returns, in a way that could be used in real
+time, and test whether they add anything over simpler volatility rules. Every method is first
+checked on simulated data with known states.
+
+## Steps
+| Step | Content | Status |
+|---|---|---|
+| 13.1 | Markov-switching model: Hamilton filter, Kim smoother, EM, Viterbi; real-time refits; known-answer tests and statsmodels cross-check | in review |
+| 13.2 | PELT, Bayesian online change points, the volatility-threshold baseline | to do |
+| 13.3 | Simulation study, `qrf study pillar13` | to do |
+| 13.4 | Pre-registration of the real-data question | to do (owner approval) |
+| 13.5 | Real-data study and README section | to do |
+
+## Model
+For daily log returns $r_t$ and a hidden state $s_t \in \{0, \dots, k-1\}$:
+
+$$r_t \mid s_t = j \sim \mathcal N(\mu_j, \sigma_j^2), \qquad P_{ij} = \Pr(s_t = j \mid s_{t-1} = i).$$
+
+**Hamilton filter.** With $\xi_{t|t-1}$ the predicted and $\xi_{t|t}$ the filtered state
+probabilities and $\eta_t(j)$ the density of $r_t$ in state $j$:
+
+$$\xi_{t|t}(j) = \frac{\xi_{t|t-1}(j)\,\eta_t(j)}{\sum_i \xi_{t|t-1}(i)\,\eta_t(i)}, \qquad \xi_{t+1|t} = \xi_{t|t}^\top P, \qquad \ln L = \sum_t \ln \sum_j \xi_{t|t-1}(j)\,\eta_t(j).$$
+
+**Kim smoother.** Backwards from $\xi_{T|T}$:
+
+$$\xi_{t|T}(i) = \xi_{t|t}(i) \sum_j P_{ij}\,\frac{\xi_{t+1|T}(j)}{\xi_{t+1|t}(j)}.$$
+
+**EM (Baum-Welch).** With $\gamma_t = \xi_{t|T}$ and the smoothed joint
+$\Pr(s_t = i, s_{t+1} = j \mid \text{all}) = \xi_{t|t}(i) P_{ij}\, \xi_{t+1|T}(j) / \xi_{t+1|t}(j)$:
+
+$$\mu_j = \frac{\sum_t \gamma_t(j) r_t}{\sum_t \gamma_t(j)}, \quad \sigma_j^2 = \frac{\sum_t \gamma_t(j)(r_t - \mu_j)^2}{\sum_t \gamma_t(j)}, \quad P_{ij} \propto \sum_t \Pr(s_t = i, s_{t+1} = j \mid \text{all}).$$
+
+All recursions run on logs. States are sorted by variance after every fit.
+
+## Modules
+| Module | Contents |
+|---|---|
+| `base.py` | `RegimeEstimationError`, input checks, `log_safe` |
+| `markov.py` | `MarkovSwitchingParams` (frozen, validated, `sorted_by_variance`), `hamilton_filter`, `kim_smoother`, `viterbi` |
+| `em.py` | `EMConfig`, `fit_markov_switching` (multi-start or warm start), `MarkovSwitchingFit` with BIC |
+| `realtime.py` | `RefitSpec`, `realtime_probabilities`: expanding refits every 21 days, filtered and next-day probabilities, refit table |
+| `evaluate.py` | `switches`, `detection_delays`, `accuracy`, `event_average` for scoring against known states |
+
+## Three probabilities, and which one a decision may use
+| Probability | Information | Use |
+|---|---|---|
+| predicted $\xi_{t\mid t-1}$ | returns up to $t-1$ | the forecast for day $t$ made at the close of $t-1$ |
+| filtered $\xi_{t\mid t}$ | returns up to $t$ | real-time state, only with parameters fitted up to $t$ |
+| smoothed $\xi_{t\mid T}$ | the whole sample | description and dating only |
+
+## Known answers (tested)
+| Check | Expected |
+|---|---|
+| Filter and smoother at the true parameters vs statsmodels `MarkovRegression` | log-likelihood to 1e-8, probabilities to 1e-10 |
+| One state | log-likelihood equals the normal likelihood |
+| 200,000 days | finite log-likelihood, probabilities sum to one |
+| Cutting the sample after day t | filtered probability at t unchanged; also for the real-time refit runner |
+| Smoother | equals the filter on the last day; expected moves out of each state equal time spent there |
+| Accuracy on 10,000 days of `regime_switching` | filtered above 90%, smoothed at least a point higher; Viterbi agrees with the smoothed argmax on 97% of days |
+| Detection delay, calm to turbulent | filtered median between 0.5 and 10 days; smoothed mean lower |
+| EM on 10,000 days | sigmas within 5%, staying probabilities within 0.01, means within 4 standard errors; likelihood never falls between iterations |
+| Labels | the same fit from a start with the states swapped |
+| EM vs statsmodels MLE (fitted on percent returns) | sigmas within 1%, staying probabilities within 0.002, log-likelihood within 3 (the first-day convention differs) |
+| Pure normal data | BIC prefers one state |
