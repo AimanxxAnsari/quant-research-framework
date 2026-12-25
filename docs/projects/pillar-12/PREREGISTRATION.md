@@ -1,8 +1,8 @@
 # Pre-registration: the Pillar 12 forecast ledger, what it scores and what counts as a pass
 
-**Status:** DRAFT, waiting for the owner's approval (owner decision of 2026-12-25: Pillar 12
-gets its own pre-registration, separate from ADR-0070). Once approved, the coordinator merges
-it and tags `pillar12-preregistration`. `qrf ledger log` refuses to write before that tag
+**Status:** approved by the owner on 2026-12-25 (given to the coordinator), with every choice
+in section 8 as recommended. Pillar 12 gets its own pre-registration, separate from ADR-0070
+(owner decision of 2026-12-25). The coordinator merges it and tags `pillar12-preregistration`. `qrf ledger log` refuses to write before that tag
 exists, so no real forecast is logged and no real score exists before this plan is fixed. Any
 later change is a new, dated section at the end; nothing above it is edited.
 
@@ -107,7 +107,7 @@ All scores are lower-is-better. Tests use 5% unless stated, with Holm within eac
   after they reach 200 settled calls.
 - **Before that:** the ledger is public and anyone can score it, but the repo shows only counts
   (logged, settled, pending, sealed, skipped). No score, PIT or test is computed or reported
-  before the confirmatory read (see open question 2).
+  before the confirmatory read (section 8, choice 2).
 
 ## 5. Sealed holdout signals
 - Signals inside a pre-registered forward holdout (Pillar 4 holdout B, Pillar 7, Pillar 10,
@@ -120,15 +120,16 @@ All scores are lower-is-better. Tests use 5% unless stated, with Holm within eac
 - Logging sealed signals is optional and decided per pillar by the coordinator; it changes no
   existing pre-registration.
 
-## 6. VaR and ES (Pillar 9): open question 1 for the owner
+## 6. VaR and ES (Pillar 9)
 With weekly logging, a 97.5% one-day VaR has about 1.3 expected breaches a year, so no
-coverage test or FZ0 comparison has useful power within this plan's horizon. Options:
-- (A, recommended) Log Pillar 9's VaR and ES weekly for the record, report counts and mean FZ0
+coverage test or FZ0 comparison has useful power within this plan's horizon. Decided (section 8,
+choice 1): option A.
+- (A, chosen) Log Pillar 9's VaR and ES weekly for the record, report counts and mean FZ0
   against historical simulation descriptively, and run no test here. Pillar 9's own full-history
   backtest already answers the coverage questions.
-- (B) Log daily through a scheduled job. Enough breaches for tests in a few years, but it needs
+- (B, not chosen) Log daily through a scheduled job. Enough breaches for tests in a few years, but it needs
   the data pipeline in CI (rejected once already, ADR-0070).
-Either way Pillar 9 needs a new `var_es` payload type (ES is not a quantile), added by its own
+Pillar 9 needs a new `var_es` payload type (ES is not a quantile), added by its own
 ADR before the first record.
 
 ## 7. What counts as a pass
@@ -143,17 +144,19 @@ ADR before the first record.
 These verdicts are reported as computed, in a README section generated from the ledger, whatever
 they show.
 
-## 8. Open questions for the owner
-1. **Pillar 9 VaR and ES** (section 6): recommended (A), log weekly and report descriptively,
-   no test.
-2. **What to show before the read:** recommended, counts only. Showing PIT histograms or
-   running scores earlier is more interesting to follow, but it lets anyone (including us)
-   react to interim results, for example by changing the forecasters.
-3. **Is Roll21 worth logging** next to GARCH-N? Recommended yes: without a baseline logged at
-   the same moment, "GARCH-N is calibrated" says nothing about whether it is useful. It doubles
-   the records to 96 a week, which costs nothing.
-4. **Minimums:** 104 settled weekly forecasts per series (two years) and 200 settled calls per
-   yes/no source, as set out in section 4. 200 follows the owner's "about 200"; the step 12.2
+## 8. Choices approved by the owner (2026-12-25, given to the coordinator)
+1. **Pillar 9 VaR and ES** (section 6): logged weekly and reported descriptively (counts and
+   mean FZ0 against historical simulation), with no test.
+2. **Before the confirmatory read:** counts only (logged, settled, pending, sealed, skipped).
+   No score, PIT or test is computed or shown earlier, so nobody (including us) can react to
+   interim results, for example by changing the forecasters.
+3. **Roll21 is kept** as a logged baseline next to GARCH-N, logged at the same moment, so the
+   forward test says whether GARCH-N is useful and not only whether it is calibrated. 96
+   records a week.
+4. **Minimums and timing** as in section 4: 104 settled weekly forecasts per series and 200
+   settled calls per yes/no source before testing; one read from 2029-01-31, at the latest
+   2029-06-30; at that backstop a series with 52 to 103 settled forecasts is still tested, and
+   one with fewer is listed as "too few". 200 follows the owner's "about 200"; the step 12.2
    simulation gives 85.5% power against an overconfident caller at 208 calls.
 
 ## 9. What will be published
