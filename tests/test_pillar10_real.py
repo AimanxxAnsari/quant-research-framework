@@ -192,6 +192,15 @@ def test_compute_and_report_run_end_to_end(market: Market, tmp_path: Path) -> No
     for fig in (rep.FIG_WEALTH, rep.FIG_SHARPE, rep.FIG_CURVE):
         assert (tmp_path / fig).exists()
         assert (tmp_path / fig.replace(".png", "-dark.png")).exists()
+    # resuming after a stop keeps the headline files byte for byte and redoes the rest
+    before = {p.name: p.read_bytes() for p in folder.glob("*.csv")}
+    (folder / "exposures.csv").unlink()
+    meta2 = real.compute(synthetic_inputs(market), CONFIG, folder, {"git_commit": "def"},
+                         workers=2, reuse_headline=True)  # fmt: skip
+    assert meta2["headline_reused"] is True
+    for name in ("h1.csv", "monthly_x1.csv", "sensitivities.csv", "positions.csv"):
+        assert (folder / name).read_bytes() == before[name]
+    assert (folder / "exposures.csv").read_bytes() == before["exposures.csv"]
 
 
 # ------------------------------------------------------------------ holdout

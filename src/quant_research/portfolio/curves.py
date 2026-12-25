@@ -37,6 +37,8 @@ from quant_research.errors import InvalidParameterError, MisalignedDataError, Mi
 from quant_research.pairs.simulate import nelson_siegel_loadings
 from quant_research.portfolio.errors import EstimationError
 
+BAD_RESIDUAL = 1e6  # percent; returned for parameters with no finite curve
+
 log = logging.getLogger(__name__)
 
 FloatArray = npt.NDArray[np.float64]
@@ -113,6 +115,10 @@ def par_yields(params: CurveParams, maturities: npt.ArrayLike) -> FloatArray:
     year or less pay once at maturity, so c = 100 (1 / d(n) - 1) / n."""
     n = _maturities(maturities)
     out = np.empty_like(n)
+    with np.errstate(over="ignore", under="ignore"):
+        d_all = discount(params, np.r_[n, np.arange(1, round(2.0 * float(n.max())) + 1) / 2.0])
+    if not (np.isfinite(d_all).all() and (d_all > 0.0).all()):
+        raise InvalidParameterError("these parameters give a zero or infinite discount factor")
     for i, m in enumerate(n):
         if m <= 0.5:
             out[i] = 100.0 * (1.0 / float(discount(params, [m])[0]) - 1.0) / m
@@ -205,7 +211,12 @@ def fit_svensson_par(maturities: npt.ArrayLike, par: npt.ArrayLike) -> CurveFit:
         return CurveParams(float(x[0]), float(x[1]), float(x[2]), float(x[3]), t1, t2)
 
     def resid(x: FloatArray) -> FloatArray:
-        out: FloatArray = par_yields(unpack(x), n) - y
+        # the optimiser may try decays so extreme that a discount factor under- or overflows;
+        # a large residual sends it back instead of crashing the fit
+        try:
+            out: FloatArray = par_yields(unpack(x), n) - y
+        except InvalidParameterError:
+            return np.full(len(n), BAD_RESIDUAL)
         return out
 
     x0 = np.array([*start.betas, np.log(start.tau1),

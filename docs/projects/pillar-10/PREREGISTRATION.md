@@ -160,7 +160,22 @@ tables of every headline and "reported alongside" number, and this document. Any
 listed below in a dated section with the reason.
 
 ## Deviations
-None yet.
+
+### 2026-12-25: the first run stopped in the descriptive part; the headline was not re-run
+The first run of `qrf study pillar10-real` (code commit `9a972ea`, no uncommitted files)
+wrote every headline file (H1 to H3, the reported-alongside tables, the cost sweep) and the
+exploratory sensitivities, then stopped in the section 8 Svensson fits: on one day the
+optimiser tried decay times so extreme that a discount factor underflowed to zero, and the
+par-yield formula divided by it. Those files were committed unchanged (commit `7786625`)
+before anything else was touched.
+
+The fix: the par-yield formula now refuses parameters whose discount factors are zero or
+infinite, and the fit treats such a trial point as a very bad fit and moves on. The study now
+reuses committed headline files instead of recomputing them, so the second run (recorded in
+`reports/pillar10/real/manifest.json` with `headline_reused: true`) computed only the
+descriptive part, the holdout freeze and the report. No headline number comes from the second
+run, and no headline number was computed twice. Both runs read the same warehouse: its files
+were last written on 2026-12-11, before either run.
 
 ## Clarifications fixed in code before the first real run (2026-12-25)
 Written by the Pillar 10 worker after the tag and before `qrf study pillar10-real` was run

@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import json
 import logging
+import subprocess
 from collections.abc import Callable
 from dataclasses import dataclass, replace
 from pathlib import Path
@@ -34,6 +35,7 @@ from quant_research.backtest.config import BacktestConfig, load_config
 from quant_research.backtest.market import Market
 from quant_research.backtest.trial_log import run_manifest
 from quant_research.data.settings import Settings
+from quant_research.errors import ConfigError
 from quant_research.portfolio.allocators import (
     Allocator,
     EqualRiskContribution,
@@ -155,8 +157,10 @@ def sensitivities(inp: Inputs, config: BacktestConfig) -> tuple[pd.DataFrame, pd
 # ------------------------------------------------------------------ descriptive
 
 
-def descriptive(inp: Inputs, res: rr.SetResult, folder: Path,
+def descriptive(inp: Inputs, monthly: pd.DataFrame, folder: Path,
                 workers: int = 8) -> dict[str, Any]:  # fmt: skip
+    """Section 8: curves, short rates, factors and exposures. ``monthly`` holds the eight
+    methods' monthly net returns at 1x costs."""
     curve = inp.curve.yields
     fits = desc.svensson_fits(curve, workers)
     desc.rmse_by_year(fits).to_csv(folder / "svensson_rmse_by_year.csv", float_format="%.6g")
@@ -169,7 +173,7 @@ def descriptive(inp: Inputs, res: rr.SetResult, folder: Path,
     schedule = d.registered_decisions(inp.market)
     factors = desc.factor_returns(inp.market, curve, inp.flags, schedule)
     factors.to_csv(folder / "factors_monthly.csv", float_format="%.8g")
-    series = pd.concat([res.monthly[1.0], inp.pillar7], axis=1, sort=True)
+    series = pd.concat([monthly, inp.pillar7], axis=1, sort=True)
     desc.exposures_table(series, factors).to_csv(folder / "exposures.csv", float_format="%.6g")
     return {"curve_first": f"{curve.index[0]:%Y-%m-%d}",
             "curve_last": f"{curve.index[-1]:%Y-%m-%d}",
@@ -181,10 +185,10 @@ def descriptive(inp: Inputs, res: rr.SetResult, folder: Path,
 # ------------------------------------------------------------------ freeze
 
 
-def freeze(folder: Path, res: rr.SetResult, manifest: dict[str, Any]) -> dict[str, Any]:
+def freeze(folder: Path, names: list[str], manifest: dict[str, Any]) -> dict[str, Any]:
     """Fix what the forward holdout will run: the same methods, window, eligibility, engine
     settings and costs, on decisions from ``HOLDOUT_START``. Opened by ``pillar10_holdout``."""
-    frozen = {"methods": list(res.monthly[1.0].columns), "window": d.WINDOW,
+    frozen = {"methods": names, "window": d.WINDOW,
               "min_assets": d.MIN_ASSETS,
               "first_decision_on_or_after": f"{d.HOLDOUT_START:%Y-%m-%d}",
               "not_before": f"{d.HOLDOUT_NOT_BEFORE:%Y-%m-%d}", "cost_multiplier": 1.0,
@@ -197,31 +201,51 @@ def freeze(folder: Path, res: rr.SetResult, manifest: dict[str, Any]) -> dict[st
 
 
 def compute(inp: Inputs, config: BacktestConfig, folder: Path, manifest: dict[str, Any],
-            workers: int = 8) -> dict[str, Any]:  # fmt: skip
+            workers: int = 8, reuse_headline: bool = False) -> dict[str, Any]:  # fmt: skip
+    """Run the study into ``folder``. With ``reuse_headline`` the headline and sensitivity
+    files already in ``folder`` are kept as they are and only the rest is computed (used once,
+    after the first run stopped in the descriptive part; see the pre-registration's
+    deviations)."""
     folder.mkdir(parents=True, exist_ok=True)
+    (folder / "manifest.json").write_text(json.dumps(manifest, indent=2, default=str) + "\n")
     meta: dict[str, Any] = {"data_through": f"{inp.market.dates[-1]:%Y-%m-%d}",
                             "market_first": f"{inp.market.dates[0]:%Y-%m-%d}",
-                            "config": {"fill": config.fill, **config.costs.bps}}  # fmt: skip
-    res = headline(inp, config, folder)
-    log.info("headline written to %s", folder)
-    sens, gross = sensitivities(inp, config)
-    sens.to_csv(folder / "sensitivities.csv", float_format="%.6g")
-    gross.to_csv(folder / "unconstrained_gross.csv", float_format="%.6g")
-    meta["descriptive"] = descriptive(inp, res, folder, workers)
+                            "config": {"fill": config.fill, **config.costs.bps},
+                            "headline_reused": reuse_headline}  # fmt: skip
+    if reuse_headline:
+        monthly = pd.read_csv(folder / "monthly_x1.csv", index_col=0, parse_dates=True)
+    else:
+        monthly = headline(inp, config, folder).monthly[1.0]
+        log.info("headline written to %s", folder)
+        sens, gross = sensitivities(inp, config)
+        sens.to_csv(folder / "sensitivities.csv", float_format="%.6g")
+        gross.to_csv(folder / "unconstrained_gross.csv", float_format="%.6g")
+    meta["descriptive"] = descriptive(inp, monthly, folder, workers)
     meta["gsw_comparison"] = "skipped: no GSW collector in the warehouse"
-    freeze(folder, res, manifest)
+    freeze(folder, [str(c) for c in monthly.columns], manifest)
     (folder / "meta.json").write_text(json.dumps(meta, indent=2, default=str) + "\n")
-    (folder / "manifest.json").write_text(json.dumps(manifest, indent=2, default=str) + "\n")
     return meta
 
 
+def _committed(settings: Settings, path: Path) -> bool:
+    res = subprocess.run(["git", "-C", str(settings.root), "ls-files", "--error-unmatch",
+                          str(path)], capture_output=True, text=True, check=False)  # fmt: skip
+    return res.returncode == 0
+
+
 def run(settings: Settings, compose: Callable[[Settings], str] | None = None) -> str:
+    """Run once. If the headline results are already committed they are never recomputed:
+    only the parts that did not finish are run (a recorded deviation)."""
     d.guard(settings)
     folder = report_dir(settings)
     if (folder / "holdout_frozen.json").exists():
-        log.warning("results already exist in %s; a re-run is a deviation", folder)
-    manifest = run_manifest(settings, {"study": "pillar10-real", "tag": d.TAG})
-    compute(load_inputs(settings), load_config(settings), folder, manifest)
+        raise ConfigError(f"the study already ran ({folder}); a re-run needs a deviation entry")
+    reuse = _committed(settings, folder / "h1.csv")
+    if reuse:
+        log.warning("headline results are committed; computing only the remaining parts")
+    manifest = run_manifest(settings, {"study": "pillar10-real", "tag": d.TAG,
+                                       "headline_reused": reuse})  # fmt: skip
+    compute(load_inputs(settings), load_config(settings), folder, manifest, reuse_headline=reuse)
     from quant_research.studies import pillar10
 
     return (compose or pillar10.compose)(settings)
