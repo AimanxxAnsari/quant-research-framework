@@ -1,23 +1,26 @@
 # Pre-registration: which allocation method survives out of sample?
 
-**Status: DRAFT, not approved.** Written 2026-12-25 by the Pillar 10 worker. It becomes binding
-only when the owner approves it explicitly (to the coordinator) and the coordinator tags the
-merge commit `pillar10-preregistration`. Until then no real-data statistic of this study is
-computed. Any later change is a new, dated section at the end; nothing above it is edited.
+**Status:** approved by the owner (given to the coordinator on 2026-12-25), with every choice
+in section 0 as recommended. Written 2026-12-25 by the Pillar 10 worker. It becomes binding when
+the coordinator tags the merge commit `pillar10-preregistration`; no real-data statistic of this
+study is computed before that tag. Any later change is a new, dated section at the end; nothing
+above it is edited.
 
 Definitions and code: `docs/design/portfolio.md`, `src/quant_research/portfolio/`,
 ADR-0050 to ADR-0054.
 
-## 0. Open choices for the owner (to settle before approval)
-Each has a recommendation; the text below is written as if the recommendation is accepted and
-will be edited before approval if it is not.
+## 0. Choices fixed at approval
+The owner approved these on 2026-12-25 (to the coordinator). The rejected options are listed so
+the choice is visible; they appear below only as exploratory sensitivities.
 
-| # | Choice | Options | Recommended, and why |
+| # | Choice | Approved | Rejected, and why |
 |---|---|---|---|
-| A | Constraint for the headline | (1) long only, fully invested; (2) shorts allowed where defined | (1). It is the comparison 1/N is judged on, and the simulation (step 10.2) showed unconstrained sample mean-variance running about 49 times gross exposure. Unconstrained versions are reported as exploratory |
-| B | Estimation window | (1) rolling 60 months; (2) rolling 120 months; (3) expanding | (1). With 120 months the first decision moves to 1995 and the test loses a fifth of its months; expanding windows mix very different rate regimes. 120 months and expanding are exploratory |
-| C | Headline metric and test | (1) net Sharpe ratio, each method against 1/N with the Ledoit-Wolf (2008) test, Holm across 7; (2) certainty equivalent at gamma = 5 | (1). Scale-free and already in the toolkit (`pairs.sharpe_diff`); CE depends on the leverage of each method |
-| D | Forward holdout | (1) from 2027-01-01, opened once not before 2029-01-01 (as Pillar 7); (2) from 2027-07-01, opened 2029-07-01 | (1). Same calendar as Pillar 7, so both holdouts can be opened together |
+| A | Constraint for the headline | Long only, fully invested | Shorts allowed: in the simulation (step 10.2) unconstrained sample mean-variance ran about 49 times gross exposure; 1/N is long only. Reported as exploratory |
+| B | Estimation window | Rolling 60 months | Rolling 120 months: the first decision moves five years later and the test loses those months. Expanding: mixes very different rate regimes. Both exploratory |
+| C | Headline metric and test | Net Sharpe ratio, each method against 1/N with the Ledoit-Wolf (2008) test, Holm across the 7 methods | Certainty equivalent at gamma = 5: depends on each method's leverage |
+| D | Forward holdout | From 2027-01-01, opened once, not before 2029-01-01 (the Pillar 7 calendar) | From 2027-07-01, opened 2029-07-01 |
+| E | Minimum eligible assets per decision | 8 | none proposed |
+| F | Short-rate series for Vasicek and CIR (descriptive) | 3-month Treasury constant-maturity yield, monthly | none proposed |
 
 ## 1. Question and expected answers
 **Question.** On 7 Treasury par-bond indices and 9 currencies, rebalanced monthly, does any of
