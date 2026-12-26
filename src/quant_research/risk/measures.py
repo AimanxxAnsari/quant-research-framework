@@ -139,18 +139,65 @@ class _Block:
     hi: int
     fitted: FittedGarch | None
     mult: FloatArray | None
+    z: FloatArray | None
     record: RefitRecord
+
+
+@dataclass(frozen=True)
+class BlockLaw:
+    """The fit behind forecast rows ``lo .. hi - 1`` (row indices of the ``RiskForecast``):
+    the GARCH model in force and the standardised residuals of its training sample. These
+    define each day's predictive law, which the Z2 null needs (Pillar 9.5)."""
+
+    lo: int
+    hi: int
+    fitted: FittedGarch
+    residuals: FloatArray
 
 
 def _fit_block(garch: Garch, train: FloatArray, lo: int, multiples: Multiples) -> _Block:
     """Fit on ``train`` and compute the innovation multiples; on failure return an empty block."""
     try:
         fitted = garch.fit(train)
-        mult = multiples(fitted, standardised_residuals(fitted, train))
+        z = standardised_residuals(fitted, train)
+        mult = multiples(fitted, z)
     except (VolatilityEstimationError, RiskModelError) as err:
         log.warning("refit for day %d failed (%s); keeping the previous fit", lo, err)
-        return _Block(lo, lo, None, None, RefitRecord(lo, train.size, True, str(err)))
-    return _Block(lo, lo, fitted, mult, RefitRecord(lo, train.size, False))
+        return _Block(lo, lo, None, None, None, RefitRecord(lo, train.size, True, str(err)))
+    return _Block(lo, lo, fitted, mult, z, RefitRecord(lo, train.size, False))
+
+
+def garch_forecast_with_laws(
+    garch: Garch,
+    x: FloatArray,
+    start: int,
+    multiples: Multiples,
+    refit_every: int,
+    window: int | None,
+) -> tuple[RiskForecast, tuple[BlockLaw, ...]]:
+    """Shared driver: refit on schedule, scale each block's multiples by GARCH sigma. Also
+    returns the law behind each block of rows that has a forecast."""
+    sigma = np.full(x.size - start, np.nan)
+    mult = np.full((x.size - start, 3), np.nan)
+    records: list[RefitRecord] = []
+    laws: list[BlockLaw] = []
+    fitted: FittedGarch | None = None
+    cur: FloatArray | None = None
+    z: FloatArray | None = None
+    for lo in range(start, x.size, refit_every):
+        hi = min(lo + refit_every, x.size)
+        train = x[:lo] if window is None else x[max(0, lo - window) : lo]
+        block = _fit_block(garch, train, lo, multiples)
+        records.append(block.record)
+        if block.fitted is not None:
+            fitted, cur, z = block.fitted, block.mult, block.z
+        if fitted is None or cur is None or z is None:
+            continue
+        # origins lo - 1 .. hi - 2 give the variance of days lo .. hi - 1
+        sigma[lo - start : hi - start] = np.sqrt(fitted.forecast(x[: hi - 1], lo - 1, (1,))[:, 0])
+        mult[lo - start : hi - start] = cur
+        laws.append(BlockLaw(lo - start, hi - start, fitted, z))
+    return _from_multiples(start, sigma, mult, records), tuple(laws)
 
 
 def garch_forecast(
@@ -161,25 +208,8 @@ def garch_forecast(
     refit_every: int,
     window: int | None,
 ) -> RiskForecast:
-    """Shared driver: refit on schedule, scale each block's multiples by GARCH sigma."""
-    sigma = np.full(x.size - start, np.nan)
-    mult = np.full((x.size - start, 3), np.nan)
-    records: list[RefitRecord] = []
-    fitted: FittedGarch | None = None
-    cur: FloatArray | None = None
-    for lo in range(start, x.size, refit_every):
-        hi = min(lo + refit_every, x.size)
-        train = x[:lo] if window is None else x[max(0, lo - window) : lo]
-        block = _fit_block(garch, train, lo, multiples)
-        records.append(block.record)
-        if block.fitted is not None:
-            fitted, cur = block.fitted, block.mult
-        if fitted is None or cur is None:
-            continue
-        # origins lo - 1 .. hi - 2 give the variance of days lo .. hi - 1
-        sigma[lo - start : hi - start] = np.sqrt(fitted.forecast(x[: hi - 1], lo - 1, (1,))[:, 0])
-        mult[lo - start : hi - start] = cur
-    return _from_multiples(start, sigma, mult, records)
+    """Shared driver without the block laws (see ``garch_forecast_with_laws``)."""
+    return garch_forecast_with_laws(garch, x, start, multiples, refit_every, window)[0]
 
 
 def _parametric(fitted: FittedGarch, _z: FloatArray) -> FloatArray:
@@ -215,8 +245,16 @@ class _GarchMeasure:
         raise NotImplementedError
 
     def forecast(self, returns: FloatArray, start: int) -> RiskForecast:
+        return self.forecast_with_laws(returns, start)[0]
+
+    def forecast_with_laws(
+        self, returns: FloatArray, start: int
+    ) -> tuple[RiskForecast, tuple[BlockLaw, ...]]:
+        """The forecast and the fitted law behind each block of rows."""
         x = prepare(returns, start, self.min_obs)
-        return garch_forecast(self.garch, x, start, self._multiples, self.refit_every, self.window)
+        return garch_forecast_with_laws(
+            self.garch, x, start, self._multiples, self.refit_every, self.window
+        )
 
 
 @dataclass(frozen=True)

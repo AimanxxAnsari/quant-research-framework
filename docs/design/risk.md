@@ -17,7 +17,7 @@ measured, and add copula, stress and reverse-stress tools for joint crashes.
 | 9.2 | VaR and ES backtests; size and power on simulated GARCH-t data; `qrf study pillar9` | PR #44 (stacked on #40) |
 | 9.3 | Books, d-dimensional copulas, stress windows, curve shocks, reverse stress, 10-day sensitivity | PR #48 (stacked on #44) |
 | 9.4 | Pre-registration of the real-data study (owner approval) | approved by the owner 2026-12-25, PR #50, [PREREGISTRATION.md](../projects/pillar-9/PREREGISTRATION.md) |
-| 9.5 | Real-data study and README section | planned |
+| 9.5 | Simulated DQ, predictive laws for Z2, the real-data study run once (`qrf study pillar9-real`), README section | done, results in `reports/pillar9/real/` |
 
 ## Units and timing
 Daily log returns as decimals, zero mean (ADR-0061). VaR and ES are positive losses. For a
@@ -146,3 +146,20 @@ $\mathrm{Var}_t(\sum_{k=1}^{h} r_{t+k}) = h\bar v + (\sigma_{t+1}^2 - \bar v)(1-
   the new measures reproduce it exactly anyway.
 - FHS residuals from all data up to each day: slightly fresher, but $O(n^2)$ and inconsistent
   with parameters that are frozen between refits.
+
+## Real-data study (step 9.5)
+- `risk/predictive.py` holds each forecast's own law for the Z2 null: normal (EWMA), unit-variance
+  t with the refit block's nu (GARCH-t), a residual bootstrap (FHS), residuals with a GPD tail
+  (GARCH-EVT), and the 250-day window (HS). The GARCH measures return the fit behind each block
+  through `forecast_with_laws`; `forecast` is unchanged.
+- `backtests.dq_test_simulated` gives the registered H2 p-value from iid Bernoulli hit
+  sequences regressed on the realised VaR path; `dq_stats` uses a pseudo-inverse so a sequence
+  with no hits stays defined.
+- `horizon.garch_h_day_sums` runs the 10-day recursion with any innovation law and allows a
+  fitted persistence of 1 or more (it only runs 10 steps).
+- The study driver isolates each portfolio in its own process, writes each finished job to a
+  staging folder at once, and refuses to apply Holm or compose the README unless all four
+  families are complete (90, 90, 90, 72); otherwise it exits non-zero with the tables saved.
+- Details the pre-registration left open (book calendar, refit timing, trend-book start, 2008
+  split, the 30-year yield in the curve PCA) are fixed in the docstring of
+  `studies/pillar9_real_data.py`, committed before the run.
