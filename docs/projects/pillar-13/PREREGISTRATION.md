@@ -165,4 +165,45 @@ this document. Any departure from this plan goes in a dated "Deviations" section
 the reason.
 
 ## Deviations
-None yet.
+
+### 2026-12-26: a rule with no variance (first run crashed; owner's decision)
+**What happened.** The first real-data run, `qrf study pillar13-real` from commit `928be9b`
+(started 2026-12-25 12:00, ended 14:20 GMT), crashed inside one series' worker before any
+result was saved. No table, manifest or frozen holdout file was written, and no statistic of
+any kind was printed or seen. The last lines of the traceback were:
+
+```text
+  File ".../studies/pillar13_real_run.py", line 180, in test_rows
+    res = sharpe_difference(ra[m], rb[m], d.BOOT_BLOCK, d.BOOT_REPS, d.SEED)
+  File ".../vol/targeting.py", line 124, in sharpe
+    raise InvalidParameterError("returns have no variance")
+quant_research.errors.InvalidParameterError: returns have no variance
+```
+
+The one thing it reveals about the data: in at least one series, a rule's net returns were
+constant over a tested window. In practice this means a binary rule was out of the market on
+every day of that window. The traceback does not say which series, rule or window.
+
+**Why it is a deviation.** Section 5 does not say what happens when a rule's Sharpe ratio is
+undefined.
+
+**Decision** (owner to coordinator, 2026-12-26). A comparison in which either rule's returns
+have no variance is recorded as "not computable": the difference, interval and p-value are
+left empty and a reason column says why. It stays in the 32-test Holm family with p = 1, so
+it can never count as significant and the family size does not change. The same rule covers
+the rare case where the estimate exists but a bootstrap resample has no variance (a rule
+invested on only a handful of days). The per-rule measures of a constant series (Sharpe,
+skew, drawdown at matched volatility) are reported as "n/a". The same applies, with a note
+in the results, to a measure a series cannot have for another reason: for example a rule
+invested on very few days, scaled to 10% volatility, can show a day below -100%, which has no
+drawdown. A failed full-sample fit (charts only) is noted rather than allowed to stop the
+run. Nothing else in the design changes.
+
+**Re-run.** The fix is in its own commit, made before the second run. That run is the one
+reported. Every comparison it records as not computable is listed in the README section
+(series, test, window and reason) and added below once the run has finished.
+
+Also made before the second run, as a fuller reading of section 6 rather than a change to it:
+"Costs at 0x, 2x and 3x" is now run as H1 and H2 repeated at each cost multiple with the same
+bootstrap, logged as exploratory trials. The first version reported only the per-rule
+metrics at those costs.
