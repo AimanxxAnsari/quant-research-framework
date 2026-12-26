@@ -22,8 +22,10 @@ from typing import Literal
 
 import numpy as np
 import pandas as pd
+from scipy import stats
 
 from quant_research.data.settings import Settings, load_settings
+from quant_research.errors import InvalidParameterError
 from quant_research.regimes import (
     EMConfig,
     RefitSpec,
@@ -32,13 +34,20 @@ from quant_research.regimes import (
     kim_smoother,
     realtime_probabilities,
 )
+from quant_research.regimes.base import RegimeEstimationError
 from quant_research.regimes.changepoints import BocpdConfig, bocpd, pelt
 from quant_research.regimes.realtime import RealTimeRegimes
 from quant_research.regimes.threshold import vol_threshold
 from quant_research.studies import pillar11_real_data as p11
 from quant_research.studies import pillar13_real_data as d
 from quant_research.vol import Ewma, Garch, RollingSpec, rolling_forecasts
-from quant_research.vol.targeting import metrics, run_targeting, sharpe_difference, target_weights
+from quant_research.vol.targeting import (
+    metrics,
+    run_targeting,
+    sharpe,
+    sharpe_difference,
+    target_weights,
+)
 
 log = logging.getLogger(__name__)
 Period = Literal["full", "holdout"]
@@ -146,6 +155,31 @@ def _get(runs: Runs, k: int, rule: str,
     return runs[(kk, rule, mult)]
 
 
+def is_flat(x: np.ndarray) -> bool:
+    """True when returns are constant, so the Sharpe ratio is undefined. This happens when a
+    binary rule is out of the market for a whole window (deviation of 2026-12-26)."""
+    return x.size < 2 or bool(np.std(x, ddof=1) == 0.0)
+
+
+def safe_metrics(ret: np.ndarray) -> dict[str, object]:
+    """The section 5 measures, with NaN (and a note saying why) for any measure the series
+    cannot have, instead of stopping the whole run."""
+    nan = float("nan")
+    if is_flat(ret):
+        return {"sharpe": nan, "ann_vol": 0.0, "vol_of_vol": nan, "skew": nan,
+                "max_dd_matched": nan, "worst_1pct_matched": nan,
+                "note": "returns have no variance"}  # fmt: skip
+    try:
+        return {**metrics(ret), "note": ""}
+    except InvalidParameterError as err:
+        # for example a rule invested on very few days, scaled to 10% volatility, can show a
+        # day below -100%, which has no drawdown
+        base = {"sharpe": sharpe(ret), "ann_vol": float(np.std(ret, ddof=1) * math.sqrt(252)),
+                "vol_of_vol": nan, "skew": float(stats.skew(ret)),
+                "max_dd_matched": nan, "worst_1pct_matched": nan}  # fmt: skip
+        return {**base, "note": str(err)}
+
+
 def metric_rows(label: str, runs: Runs) -> list[dict[str, object]]:
     rows: list[dict[str, object]] = []
     for k in d.STATES:
@@ -155,8 +189,9 @@ def metric_rows(label: str, runs: Runs) -> list[dict[str, object]]:
             for mult in d.COST_MULTIPLIERS:
                 ret = _get(runs, k, rule, mult)
                 w = _get(runs, k, rule + " weights", mult)
-                m = metrics(ret)
-                m.update({"turnover": float(_get(runs, k, rule + " turnover", mult).mean()),
+                m = safe_metrics(ret)
+                m.update({"flat": is_flat(ret),
+                          "turnover": float(_get(runs, k, rule + " turnover", mult).mean()),
                           "avg_leverage": float(w.mean()),
                           "at_cap": float(np.mean(np.isclose(w, d.CAP))),
                           "invested": float(np.mean(w > 0))})  # fmt: skip
@@ -164,24 +199,47 @@ def metric_rows(label: str, runs: Runs) -> list[dict[str, object]]:
     return rows
 
 
+def compare(ra: np.ndarray, rb: np.ndarray, a: str, b: str) -> dict[str, object]:
+    """Paired bootstrap of the Sharpe difference, or "not computable" with the reason when a
+    rule's returns are constant (owner's decision, 2026-12-26: p counts as 1 in Holm)."""
+    nan = float("nan")
+    flat = [name for name, x in ((a, ra), (b, rb)) if is_flat(x)]
+    reason = ""
+    if flat:
+        reason = " and ".join(flat) + " returns have no variance"
+    else:
+        try:
+            res = sharpe_difference(ra, rb, d.BOOT_BLOCK, d.BOOT_REPS, d.SEED)
+        except InvalidParameterError:
+            # a rule invested on very few days can give a resample with no variance
+            reason = "a bootstrap resample had no variance"
+    if reason:
+        return {"computable": False, "reason": reason, "diff": nan, "p_value": nan,
+                "ci_low": nan, "ci_high": nan}  # fmt: skip
+    return {"computable": True, "reason": "", "diff": res.diff, "p_value": res.p_value,
+            "ci_low": res.ci_low, "ci_high": res.ci_high}  # fmt: skip
+
+
 def test_rows(label: str, runs: Runs,
               days: pd.DatetimeIndex) -> list[dict[str, object]]:  # fmt: skip
-    """The registered comparisons at 1x costs, on the whole period and split at 2008."""
+    """The registered comparisons at 1x costs, on the whole period and split at 2008, and
+    H1 and H2 again at the other cost multiples (section 6)."""
     rows: list[dict[str, object]] = []
     early = np.asarray(days < d.SPLIT)
+    every = np.ones(days.size, dtype=bool)
     for tid, a, b, k, conf in TESTS:
-        ra, rb = _get(runs, k, a), _get(runs, k, b)
-        parts = [("all", np.ones(ra.size, dtype=bool))]
+        jobs = [("all", every, 1.0)]
         if tid in ("H1", "H2"):
-            parts += [("before 2008", early), ("2008 on", ~early)]
-        for part, m in parts:
+            jobs += [("before 2008", early, 1.0), ("2008 on", ~early, 1.0)]
+            jobs += [(f"costs {m:g}x", every, m) for m in d.COST_MULTIPLIERS if m != 1.0]
+        for part, m, mult in jobs:
             if m.sum() < 10 * d.BOOT_BLOCK:
                 continue  # too few days to bootstrap (for example no days before 2008)
-            res = sharpe_difference(ra[m], rb[m], d.BOOT_BLOCK, d.BOOT_REPS, d.SEED)
+            ra, rb = _get(runs, k, a, mult)[m], _get(runs, k, b, mult)[m]
             rows.append({"series": label, "test": tid, "part": part, "rule": a, "against": b,
-                         "states": k, "confirmatory": conf and part == "all",
-                         "diff": res.diff, "p_value": res.p_value, "ci_low": res.ci_low,
-                         "ci_high": res.ci_high, "n_days": int(m.sum())})  # fmt: skip
+                         "states": k, "cost_mult": mult,
+                         "confirmatory": conf and part == "all",
+                         **compare(ra, rb, a, b), "n_days": int(m.sum())})  # fmt: skip
     return rows
 
 
@@ -195,7 +253,13 @@ def describe(label: str, r: pd.Series) -> dict[str, pd.DataFrame]:
         [{"series": label, "method": "PELT", "date": r.index[i]} for i in breaks]
         + [{"series": label, "method": "BOCPD alarm", "date": r.index[i]} for i in alarms]
     )  # fmt: skip
-    fit = fit_markov_switching(x, EMConfig(k=d.HEADLINE_STATES, seed=d.SEED))
+    try:
+        fit = fit_markov_switching(x, EMConfig(k=d.HEADLINE_STATES, seed=d.SEED))
+    except RegimeEstimationError as err:
+        # charts only (section 6), so a failed fit is recorded, not allowed to stop the run
+        note = pd.DataFrame([{"series": label, "note": f"full-sample fit failed: {err}"}])
+        empty = pd.DataFrame(columns=["series", "month", "p_turbulent"])
+        return {"change_points": cp, "smoothed_monthly": empty, "full_sample_fit": note}
     sm = kim_smoother(hamilton_filter(x, fit.params), fit.params).smoothed[:, -1]
     monthly = pd.Series(sm, index=r.index).resample("ME").mean()
     smooth = pd.DataFrame(
@@ -204,7 +268,7 @@ def describe(label: str, r: pd.Series) -> dict[str, pd.DataFrame]:
     p = fit.params
     row = {"series": label, "sigma_calm": p.sigmas[0], "sigma_turbulent": p.sigmas[1],
            "stay_calm": p.transition[0, 0], "stay_turbulent": p.transition[1, 1],
-           "loglik": fit.loglik, "bic": fit.bic}  # fmt: skip
+           "loglik": fit.loglik, "bic": fit.bic, "note": ""}  # fmt: skip
     full = pd.DataFrame([row])
     return {"change_points": cp, "smoothed_monthly": smooth, "full_sample_fit": full}
 

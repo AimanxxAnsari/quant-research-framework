@@ -51,7 +51,9 @@ def same_sign(holdout: pd.DataFrame, full: pd.DataFrame) -> pd.DataFrame:
     out = h[[*keys, "diff", "ci_low", "ci_high", "n_days"]].merge(
         f[[*keys, "diff"]].rename(columns={"diff": "full_history_diff"}), on=keys
     )
-    out["same_sign"] = (out["diff"] > 0) == (out["full_history_diff"] > 0)
+    same = (out["diff"] > 0) == (out["full_history_diff"] > 0)
+    # no sign to compare when either period's difference could not be computed
+    out["same_sign"] = same.where(out["diff"].notna() & out["full_history_diff"].notna())
     return out
 
 

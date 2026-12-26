@@ -64,14 +64,16 @@ def with_holm(tests: pd.DataFrame) -> pd.DataFrame:
     fam = out["confirmatory"].astype(bool)
     if int(fam.sum()) != 2 * len(d.SERIES):
         raise ConfigError(f"the Holm family should have {2 * len(d.SERIES)} tests, got {fam.sum()}")
-    out.loc[fam, "p_holm"] = holm(out.loc[fam, "p_value"].to_numpy())
+    # a comparison that cannot be computed counts as p = 1 (owner's decision, 2026-12-26)
+    p = out.loc[fam, "p_value"].fillna(1.0).to_numpy()
+    out.loc[fam, "p_holm"] = holm(p)
     return out
 
 
 def trials(tests: pd.DataFrame) -> pd.DataFrame:
     """Every comparison run, confirmatory or not, as one trial log (section 5)."""
-    cols = ["test", "part", "series", "states", "rule", "against", "confirmatory", "diff",
-            "p_value", "p_holm", "n_days"]  # fmt: skip
+    cols = ["test", "part", "series", "states", "cost_mult", "rule", "against", "confirmatory",
+            "computable", "reason", "diff", "p_value", "p_holm", "n_days"]  # fmt: skip
     t = tests[cols].copy()
     t.insert(0, "trial", t["test"] + "|" + t["part"] + "|" + t["series"])
     return t

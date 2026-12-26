@@ -143,3 +143,93 @@ def test_series_job_end_to_end_on_synthetic_data(monkeypatch: pytest.MonkeyPatch
     f = out["forecasts_UST30Y"]
     assert list(f.columns) == ["refit_date", "p_state0", "p_state1", "commit"]
     assert np.allclose(f[["p_state0", "p_state1"]].sum(axis=1), 1.0, atol=2e-6)
+
+
+def test_report_is_fully_generated(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from quant_research.studies import pillar13_real_report as rep
+
+    x, _ = regime_switching(1400, np.random.default_rng(4))
+    idx = pd.bdate_range("2010-01-04", periods=x.size)
+    r = pd.Series(x, index=idx)
+    nxt = pd.Series(np.expm1(x), index=idx).shift(-1).iloc[:-1]
+    td = d.p11.TargetingData(nxt.rename("next_excess"), pd.Series(1e-4, index=nxt.index))
+    monkeypatch.setattr(run, "load_settings", lambda: None)
+    monkeypatch.setattr(d, "returns", lambda settings, label, end=None: r)
+    monkeypatch.setattr(d.p11, "targeting_data", lambda settings, label: td)
+    monkeypatch.setattr(d, "MIN_TRAIN", 500)
+    monkeypatch.setattr(d, "REFIT_EVERY", 400)
+    one = run.series_job(("GBP", "full", "abcdef0"))
+    folder = tmp_path / "reports" / "pillar13" / "real"
+    folder.mkdir(parents=True)
+    for key, df in one.items():
+        if key.startswith("forecasts_"):
+            continue
+        # the same synthetic result for every registered series
+        pd.concat([df.assign(series=lab) for lab in d.SERIES]).to_csv(folder / f"{key}.csv",
+                                                                       index=False)  # fmt: skip
+    tests = pd.read_csv(folder / "tests.csv")
+    # one flat rule: GBP's H2 cannot be computed on the whole period
+    flat = (tests["series"] == "GBP") & (tests["test"] == "H2") & (tests["part"] == "all")
+    tests.loc[flat, ["diff", "p_value", "ci_low", "ci_high"]] = float("nan")
+    tests["reason"] = tests["reason"].astype(object)  # all empty, so read back as floats
+    tests.loc[flat, "computable"] = False
+    tests.loc[flat, "reason"] = "binary regime returns have no variance"
+    real.with_holm(tests).to_csv(folder / "tests.csv", index=False)
+    (folder / "manifest.json").write_text(json.dumps({"git_commit": "abcdef0123"}))
+    text = rep.block(folder)
+    assert "nan" not in text.lower()
+    assert not any("{" in line or "}" in line for line in text.splitlines())
+    assert text.count("<picture>") == 2
+    assert "not computable" in text and "binary regime returns have no variance" in text
+    assert (tmp_path / rep.FIG_TESTS).exists() and (tmp_path / rep.FIG_MAP).exists()
+
+
+def test_flat_rule_is_not_computable_and_counts_as_p_one() -> None:
+    rng = np.random.default_rng(7)
+    live = rng.normal(0.0, 0.01, 400)
+    out = run.compare(np.zeros(400), live, "binary regime", "binary threshold")
+    assert out["computable"] is False
+    assert out["reason"] == "binary regime returns have no variance"
+    assert all(np.isnan(out[c]) for c in ("diff", "p_value", "ci_low", "ci_high"))
+    both = run.compare(np.zeros(400), np.zeros(400), "binary regime", "binary threshold")
+    assert both["reason"] == "binary regime and binary threshold returns have no variance"
+    ok = run.compare(live, rng.normal(0.0, 0.01, 400), "a", "b")
+    assert ok["computable"] is True and 0.0 <= ok["p_value"] <= 1.0
+    # in the Holm family a not-computable test is p = 1, and the others are unchanged
+    rows = [{"series": s, "test": t, "confirmatory": True, "p_value": 0.001}
+            for s in d.SERIES for t in ("H1", "H2")]  # fmt: skip
+    rows[0]["p_value"] = float("nan")
+    adj = real.with_holm(pd.DataFrame(rows))["p_holm"].to_numpy()
+    assert adj[0] == 1.0
+    assert np.allclose(adj[1:], 0.001 * 32)  # tied p-values all take the first step's 32x
+
+
+def test_resample_without_variance_is_not_computable() -> None:
+    # invested on two days only: some stationary-bootstrap resamples miss both
+    a = np.zeros(300)
+    a[[10, 200]] = [0.01, -0.02]
+    out = run.compare(a, np.random.default_rng(8).normal(0, 0.01, 300), "binary regime", "b")
+    assert out["computable"] is False
+    assert out["reason"] == "a bootstrap resample had no variance"
+
+
+def test_metrics_of_a_flat_rule_are_nan_not_an_error() -> None:
+    m = run.safe_metrics(np.zeros(500))
+    assert np.isnan(m["sharpe"]) and m["ann_vol"] == 0.0
+    assert set(m) == set(run.safe_metrics(np.random.default_rng(9).normal(0, 0.01, 500)))
+
+
+def test_holdout_report_leaves_sign_empty_when_not_computable() -> None:
+    base = {"part": "all", "ci_low": float("nan"), "ci_high": float("nan"), "n_days": 500}
+    hol = pd.DataFrame([{**base, "series": "GBP", "test": "H2", "diff": float("nan")}])
+    full = pd.DataFrame([{**base, "series": "GBP", "test": "H2", "diff": 0.03}])
+    assert hold.same_sign(hol, full)["same_sign"].isna().all()
+
+
+def test_metrics_record_a_measure_the_series_cannot_have() -> None:
+    # invested on one day only: scaled to 10% volatility that day is below -100%
+    a = np.zeros(30000)
+    a[100] = -0.02
+    m = run.safe_metrics(a)
+    assert np.isnan(m["max_dd_matched"]) and m["note"]
+    assert np.isfinite(m["sharpe"])
