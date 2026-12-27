@@ -243,6 +243,22 @@ warehouse files' SHA-256 hashes were checked and are identical to run 2's manife
 data are unchanged. The frozen holdout file is not re-frozen. The comparison of run 3 with
 run 2 is recorded below once the run has finished.
 
+**Run 3** (from `64c995b`, 2026-12-27 01:33 to 02:55 GMT, results committed unchanged in
+`80d2ced`). Compared with run 2 file by file and cell by cell:
+- Byte-identical: `tests.csv`, `trials.csv`, `refits.csv`, `sample.csv`,
+  `change_points.csv`, `smoothed_monthly.csv`, `full_sample_fit.csv`. So every test,
+  p-value, Holm p-value and interval is unchanged.
+- `metrics.csv`: 324 cells changed, in 128 rows. These are exactly the `states = 3` rows (16
+  series, two regime rules, four cost levels), in the four columns named above (turnover,
+  average leverage, days at the cap, days invested). Every other column, including every
+  Sharpe ratio, is identical.
+- `forecasts/*.csv`: only the `commit` column changed (`e21d275` to `64c995b`); every
+  probability and refit date is identical.
+- `manifest.json`: only the creation time and the commit changed; the data hashes are the
+  same.
+- `holdout/forward_frozen.json` was not rewritten (the freeze keeps the first file).
+- The README section changed only in the commit it names, and the charts are byte-identical.
+
 ### 2026-12-27: checks that tripped in the second run
 - GARCH-t, the registered Pillar 11 baseline, failed on 224 of 595 refits for GBP, 215 of 595
   for JPY and 31 of 546 for UST30Y. These are the same counts, series by series, as Pillar
