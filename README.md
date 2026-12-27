@@ -42,6 +42,17 @@ and assumptions.
 - GARCH(1,1) is hard to beat for currency volatility, but EGARCH forecasts Treasury volatility
   better; volatility targeting steadies volatility in every series yet lowers the Sharpe ratio
   on medium-term Treasuries, in a pre-registered test ([Pillar 11](#step-114-real-data-pre-registered)).
+- Historical-simulation VaR fails its coverage test on all 18 portfolios and normal EWMA on all
+  18, while GARCH-based methods pass on most; every significant loss comparison favours a
+  GARCH-family or EWMA method over historical simulation, though not on most Treasury tenors, in
+  a pre-registered backtest ([Pillar 9](#real-data-five-var-and-es-methods-on-16-series-and-two-books-step-95)).
+- No portfolio method beats equal weights (1/N) on Treasuries and currencies after the Holm
+  adjustment, and picking the best backtest is close to a coin flip; the sign of the gap flips
+  with the estimation window, so the forward holdout is the real test
+  ([Pillar 10](#step-106-which-allocation-method-survives-on-real-data)).
+- Real-time volatility regimes do not significantly improve volatility targeting or a simple
+  volatility-threshold rule on any series; the median gain is the small size the simulation
+  predicted a per-series test cannot detect ([Pillar 13](#step-135-real-data-pre-registered)).
 
 ## Roadmap
 
@@ -54,11 +65,11 @@ and assumptions.
 | 5 | Synthetic data and known-answer tests: how often methods fool you | Built |
 | 6 | Pairs, cointegration, Kalman hedge ratios, PCA statistical arbitrage, copulas | Built and run: toolkit checked on simulated markets, pre-registered study on Treasury butterflies and FX pairs, development results and holdout A published (tag `pillar6-holdout-a-opened`); holdout B frozen, opens from 2027-12-01 ([design](docs/design/pairs.md), [pre-registration](docs/projects/pillar-6/PREREGISTRATION.md), [write-up](docs/projects/pillar-6/PROJECT.md)) |
 | 7 | Trend, carry, cross-sectional momentum, FX forward-premium regression | Built and run: FX carry and the Fama regression, Treasury carry and roll-down, currency momentum and trend, all pre-registered; 3 of 5 tests survive Holm (FX carry, Fama slope, trend); frozen at tag `pillar7-full-history`, forward holdout from 2027-01-01 opens not before 2029-01-01 ([design](docs/design/trend-carry.md), [pre-registration](docs/projects/pillar-7/PREREGISTRATION.md), [write-up](docs/projects/pillar-7/PROJECT.md)) |
-| 9 | Risk engine: VaR / ES, backtests, stress tests, EVT, copulas | In progress: measures, backtests with measured size and power, books, copulas and stress built on simulated data; pre-registration drafted for owner approval ([design](docs/design/risk.md)) |
-| 10 | Portfolio construction, factor models, yield-curve PCA, Nelson-Siegel-Svensson, short-rate models | In progress: allocators, instability study, curve and short-rate models and factors built on simulated data; pre-registration drafted for owner approval ([design](docs/design/portfolio.md)) |
+| 9 | Risk engine: VaR / ES, backtests, stress tests, EVT, copulas | Real-data study done (pre-registered, run once); no holdout ([design](docs/design/risk.md), [pre-registration](docs/projects/pillar-9/PREREGISTRATION.md), [write-up](docs/projects/pillar-9/PROJECT.md)) |
+| 10 | Portfolio construction, factor models, yield-curve PCA, Nelson-Siegel-Svensson, short-rate models | Full-history study done (tag `pillar10-full-history`); forward holdout from 2027-01-01, opens from 2029-01-01 ([design](docs/design/portfolio.md), [pre-registration](docs/projects/pillar-10/PREREGISTRATION.md), [write-up](docs/projects/pillar-10/PROJECT.md)) |
 | 11 | Volatility clustering, GARCH family, HAR on daily data, forecast evaluation, volatility targeting (in place of the variance risk premium, ADR-0060) | Built: nine models, robust-loss evaluation checked by simulation, pre-registered real-data study on 9 currencies and 7 Treasury indices ([design](docs/design/volatility.md), [pre-registration](docs/projects/pillar-11/PREREGISTRATION.md), [write-up](docs/projects/pillar-11/PROJECT.md)) |
-| 12 | Forecast ledger and calibration | In progress: hash-chained ledger, multi-observation targets and proper scores built and checked by simulation; logging real forecasts is next ([design](docs/design/forecast-ledger.md)) |
-| 13 | Regime models: HMM, Markov switching, change points | In progress: Markov switching with real-time refits, change points and the simulation study built; pre-registration drafted for owner approval ([design](docs/design/regimes.md)) |
+| 12 | Forecast ledger and calibration | Logging live: weekly volatility forecasts in a hash-chained public ledger since 2026-12; one scored read from 2029-01-31 ([design](docs/design/forecast-ledger.md), [pre-registration](docs/projects/pillar-12/PREREGISTRATION.md)) |
+| 13 | Regime models: HMM, Markov switching, change points | Full-history study done; forward holdout from 2027-12-01, opens from 2029-12-01 ([design](docs/design/regimes.md), [pre-registration](docs/projects/pillar-13/PREREGISTRATION.md), [write-up](docs/projects/pillar-13/PROJECT.md)) |
 
 ## Pillar 0: data foundation
 
@@ -2182,7 +2193,10 @@ trade marks of the Bank of England.
 - [Pillar 5 write-up](docs/projects/pillar-5/PROJECT.md)
 - [Pillar 4 write-up](docs/projects/pillar-4/PROJECT.md) and [pre-registration](docs/projects/pillar-4/PREREGISTRATION.md)
 - [Pillar 6 write-up](docs/projects/pillar-6/PROJECT.md) and [pre-registration](docs/projects/pillar-6/PREREGISTRATION.md)
-- [Pillar 7 write-up](docs/projects/pillar-7/PROJECT.md) and [pre-registration](docs/projects/pillar-7/PREREGISTRATION.md)
+- [Pillar 7 write-up](docs/projects/pillar-7/PROJECT.md)
+- [Pillar 9 write-up](docs/projects/pillar-9/PROJECT.md)
+- [Pillar 10 write-up](docs/projects/pillar-10/PROJECT.md)
+- [Pillar 13 write-up](docs/projects/pillar-13/PROJECT.md) and [pre-registration](docs/projects/pillar-7/PREREGISTRATION.md)
 - [Pillar 11 write-up](docs/projects/pillar-11/PROJECT.md) and [pre-registration](docs/projects/pillar-11/PREREGISTRATION.md)
 - [Backtester design](docs/design/backtester.md)
 - [Design docs](docs/design/)
