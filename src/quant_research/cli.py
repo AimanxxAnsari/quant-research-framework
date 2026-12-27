@@ -93,7 +93,7 @@ def cmd_study(args, settings) -> int:
         from quant_research.studies.registry import runner
 
         runner(args.name)(settings)
-    print(f"{args.name}: results written to README.md and reports/{args.name}/")
+    print(f"{args.name}: results written to README.md and under reports/")
     return 0
 
 
