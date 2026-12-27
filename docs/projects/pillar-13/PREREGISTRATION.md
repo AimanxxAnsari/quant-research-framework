@@ -236,6 +236,13 @@ The committed results were not re-run or edited: the four columns above are wron
 Whether to re-run for them is the coordinator's and owner's call; the forward holdout will use
 the fixed code.
 
+**Owner's decision (to the coordinator, 2026-12-27): a full re-run.** Run 2 (from `e21d275`,
+results in `389b6b0`) stays in git history. Run 3 is made once from the commit that adds this
+paragraph, on branch `p13/rerun`, with the fixed lookup (`e7747fa`). Before it started, the
+warehouse files' SHA-256 hashes were checked and are identical to run 2's manifest, so the
+data are unchanged. The frozen holdout file is not re-frozen. The comparison of run 3 with
+run 2 is recorded below once the run has finished.
+
 ### 2026-12-27: checks that tripped in the second run
 - GARCH-t, the registered Pillar 11 baseline, failed on 224 of 595 refits for GBP, 215 of 595
   for JPY and 31 of 546 for UST30Y. These are the same counts, series by series, as Pillar
