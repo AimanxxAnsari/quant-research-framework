@@ -233,3 +233,21 @@ def test_metrics_record_a_measure_the_series_cannot_have() -> None:
     m = run.safe_metrics(a)
     assert np.isnan(m["max_dd_matched"]) and m["note"]
     assert np.isfinite(m["sharpe"])
+
+
+def test_three_state_rows_use_three_state_weights() -> None:
+    # the first real run took the three-state rules' weights from the two-state model
+    n = 300  # vol of vol needs at least two 63-day windows
+    runs: dict[tuple[int, str, float], np.ndarray] = {}
+    for k in d.STATES:
+        for rule in run.RULES:
+            if k != d.HEADLINE_STATES and rule not in run.REGIME_RULES:
+                continue
+            w = np.full(n, 1.0 if k == 2 else 0.5)
+            for mult in d.COST_MULTIPLIERS:
+                runs[(k, rule, mult)] = np.random.default_rng(k).normal(0, 0.01, n)
+                runs[(k, rule + " weights", mult)] = w
+                runs[(k, rule + " turnover", mult)] = np.zeros(n)
+    m = pd.DataFrame(run.metric_rows("GBP", runs))
+    lev = m[(m["cost_mult"] == 1.0) & (m["rule"] == "binary regime")].set_index("states")
+    assert lev.loc[2, "avg_leverage"] == 1.0 and lev.loc[3, "avg_leverage"] == 0.5

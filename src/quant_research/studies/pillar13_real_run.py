@@ -151,7 +151,9 @@ def rule_returns(
 
 def _get(runs: Runs, k: int, rule: str,
          mult: float = 1.0) -> np.ndarray:  # fmt: skip
-    kk = k if rule in REGIME_RULES else d.HEADLINE_STATES
+    # "binary regime weights" and "binary regime turnover" belong to their rule's state count
+    base = rule.removesuffix(" weights").removesuffix(" turnover")
+    kk = k if base in REGIME_RULES else d.HEADLINE_STATES
     return runs[(kk, rule, mult)]
 
 
