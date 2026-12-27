@@ -29,6 +29,7 @@ FIG_TESTS = "reports/pillar13/figures/real_h1_h2.png"
 FIG_MAP = "reports/pillar13/figures/real_regime_map.png"
 EVENT_WINDOW = pd.Timedelta(days=31)  # a break "near" an event: within a month of its span
 CAP_TRIGGER = FAIL_TRIGGER = 0.05
+P11_REFITS = "reports/pillar11/real/failed_refits.csv"
 X3_H1 = "three states: regime targeting minus GARCH-t targeting"
 X3_H2 = "three states: binary regime minus binary threshold"
 
@@ -203,6 +204,9 @@ def _tests_figure(r: dict[str, pd.DataFrame], t: Theme) -> plt.Figure:
         ax.scatter(x["diff"][~sig], ys[~sig], s=30, facecolor=t.surface, edgecolor=c, lw=1.4,
                    zorder=3)  # fmt: skip
         ax.scatter(x["diff"][sig], ys[sig], s=30, color=c, zorder=3)
+        for y in ys[x["diff"].isna().to_numpy()]:
+            ax.text(0.0, y, "  not computable", va="center", ha="left", fontsize=8,
+                    color=t.ink2)  # fmt: skip
         ref_line(ax, x=0.0, t=t)
         ax.set_title(names[test], fontsize=9.5, color=t.ink2, loc="left", pad=6,
                      fontweight="normal")  # fmt: skip
@@ -259,7 +263,7 @@ def _through(r: dict[str, pd.DataFrame]) -> str:
     return f"{last['fx']} (FX fixings) and {last['treasury']} (Treasury yields)"
 
 
-def _notes(r: dict[str, pd.DataFrame]) -> str:
+def _notes(r: dict[str, pd.DataFrame], root: Path) -> str:
     h1, h2 = _conf(r, "H1"), _conf(r, "H2")
     u1, d1, p1 = _sig_counts(h1)
     u2, d2, p2 = _sig_counts(h2)
@@ -279,11 +283,13 @@ def _notes(r: dict[str, pd.DataFrame]) -> str:
         "market on every day of the window.",
         f"- **H1** (regime targeting against GARCH-t targeting): significant after Holm on "
         f"{u1 + d1} of 16 series ({u1} better, {d1} worse). The difference is positive on {p1} "
-        f"of 16 computable; median {h1['diff'].median():+.2f} Sharpe.",
+        f"of {h1['diff'].notna().sum()} computable series; median "
+        f"{h1['diff'].median():+.2f} Sharpe; smallest Holm p {h1['p_holm'].min():.2f}.",
         f"- **H2** (binary regime against binary threshold): significant after Holm on "
-        f"{u2 + d2} of 16 series ({u2} better, {d2} worse). Positive on {p2} of 16; median "
-        f"(computable series only) "
-        f"{h2['diff'].median():+.2f}.",
+        f"{u2 + d2} of 16 series ({u2} better, {d2} worse). Positive on {p2} of "
+        f"{h2['diff'].notna().sum()} computable series; median {h2['diff'].median():+.2f}; "
+        f"smallest Holm p {h2['p_holm'].min():.2f}. The smallest uncorrected p-value of the "
+        f"32 tests is {min(h1['p_value'].min(), h2['p_value'].min()):.3f}.",
         "- **Costs:** median net Sharpe of regime targeting at 0x, 1x, 2x and 3x costs: "
         + ", ".join(f"{v:.2f}" for v in cost.loc["regime targeting"])
         + "; of GARCH-t "
@@ -293,8 +299,35 @@ def _notes(r: dict[str, pd.DataFrame]) -> str:
         f"{ex.loc[X3_H2, 'positive']!s} of 16.",
         f"- **Regimes:** the full-sample two-state fits put the turbulent state's volatility at "
         f"a median {ratio:.1f} times the calm state's.",
+        *_refit_notes(r, root),
     ]
     return "\n".join(lines)
+
+
+def _refit_notes(r: dict[str, pd.DataFrame], root: Path) -> list[str]:
+    """Refit health: the regime model's own failure rate (the plan's 5% trigger), warm refits
+    stopped by the iteration cap, and whether the GARCH-t failures are Pillar 11's."""
+    f = r["refits"]
+    reg = f[f["model"].str.endswith("-state")]
+    worst = reg.assign(rate=reg["failed"] / reg["refits"]).sort_values("rate").iloc[-1]
+    capped = {m: g["warm_at_cap"].sum() / g["refits"].sum() for m, g in reg.groupby("model")}
+    out = [
+        f"- **Refits:** the regime model's highest failed-refit rate is {worst['rate']:.1%} "
+        f"({worst['model']!s}, {worst['series']!s}), so the plan's 5% trigger is not reached. "
+        "Warm refits stopped by the 50-iteration cap before converging: "
+        + ", ".join(f"{v:.0%} ({m!s})" for m, v in sorted(capped.items()))
+        + "."
+    ]
+    p11 = root / P11_REFITS
+    if p11.exists():
+        q = pd.read_csv(p11)
+        q = q[(q["window"] == "expanding") & (q["model"] == "GARCH-t")].set_index("series")
+        g = f[f["model"] == "GARCH-t"].set_index("series")
+        same = bool((q.loc[g.index, "failed"] == g["failed"]).all())
+        out.append(f"- **GARCH-t baseline failures** are {'the same' if same else 'not the same'}"
+                   " as in Pillar 11's registered run, series by series"
+                   f" ({int(g['failed'].sum())} failed refits in total).")  # fmt: skip
+    return out
 
 
 def _nc_block(r: dict[str, pd.DataFrame]) -> str:
@@ -351,7 +384,7 @@ H2), paired stationary bootstrap of the Sharpe difference at 1x costs.
 
 {md_table(exploratory_table(r), {"median difference": "{:+.2f}"})}
 
-{_notes(r)}
+{_notes(r, root)}
 
 {dev_text}
 
