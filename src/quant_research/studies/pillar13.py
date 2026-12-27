@@ -321,6 +321,11 @@ def compose(settings: Settings, cfg: sim.SimConfig | None = None) -> str:
     tables = {k: pd.read_csv(out / f"sim_{k}.csv") for k in TABLES}
     _figures(tables, settings.root)
     text = block(tables, cfg)
+    real = out / "real"
+    if (real / "manifest.json").exists():
+        from quant_research.studies import pillar13_real_report
+
+        text = pillar13_real_report.block(real) + "\n" + text
     inject_file(settings.root / "README.md", "PILLAR13-SECTION", text)
     return text
 

@@ -1,0 +1,10 @@
+{
+  "registered_in": "docs/projects/pillar-13/PREREGISTRATION.md, section 7",
+  "preregistration_tag": "pillar13-preregistration",
+  "frozen_at_commit": "e21d2753ca52bf385a249c8d11e8bb4a3e1f47b2",
+  "returns_from": "2027-12-01",
+  "opens_not_before": "2029-12-01",
+  "opened_in_commit_tagged": "pillar13-holdout-opened",
+  "full_history_last_return": "2026-12-08",
+  "reports": "per series and test (H1, H2): Sharpe difference, 95% bootstrap interval, same sign as the full history; no p-value threshold"
+}
