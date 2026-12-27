@@ -48,8 +48,10 @@ baseline).
 Generated numbers: [README, Pillar 13](../../../README.md#step-135-real-data-pre-registered).
 Tables: `reports/pillar13/` (simulation) and `reports/pillar13/real/` (real data). Data
 through 2026-12-04 for the FX fixings and 2026-12-09 for the Treasury yields; run from commit
-`e21d275` with no uncommitted files (`reports/pillar13/real/manifest.json`), results
-committed unchanged in `389b6b0`. The real-data results reproduce with your own free FRED key
+`64c995b` with no uncommitted files (`reports/pillar13/real/manifest.json`), results
+committed unchanged in `80d2ced`. This is run 3; run 2 (`e21d275`, results `389b6b0`) gave
+identical tests and differed only in four descriptive columns of the three-state rules (see
+Deviations). The real-data results reproduce with your own free FRED key
 and will move as new data arrives. The simulation results reproduce exactly.
 
 **Simulation (step 13.3).** The real-time filtered probability is almost as accurate as one
@@ -108,12 +110,14 @@ All dated in the pre-registration's [Deviations](PREREGISTRATION.md#deviations) 
   the one reported.
 - **2026-12-27.** Turnover, average leverage, days at the cap and days invested of the
   exploratory three-state rules were taken from the two-state weights. These columns are
-  wrong in the committed `metrics.csv` (rows with `states = 3`) and are not shown in the
-  README. The code is fixed and the holdout will use the fix; the run was not repeated.
+  wrong in run 2's `metrics.csv`. The owner chose a full re-run: run 3, on unchanged data,
+  matches run 2 everywhere except those 324 cells.
 - **2026-12-27.** Tripped checks: GARCH-t failed refits on GBP, JPY and UST30Y (inherited
   from Pillar 11's registered baseline), and EWMA targeting at the cap on 11.9% of UST2Y days.
 
 ## What went wrong and how I found it
+- **Three runs.** Run 1 crashed, run 2 had the descriptive-column bug, and run 3 is reported.
+  Each one is in git history, and each change between runs is dated in the pre-registration.
 - **The first run crashed after 2 hours 20 minutes.** A rule that never invests has no Sharpe
   ratio, and the shared `sharpe()` function rightly refuses to return one. The pre-registration
   had not said what to do, so the decision went to the owner instead of being patched quietly.
@@ -139,8 +143,6 @@ All dated in the pre-registration's [Deviations](PREREGISTRATION.md#deviations) 
 - One cost model (Pillar 11's), daily rebalancing and no execution lag beyond the next day.
 
 ## What a strict reviewer would still flag
-- The three-state descriptive columns in the committed `metrics.csv` are wrong (dated
-  deviation). A re-run would fix them; it was not done without the owner's decision.
 - 11% of three-state warm refits stop at the iteration cap. They are valid fits, but not
   fully converged.
 - Viterbi paths are not charted (the plan allows them for charts only); the smoothed
