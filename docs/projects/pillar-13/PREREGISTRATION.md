@@ -207,3 +207,39 @@ Also made before the second run, as a fuller reading of section 6 rather than a 
 "Costs at 0x, 2x and 3x" is now run as H1 and H2 repeated at each cost multiple with the same
 bootstrap, logged as exploratory trials. The first version reported only the per-rule
 metrics at those costs.
+
+**What the second run found** (`qrf study pillar13-real` from `e21d275`, 2026-12-26 23:38 to
+2026-12-27 01:00 GMT, results committed unchanged in `389b6b0`). Seven comparisons were not
+computable, all because the two-state binary regime rule was never invested in the window:
+
+| Series | Test | Window | Confirmatory |
+|---|---|---|---|
+| UST10Y | H2 | whole period | yes (p = 1 in the Holm family) |
+| UST10Y | H2 | before 2008, 2008 on, costs 0x, 2x, 3x | no |
+| EUR | H2 | before 2008 | no |
+
+On UST10Y the two-state model, refitted in real time, gives the turbulent state a probability
+of at least 0.5 on every day scored, so the binary rule is always out of the market.
+
+### 2026-12-27: three-state weights in the descriptive columns (found after the second run)
+**What happened.** In the run from `e21d275`, the turnover, average leverage, days at the cap
+and days invested of the three-state regime rules (exploratory, `metrics.csv` rows with
+`states = 3`) were taken from the two-state model's weights, because a lookup used the rule
+name with " weights" or " turnover" appended, which the code did not recognise as a regime
+rule. Their returns, Sharpe ratios, other measures and every test (H1, H2, X3-H1, X3-H2) used
+the correct three-state returns. No two-state number and no confirmatory result is affected,
+and the README does not show the affected columns.
+
+**What was done.** The lookup is fixed in `e7747fa`, with a test that fails on the old code.
+The committed results were not re-run or edited: the four columns above are wrong for the
+`states = 3` rows of `reports/pillar13/real/metrics.csv` from this run and should be ignored.
+Whether to re-run for them is the coordinator's and owner's call; the forward holdout will use
+the fixed code.
+
+### 2026-12-27: checks that tripped in the second run
+- GARCH-t, the registered Pillar 11 baseline, failed on 224 of 595 refits for GBP, 215 of 595
+  for JPY and 31 of 546 for UST30Y. These are the same counts, series by series, as Pillar
+  11's registered run, which keeps the previous parameters after a failed refit; it is the
+  baseline exactly as registered. The plan's 5% trigger in section 4 is about the regime
+  model, whose highest failed-refit rate was 3.2% (three states, UST20Y).
+- EWMA targeting (an exploratory baseline) was at the 4x cap on 11.9% of UST2Y days.

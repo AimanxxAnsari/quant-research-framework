@@ -12,32 +12,11 @@ checked on simulated data with known states.
 ## Steps
 | Step | Content | Status |
 |---|---|---|
-| 13.1 | Markov-switching model: Hamilton filter, Kim smoother, EM, Viterbi; real-time refits; known-answer tests and statsmodels cross-check | in review |
-| 13.2 | PELT, Bayesian online change points, the volatility-threshold baseline | in review |
-| 13.3 | Simulation study, `qrf study pillar13` | in review |
-| 13.4 | Pre-registration of the real-data question: [draft](../projects/pillar-13/PREREGISTRATION.md) | approved by the owner 2026-12-25; waiting for the coordinator's merge and tag |
-| 13.5 | Real-data study and README section | to do |
-
-## Model
-For daily log returns $r_t$ and a hidden state $s_t \in \{0, \dots, k-1\}$:
-
-$$r_t \mid s_t = j \sim \mathcal N(\mu_j, \sigma_j^2), \qquad P_{ij} = \Pr(s_t = j \mid s_{t-1} = i).$$
-
-**Hamilton filter.** With $\xi_{t|t-1}$ the predicted and $\xi_{t|t}$ the filtered state
-probabilities and $\eta_t(j)$ the density of $r_t$ in state $j$:
-
-$$\xi_{t|t}(j) = \frac{\xi_{t|t-1}(j)\,\eta_t(j)}{\sum_i \xi_{t|t-1}(i)\,\eta_t(i)}, \qquad \xi_{t+1|t} = \xi_{t|t}^\top P, \qquad \ln L = \sum_t \ln \sum_j \xi_{t|t-1}(j)\,\eta_t(j).$$
-
-**Kim smoother.** Backwards from $\xi_{T|T}$:
-
-$$\xi_{t|T}(i) = \xi_{t|t}(i) \sum_j P_{ij}\,\frac{\xi_{t+1|T}(j)}{\xi_{t+1|t}(j)}.$$
-
-**EM (Baum-Welch).** With $\gamma_t = \xi_{t|T}$ and the smoothed joint
-$\Pr(s_t = i, s_{t+1} = j \mid \text{all}) = \xi_{t|t}(i) P_{ij}\, \xi_{t+1|T}(j) / \xi_{t+1|t}(j)$:
-
-$$\mu_j = \frac{\sum_t \gamma_t(j) r_t}{\sum_t \gamma_t(j)}, \quad \sigma_j^2 = \frac{\sum_t \gamma_t(j)(r_t - \mu_j)^2}{\sum_t \gamma_t(j)}, \quad P_{ij} \propto \sum_t \Pr(s_t = i, s_{t+1} = j \mid \text{all}).$$
-
-All recursions run on logs. States are sorted by variance after every fit.
+| 13.1 | Markov-switching model: Hamilton filter, Kim smoother, EM, Viterbi; real-time refits; known-answer tests and statsmodels cross-check | done |
+| 13.2 | PELT, Bayesian online change points, the volatility-threshold baseline | done |
+| 13.3 | Simulation study, `qrf study pillar13` | done |
+| 13.4 | [Pre-registration](../projects/pillar-13/PREREGISTRATION.md) of the real-data question | done, tagged `pillar13-preregistration` |
+| 13.5 | Real-data study `qrf study pillar13-real`, frozen forward holdout `qrf study pillar13-holdout`, README section | in review |
 
 ## Modules
 | Module | Contents |
@@ -50,6 +29,17 @@ All recursions run on logs. States are sorted by variance after every fit.
 | `changepoints.py` | `pelt` (and `optimal_partitioning`, its unpruned reference), `bocpd` with alarms |
 | `threshold.py` | `vol_threshold`: EWMA volatility above its expanding median |
 | `simulate.py` | `piecewise_normal`: segments with known change days |
+
+The real-data study lives in `studies/`: `pillar13_real_data.py` (registered constants, the tag
+guard, returns stopped before the holdout), `pillar13_real_run.py` (one series: models, rules,
+tests, change points, the dated forecast table), `pillar13_real.py` (all series, Holm, trial
+log, holdout freeze), `pillar13_real_report.py` (README block and charts) and
+`pillar13_holdout.py` (the once-only holdout, which refuses before 2029-12-01, without the
+frozen file, or after an `OPENED` marker exists).
+
+**Undefined measures.** A rule out of the market for a whole window has constant returns, so
+its Sharpe ratio does not exist. Such a comparison is recorded as not computable and counts as
+p = 1 in the Holm family (owner's decision, 2026-12-26, in the pre-registration's Deviations).
 
 ## Change points and the baseline
 **PELT** minimises $\sum_{\text{segments}} n_s \ln \hat\sigma_s^2 + \beta \cdot (\text{changes})$ with
