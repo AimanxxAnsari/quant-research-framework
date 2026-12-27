@@ -1904,7 +1904,7 @@ Plan: [pre-registration](docs/projects/pillar-13/PREREGISTRATION.md), tagged
 `pillar13-preregistration` before any real-data statistic. Regenerate with
 `uv run qrf study pillar13-real`. Data through 2026-12-04 (FX fixings) and 2026-12-09 (Treasury yields); the results reproduce with your
 own free FRED key and will move as new data arrives. Run from commit
-`e21d275`. The forward holdout (returns from
+`64c995b`. The forward holdout (returns from
 2027-12-01) is frozen and opens once, not before 2029-12-01.
 
 Two-state model refitted every 21 days on an expanding window from the first 1,000 returns;
