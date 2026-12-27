@@ -160,4 +160,63 @@ tables of every headline and "reported alongside" number, and this document. Any
 listed below in a dated section with the reason.
 
 ## Deviations
-None yet.
+
+### 2026-12-25: the first run stopped in the descriptive part; the headline was not re-run
+The first run of `qrf study pillar10-real` (code commit `9a972ea`, no uncommitted files)
+wrote every headline file (H1 to H3, the reported-alongside tables, the cost sweep) and the
+exploratory sensitivities, then stopped in the section 8 Svensson fits: on one day the
+optimiser tried decay times so extreme that a discount factor underflowed to zero, and the
+par-yield formula divided by it. Those files were committed unchanged (commit `7786625`)
+before anything else was touched.
+
+The fix: the par-yield formula now refuses parameters whose discount factors are zero or
+infinite, and the fit treats such a trial point as a very bad fit and moves on. The study now
+reuses committed headline files instead of recomputing them, so the second run (recorded in
+`reports/pillar10/real/manifest.json` with `headline_reused: true`) computed only the
+descriptive part, the holdout freeze and the report. No headline number comes from the second
+run, and no headline number was computed twice. Both runs read the same warehouse: its files
+were last written on 2026-12-11, before either run.
+
+## Clarifications fixed in code before the first real run (2026-12-25)
+Written by the Pillar 10 worker after the tag and before `qrf study pillar10-real` was run
+for the first time. None of them changes a headline rule; they settle details the sections
+above leave open. The code that implements them was committed before the run.
+
+1. **Failures.** If a method fails at a decision and has no previous weights, it holds cash
+   that month. A month in which any method holds cash is outside the common test sample
+   (section 6 tests use months on which all eight methods held positions).
+2. **The 30-year block** is computed from the whole registered decision calendar, so a
+   decision's holding month always ends at the next scheduled decision, even on the truncated
+   markets of the engine's look-ahead check. With a 120-month window the lookback is 120
+   months; with an expanding window it reaches back to the first decision.
+3. **Turnover** is the engine's traded notional per year as a multiple of NAV, drift trades
+   included. **Risk contribution by asset class** is the bond indices' share of portfolio risk
+   at each decision, from that window's sample covariance, averaged over decisions.
+4. **Sensitivities (section 8).** Each variant reports annualised Sharpe ratios and an
+   unadjusted Ledoit-Wolf p-value against 1/N in the same variant, with no family-wise claim.
+   The subset universes need half of their assets, rounded up, at each decision (8 is half of
+   16; 8 of 7 Treasuries could never trade): 4 for Treasuries only, 5 for currencies only. The
+   unconstrained variant lifts the engine's gross-leverage guard (4x) to 1000x for that run
+   only, and its largest gross exposure is reported. The EWMA variant runs 1/N and methods 3,
+   7 and 8 with the EWMA covariance.
+5. **Curve models.** Tenors 3M, 6M, 1Y, 2Y, 3Y, 5Y, 7Y, 10Y and 20Y from 1993-10-01; a day
+   with any of them missing is dropped and counted. Maturities of six months or less are
+   treated as single-payment yields (Treasury quotes them on a bond-equivalent basis, so this
+   is an approximation at the short end). A day whose Svensson fit does not converge is left
+   out and counted. Nelson-Siegel factor paths come from the fixed-decay fit to the par yields
+   as quoted, sampled at month ends.
+6. **Short rates.** DGS3MO at each month's last quote, divided by 100. Vasicek uses the series
+   as it is. CIR needs positive rates, so quotes of 0.00% are floored at 0.005% (half the
+   quoting tick) for CIR only, and the number of floored months is reported. Standard errors
+   come from the observed information (numerical Hessian of the exact log likelihood).
+7. **Factors.** Monthly factors are indexed like the portfolio months (by the decision that
+   starts the month): changes in the empirical level, slope and curvature of the par curve
+   (3M, 2Y, 10Y) between decision closes, and the FX dollar and carry factors built from the
+   same market and the same rate lags as Pillar 7. Portfolio months run from fill to fill, one
+   day after the decision closes, so the timing differs by a day. The Pillar 7 strategies are
+   its published monthly headline series at 1x costs (FX carry, bond carry, FX momentum, and
+   the 16-asset trend portfolio).
+8. **Holdout.** The holdout contains the months whose decision is on or after 2027-01-01. The
+   month that starts at the 2026-12-31 decision is in neither period, as in Pillar 7. To read
+   data past 2026-12-31 the opener passes a later end date to the Pillar 7 market builder,
+   which gained an `end` argument whose default keeps the Pillar 7 behaviour.

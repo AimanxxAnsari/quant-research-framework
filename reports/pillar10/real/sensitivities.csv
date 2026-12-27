@@ -1,0 +1,40 @@
+method,variant,sharpe,months,difference,p_value,failures
+1/N,120-month window,0.18049,483,,,0
+inverse vol,120-month window,0.24253,483,0.062104,0.138572,0
+min variance (sample),120-month window,0.413756,483,0.233508,0.0889822,0
+min variance (Ledoit-Wolf),120-month window,0.343602,483,0.163281,0.166567,0
+min variance (OAS),120-month window,0.347051,483,0.166734,0.166367,0
+shrunk mean-variance,120-month window,0.211165,483,0.0307073,0.784043,0
+ERC,120-month window,0.250293,483,0.0698757,0.064987,0
+HRP,120-month window,0.297913,483,0.117545,0.242551,0
+1/N,expanding window,0.276178,543,,,0
+inverse vol,expanding window,0.300247,543,0.0240913,0.514297,0
+min variance (sample),expanding window,0.191451,543,-0.0848051,0.4995,0
+min variance (Ledoit-Wolf),expanding window,0.19085,543,-0.085407,0.45231,0
+min variance (OAS),expanding window,0.195139,543,-0.0811142,0.484503,0
+shrunk mean-variance,expanding window,0.0189902,543,-0.257425,0.0221956,0
+ERC,expanding window,0.267578,543,-0.0086085,0.826035,0
+HRP,expanding window,0.2554,543,-0.0207978,0.814037,0
+1/N,unconstrained,0.283918,543,,,0
+min variance (sample),unconstrained,-0.0456746,543,-0.329897,0.106579,0
+shrunk mean-variance,unconstrained,0.0528856,543,-0.231245,0.292342,0
+1/N,EWMA covariance,0.283918,543,,,0
+min variance (EWMA),EWMA covariance,0.154342,543,-0.129695,0.259948,0
+ERC (EWMA),EWMA covariance,0.289193,543,0.00527989,0.895821,0
+HRP (EWMA),EWMA covariance,0.290783,543,0.00687136,0.939012,0
+1/N,Treasuries only,0.210234,626,,,0
+inverse vol,Treasuries only,0.184429,626,-0.0258256,0.4985,0
+min variance (sample),Treasuries only,0.117021,626,-0.0932876,0.239952,0
+min variance (Ledoit-Wolf),Treasuries only,0.116305,626,-0.0940037,0.207758,0
+min variance (OAS),Treasuries only,0.114912,626,-0.0953981,0.210358,0
+shrunk mean-variance,Treasuries only,0.0584655,626,-0.151889,0.00619876,0
+ERC,Treasuries only,0.184262,626,-0.0259924,0.504899,0
+HRP,Treasuries only,0.159578,626,-0.0506963,0.445911,0
+1/N,currencies only,0.118789,476,,,0
+inverse vol,currencies only,0.111812,476,-0.00698435,0.74765,0
+min variance (sample),currencies only,0.0181264,476,-0.100769,0.342531,0
+min variance (Ledoit-Wolf),currencies only,0.0200187,476,-0.0988745,0.282344,0
+min variance (OAS),currencies only,0.0201987,476,-0.0986943,0.29854,0
+shrunk mean-variance,currencies only,-0.100002,476,-0.219022,0.0317936,0
+ERC,currencies only,0.0946191,476,-0.0241956,0.519296,0
+HRP,currencies only,0.0784004,476,-0.0404314,0.519896,0

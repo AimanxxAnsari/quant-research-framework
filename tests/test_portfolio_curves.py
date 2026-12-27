@@ -132,3 +132,19 @@ def test_curve_pca_on_simulated_nelson_siegel_curves() -> None:
     scores = pca_scores(path.yields, fit)
     corr = np.corrcoef(scores[:, 0], path.factors[:, 0])[0, 1]
     assert abs(corr) > 0.9  # the first score tracks the simulated level factor
+
+
+def test_par_yields_refuse_parameters_with_no_finite_curve() -> None:
+    # a level of 1e5 percent sends the 30-year discount factor to zero
+    p = cu.CurveParams(1e5, 0.0, 0.0, 0.0, 1.0, 5.0)
+    with pytest.raises(InvalidParameterError, match="discount factor"):
+        cu.par_yields(p, [0.25, 30.0])
+
+
+def test_svensson_par_fit_survives_a_steep_short_end() -> None:
+    # a near-zero short end under a steep curve, like 2011 to 2015, still fits cleanly
+    n = np.array([0.25, 0.5, 1, 2, 3, 5, 7, 10, 20.0])
+    p = cu.CurveParams(4.0, -3.98, -2.0, 3.0, 0.8, 6.0)
+    y = cu.par_yields(p, n)
+    fit = cu.fit_svensson_par(n, y)
+    assert fit.rmse < 0.01

@@ -180,3 +180,44 @@ def test_fz0_study_small_run() -> None:
     d = study.fz0_study(reps=30, lengths=(500,))
     assert d.loc[0, "comparison"].endswith("(size)")
     assert (d["wrong"] <= 0.3).all()
+
+
+def test_dq_stats_match_the_chi_square_version() -> None:
+    rng = np.random.default_rng(31)
+    r = rng.standard_normal(1500)
+    v = np.full(r.size, normal_var(0.99)) * np.exp(0.2 * rng.standard_normal(r.size))
+    y = (r < -v).astype(float) - 0.01
+    assert bt.dq_stats(y, v, 0.99)[0] == pytest.approx(bt.dq_test(r, v, 0.99).stat, rel=1e-9)
+
+
+def test_dq_stats_defined_without_hits() -> None:
+    v = np.linspace(1.0, 2.0, 200)
+    y = np.full((2, 200), -0.01)  # no hits at all: X'X is singular
+    out = bt.dq_stats(y, v, 0.99)
+    assert np.isfinite(out).all() and np.all(out >= 0)
+
+
+def test_simulated_dq_holds_its_size_on_correct_forecasts() -> None:
+    # oracle forecasts on simulated GARCH-t markets: the simulated p-value should reject
+    # about 5%; 200 samples give a binomial sd of 1.5 points
+    rng = np.random.default_rng(32)
+    rejected = 0
+    reps = 200
+    for _ in range(reps):
+        r, s2 = study.simulate_garch(study.SPEC, 1000 + study.HS_WINDOW, rng)
+        fc = study.market_forecasts(r, s2)[study.FORECASTS[0]]
+        res = bt.dq_test_simulated(r[study.HS_WINDOW :], fc[0], 0.99, rng, sims=500)
+        rejected += res.p_value < 0.05
+    assert 0.01 <= rejected / reps <= 0.10
+
+
+def test_simulated_dq_rejects_a_slow_forecast_and_fails_loudly() -> None:
+    rng = np.random.default_rng(33)
+    sigma = np.repeat(np.array([0.5, 2.0]), 1000)
+    r = sigma * rng.standard_normal(2000)
+    const = np.full(2000, normal_var(0.99) * math.sqrt(np.mean(sigma**2)))
+    assert bt.dq_test_simulated(r, const, 0.99, rng, sims=500).p_value < 0.05
+    with pytest.raises(InvalidParameterError):
+        bt.dq_test_simulated(r, const, 0.99, rng, sims=10)
+    with pytest.raises(EmptySeriesError):
+        bt.dq_test_simulated(r[:30], const[:30], 0.99, rng)

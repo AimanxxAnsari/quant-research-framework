@@ -1,0 +1,26 @@
+{
+  "data_through": "2026-10-01",
+  "market_first": "1962-01-02",
+  "config": {
+    "fill": "next_open",
+    "etf": 2.0,
+    "fx": 1.0
+  },
+  "headline_reused": true,
+  "descriptive": {
+    "curve_first": "1993-10-01",
+    "curve_last": "2026-12-03",
+    "curve_days": 8294,
+    "curve_dropped_days": 3,
+    "svensson_failed_days": 533,
+    "short_rate": {
+      "first": "1981-09",
+      "last": "2026-12",
+      "months": 544,
+      "floored_months": 1,
+      "loglik_vasicek": 2325.298294919816,
+      "loglik_cir": 2539.0176797243203
+    }
+  },
+  "gsw_comparison": "skipped: no GSW collector in the warehouse"
+}

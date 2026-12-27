@@ -199,3 +199,94 @@ def test_single_value_rule_still_works(tmp_path: Path) -> None:
     store = FakeStore([snap(2, 6, {JAN27: 4.2}, "e")])
     r = resolve(f, store, T0 + timedelta(days=40))
     assert r.value == 4.2 and r.observation_dates == (JAN27,)
+
+
+# --------------------------------------------------------------------------- ADR-0074
+
+
+def test_par_bond_transform_matches_the_published_index() -> None:
+    import numpy as np
+    import pandas as pd
+
+    from quant_research.data.public_prices import par_bond_returns
+
+    days = [date(2027, 1, 4), date(2027, 1, 5), date(2027, 1, 6), date(2027, 1, 8)]
+    y = [4.10, 4.25, 4.18, 4.31]
+    ret = par_bond_returns(pd.DatetimeIndex(days), np.array(y), 10.0)
+    index = 100 * np.cumprod(np.r_[1.0, 1 + ret[1:]])
+    got = apply_transform("par_bond_sum_log_returns:10", y, days)
+    assert got == pytest.approx(math.log(index[-1] / index[0]), rel=1e-13)
+    sq = apply_transform("par_bond_sum_sq_log_returns:10", y, days)
+    assert sq == pytest.approx(sum(math.log(1 + x) ** 2 for x in ret[1:]), rel=1e-13)
+
+
+def test_par_bond_at_a_constant_yield_earns_the_carry() -> None:
+    days = [date(2027, 1, 4), date(2027, 1, 5), date(2027, 1, 7)]  # 1 and 2 calendar days
+    got = apply_transform("par_bond_sum_log_returns:5", [4.0, 4.0, 4.0], days)
+    assert got == pytest.approx(math.log(1 + 0.04 / 365) + math.log(1 + 0.04 * 2 / 365))
+    with pytest.raises(InvalidForecastError, match="needs the observation dates"):
+        apply_transform("par_bond_sum_log_returns:5", [4.0, 4.0])
+    for bad in ("par_bond_sum_log_returns:4", "par_bond_mean:10", "par_bond_sum_log_returns"):
+        with pytest.raises(InvalidForecastError, match="unknown transform"):
+            apply_transform(bad, [4.0, 4.0], days[:2])
+
+
+def test_sum_log_returns_is_the_log_change() -> None:
+    assert apply_transform("sum_log_returns", [1.10, 1.12, 1.09]) == pytest.approx(
+        math.log(1.09 / 1.10), rel=1e-14
+    )
+
+
+def test_next_count_rule_validation_and_round_trip() -> None:
+    rule = ResolutionRule("fred", "DEXUSEU", (JAN27,), JAN27, "sum_log_returns", next_count=5)
+    assert rule.n_inputs == 6
+    assert ResolutionRule.from_dict(rule.to_dict()) == rule
+    assert "next_count" not in ResolutionRule("fred", "X", (JAN27,), JAN27).to_dict()
+    with pytest.raises(InvalidForecastError, match="only the origin"):
+        ResolutionRule("fred", "X", (JAN26, JAN27), JAN27, "sum_log_returns", next_count=2)
+    with pytest.raises(InvalidForecastError, match="positive int"):
+        ResolutionRule("fred", "X", (JAN27,), JAN27, "sum_log_returns", next_count=0)
+    with pytest.raises(InvalidForecastError, match="cannot use"):
+        ResolutionRule("fred", "X", (JAN27,), JAN27, "pct_change", next_count=3)
+
+
+def _daily_store() -> tuple[FakeStore, list[date]]:
+    # 4 Jan origin; 5 Jan published; 6 Jan a holiday (never published); 7 and 8 Jan published
+    days = [date(2027, 1, 4), date(2027, 1, 5), date(2027, 1, 7), date(2027, 1, 8)]
+    px = dict(zip(days, [1.10, 1.11, 1.105, 1.12], strict=True))
+    snaps = [snap(1, d.day, {x: px[x] for x in days if x <= d}, str(i)) for i, d in enumerate(days)]
+    return FakeStore(snaps), days
+
+
+def _next_forecast(n: int, at: datetime) -> object:
+    rule = ResolutionRule("fred", "DEXUSEU", (date(2027, 1, 4),), date(2027, 1, 5),
+                          "sum_log_returns", next_count=n)  # fmt: skip
+    return replace(make_forecast(at=at), resolution=rule,
+                   payload=DistributionForecast("normal", {"loc": 0.0, "scale": 0.01}))  # fmt: skip
+
+
+def test_next_count_skips_dates_that_are_never_published(tmp_path: Path) -> None:
+    from quant_research.forecast.errors import PendingResolution
+
+    store, days = _daily_store()
+    f = _next_forecast(3, datetime(2027, 1, 4, 18, tzinfo=UTC))
+    r = resolve(f, store, datetime(2027, 1, 9, tzinfo=UTC))  # type: ignore[arg-type]
+    assert r.observation_dates == tuple(days)  # 6 Jan is skipped, not waited for
+    assert r.value == pytest.approx(math.log(1.12 / 1.10))
+    ledger = Ledger(tmp_path / "l.jsonl")
+    ledger.append_forecast(f)  # type: ignore[arg-type]
+    ledger.append_resolution(r)
+    with pytest.raises(PendingResolution, match="fewer than 5"):
+        resolve(_next_forecast(5, f.created_at), store, r.resolved_at)  # type: ignore[arg-type, attr-defined]
+
+
+def test_next_count_resolution_with_the_wrong_dates_is_refused(tmp_path: Path) -> None:
+    store, _ = _daily_store()
+    f = _next_forecast(3, datetime(2027, 1, 4, 18, tzinfo=UTC))
+    r = resolve(f, store, datetime(2027, 1, 9, tzinfo=UTC))  # type: ignore[arg-type]
+    ledger = Ledger(tmp_path / "l.jsonl")
+    ledger.append_forecast(f)  # type: ignore[arg-type]
+    short = replace(r, inputs=r.inputs[:3], value=apply_transform(
+        "sum_log_returns", [i.value for i in r.inputs[:3]]))  # fmt: skip
+    with pytest.raises(ResolutionError, match="next 3"):
+        ledger.append_resolution(short)

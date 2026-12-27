@@ -26,7 +26,11 @@ from dataclasses import dataclass
 from datetime import date, datetime
 from typing import Protocol
 
-from quant_research.forecast.errors import InvalidForecastError, ResolutionError
+from quant_research.forecast.errors import (
+    InvalidForecastError,
+    PendingResolution,
+    ResolutionError,
+)
 from quant_research.forecast.records import (
     ForecastRecord,
     ResolutionRecord,
@@ -84,7 +88,23 @@ def first_published(snapshots: Sequence[VintageSnapshot], observation_date: date
                     f"first published value for {observation_date} is not finite"
                 )
             return FirstPublished(value, snap.retrieved_at, snap.sha256)
-    raise ResolutionError(f"no snapshot contains {observation_date.isoformat()} yet")
+    raise PendingResolution(f"no snapshot contains {observation_date.isoformat()} yet")
+
+
+def next_dates(snapshots: Sequence[VintageSnapshot], origin: date, n: int) -> tuple[date, ...]:
+    """The origin and the next ``n`` dates after it, as first seen in the raw store.
+
+    Uses the earliest snapshot, by retrieval time, that holds the origin and at least ``n``
+    later dates. Raises ``ResolutionError`` while no snapshot does yet (the forecast is still
+    pending).
+    """
+    for snap in sorted(snapshots, key=lambda s: s.retrieved_at):
+        if origin not in snap.values:
+            continue
+        later = sorted(d for d in snap.values if d > origin)
+        if len(later) >= n:
+            return (origin, *later[:n])
+    raise PendingResolution(f"fewer than {n} observations after {origin.isoformat()} so far")
 
 
 def resolve(
@@ -92,20 +112,27 @@ def resolve(
 ) -> ResolutionRecord:
     """Build the resolution record for ``record`` from first-published inputs (ADR-0073).
 
-    Each observation date is read at its own first release, with its own snapshot hash, and
-    the rule's transform turns the inputs into the outcome. The ledger checks the rest (sealed
-    dates, ``resolve_after``, look-ahead) when the record is appended.
+    Each input date is read at its own first release, with its own snapshot hash, and the
+    rule's transform turns the inputs into the outcome. With ``next_count`` the input dates
+    are the origin plus the next n published dates (``next_dates``). The ledger checks the
+    rest (sealed dates, ``resolve_after``, look-ahead) when the record is appended.
+
+    Raises ``ResolutionError`` while an input is not published yet.
     """
     rule = record.resolution
     snaps = source.snapshots(rule.source, rule.dataset)
+    if rule.next_count is None:
+        dates = rule.observation_dates
+    else:
+        dates = next_dates(snaps, rule.observation_date, rule.next_count)
     inputs = []
-    for d in rule.observation_dates:
+    for d in dates:
         found = first_published(snaps, d)
         inputs.append(ResolvedInput(d, found.value, found.first_seen_at, found.snapshot_sha256))
     return ResolutionRecord(
         forecast_id=record.forecast_id,
         resolved_at=resolved_at,
-        value=apply_transform(rule.transform, [i.value for i in inputs]),
+        value=apply_transform(rule.transform, [i.value for i in inputs], dates),
         source=rule.source,
         dataset=rule.dataset,
         inputs=tuple(inputs),

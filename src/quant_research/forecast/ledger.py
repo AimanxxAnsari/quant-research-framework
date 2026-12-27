@@ -46,6 +46,7 @@ from quant_research.forecast.records import (
     ForecastRecord,
     JsonDict,
     ResolutionRecord,
+    ResolutionRule,
 )
 from quant_research.forecast.transforms import apply_transform
 
@@ -122,19 +123,26 @@ def _check_rules(entries: tuple[Entry, ...]) -> LedgerState:
     return LedgerState(entries, forecasts, resolutions)
 
 
+def _dates_match(rule: ResolutionRule, got: tuple[date, ...]) -> bool:
+    if rule.next_count is None:
+        return got == rule.observation_dates
+    return len(got) == rule.n_inputs and got[0] == rule.observation_date
+
+
 def _check_resolution(f: ForecastRecord, r: ResolutionRecord) -> None:
     rule = f.resolution
-    if (r.source, r.dataset, r.observation_dates) != (
-        rule.source,
-        rule.dataset,
-        rule.observation_dates,
+    if (r.source, r.dataset) != (rule.source, rule.dataset) or not _dates_match(
+        rule, r.observation_dates
     ):
+        wanted = [d.isoformat() for d in rule.observation_dates]
+        if rule.next_count is not None:
+            wanted.append(f"+ next {rule.next_count}")
         raise ResolutionError(
             f"resolution of {f.forecast_id!r} reads {r.source}/{r.dataset} on "
             f"{[d.isoformat() for d in r.observation_dates]}, but the rule says "
-            f"{rule.source}/{rule.dataset} on {[d.isoformat() for d in rule.observation_dates]}"
+            f"{rule.source}/{rule.dataset} on {wanted}"
         )
-    expected = apply_transform(rule.transform, [i.value for i in r.inputs])
+    expected = apply_transform(rule.transform, [i.value for i in r.inputs], r.observation_dates)
     # Recomputed with the same code, so only last-digit libm differences are tolerated.
     if not math.isclose(r.value, expected, rel_tol=1e-12, abs_tol=1e-12):
         raise ResolutionError(

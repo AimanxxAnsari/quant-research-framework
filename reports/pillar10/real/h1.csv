@@ -1,0 +1,8 @@
+method,sharpe_method,sharpe_1n,difference,p_value,p_holm,verdict,months
+inverse vol,0.309243,0.28418,0.0250632,0.555089,1,not significant,543
+min variance (sample),0.182197,0.28418,-0.101983,0.420516,1,not significant,543
+min variance (Ledoit-Wolf),0.184597,0.28418,-0.0995832,0.358728,1,not significant,543
+min variance (OAS),0.174196,0.28418,-0.109984,0.319336,1,not significant,543
+shrunk mean-variance,-0.00828953,0.28418,-0.292469,0.0163967,0.114777,not significant,543
+ERC,0.292362,0.28418,0.00818218,0.85003,1,not significant,543
+HRP,0.26401,0.28418,-0.0201701,0.835233,1,not significant,543
