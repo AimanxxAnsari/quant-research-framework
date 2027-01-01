@@ -12,4 +12,5 @@
 Docs are written in the same session as the code; dates match git history; accepted decisions are
 superseded by new ADRs rather than edited.
 
-Several Claude sessions work on the repo in parallel; the rules are in [`../CLAUDE.md`](../CLAUDE.md) (ADR-0090).
+How parallel work on the repo is organised is in
+[ADR-0090](decisions/ADR-0090-multi-session-workflow.md).
